@@ -5462,7 +5462,7 @@ html.pdf-open {
 
 .pdf-page {
   position: relative;
-  width: min(100%, 800px);
+  width: min(100%, 720px);
   margin: 0;
   aspect-ratio: 595 / 842;
   background: #111318;
@@ -5502,7 +5502,30 @@ html.pdf-open {
   }
 }
 
-.pdf-page img {
+.pdf-page-lq {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #111318;
+  opacity: 0;
+  transition: opacity 0.18s ease;
+}
+
+.pdf-page.has-lq .pdf-page-lq {
+  opacity: 1;
+}
+
+.pdf-page.is-loaded .pdf-page-lq {
+  opacity: 0;
+}
+
+.pdf-page img.pdf-page-main {
+  position: relative;
+  z-index: 1;
   display: block;
   width: 100%;
   height: 100%;
@@ -5512,15 +5535,15 @@ html.pdf-open {
   transition: opacity 0.22s ease;
 }
 
-.pdf-page.is-loaded img {
+.pdf-page.is-loaded img.pdf-page-main {
   opacity: 1;
 }
 
-.pdf-page.is-error img {
+.pdf-page.is-error img.pdf-page-main {
   display: none;
 }
 
-.pdf-page.is-error::after {
+.pdf-page.is-error:not(.has-lq)::after {
   content: '这一页没有加载出来';
   position: absolute;
   inset: 0;
@@ -5641,7 +5664,8 @@ html.pdf-open {
     animation: none;
   }
 
-  .pdf-page img {
+  .pdf-page-lq,
+  .pdf-page img.pdf-page-main {
     transition: none;
   }
 }

@@ -56,6 +56,7 @@ import Icon from './Icon.astro';
     const footMeta = dialog.querySelector<HTMLElement>('[data-pdf-foot-meta]');
     const closeBtn = dialog.querySelector<HTMLButtonElement>('[data-pdf-close]');
 
+    const PREVIEW_REVISION = '2';
     let openToken = 0;
 
     const previewBaseFrom = (src: string) =>
@@ -86,11 +87,31 @@ import Icon from './Icon.astro';
         for (let i = 1; i <= pages; i += 1) {
           const figure = document.createElement('figure');
           figure.className = 'pdf-page';
+          if (i === 1) {
+            // 首屏低清占位：先让文档立刻可见，高清页图到了再无感替换。
+            const lq = document.createElement('img');
+            lq.className = 'pdf-page-lq';
+            lq.src = `${base}01-lq.webp?v=${PREVIEW_REVISION}`;
+            lq.alt = '';
+            lq.width = 360;
+            lq.height = 509;
+            lq.decoding = 'async';
+            lq.loading = 'eager';
+            lq.fetchPriority = 'high';
+            lq.setAttribute('aria-hidden', 'true');
+            lq.addEventListener('load', () => {
+              if (token !== openToken) return;
+              figure.classList.add('has-lq');
+              if (loadingEl) loadingEl.hidden = true;
+            });
+            figure.append(lq);
+          }
           const img = document.createElement('img');
-          img.src = `${base}${String(i).padStart(2, '0')}.webp`;
+          img.className = 'pdf-page-main';
+          img.src = `${base}${String(i).padStart(2, '0')}.webp?v=${PREVIEW_REVISION}`;
           img.alt = `${title} 第 ${i} 页`;
-          img.width = 800;
-          img.height = 1132;
+          img.width = 720;
+          img.height = 1018;
           img.decoding = 'async';
           img.loading = i === 1 ? 'eager' : 'lazy';
           if (i === 1) img.fetchPriority = 'high';
@@ -127,6 +148,76 @@ import Icon from './Icon.astro';
       event.preventDefault();
       openPdf(trigger);
     });
+
+    // 首屏页图预取：悬停/聚焦按钮，或按钮进入视口后提前拉第一页，
+    // 这样真正点开时直接命中缓存；配合 01-lq.webp，点开瞬间就有画面。
+    const prefetched = new Set<string>();
+    const firstPageUrl = (trigger: HTMLElement) => {
+      const src = trigger.dataset.pdfSrc || trigger.getAttribute('href') || '';
+      const base = trigger.dataset.pdfPreview || (src ? previewBaseFrom(src) : '');
+      return base ? `${base}01.webp?v=${PREVIEW_REVISION}` : '';
+    };
+    const prefetchFirst = (trigger: HTMLElement) => {
+      const url = firstPageUrl(trigger);
+      if (!url || prefetched.has(url)) return;
+      prefetched.add(url);
+      const img = new Image();
+      img.decoding = 'async';
+      img.src = url;
+    };
+
+    const hoverTimers = new WeakMap<Element, number>();
+    document.addEventListener('pointerover', (event) => {
+      const pointer = event as PointerEvent;
+      if (pointer.pointerType === 'touch') return;
+      const target = event.target as Element | null;
+      const trigger = target?.closest<HTMLElement>('[data-pdf-open]');
+      if (!trigger || hoverTimers.has(trigger)) return;
+      const timer = window.setTimeout(() => {
+        hoverTimers.delete(trigger);
+        prefetchFirst(trigger);
+      }, 90);
+      hoverTimers.set(trigger, timer);
+    });
+    document.addEventListener('pointerout', (event) => {
+      const target = event.target as Element | null;
+      const trigger = target?.closest<HTMLElement>('[data-pdf-open]');
+      if (!trigger) return;
+      const timer = hoverTimers.get(trigger);
+      if (timer) {
+        window.clearTimeout(timer);
+        hoverTimers.delete(trigger);
+      }
+    });
+    document.addEventListener(
+      'pointerdown',
+      (event) => {
+        const target = event.target as Element | null;
+        const trigger = target?.closest<HTMLElement>('[data-pdf-open]');
+        if (trigger) prefetchFirst(trigger);
+      },
+      { passive: true },
+    );
+    document.addEventListener('focusin', (event) => {
+      const target = event.target as Element | null;
+      const trigger = target?.closest<HTMLElement>('[data-pdf-open]');
+      if (trigger) prefetchFirst(trigger);
+    });
+
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            const trigger = entry.target as HTMLElement;
+            io.unobserve(trigger);
+            window.setTimeout(() => prefetchFirst(trigger), 160);
+          });
+        },
+        { rootMargin: '240px 0px' },
+      );
+      document.querySelectorAll<HTMLElement>('[data-pdf-open]').forEach((el) => io.observe(el));
+    }
 
     closeBtn?.addEventListener('click', () => dialog.close());
     dialog.addEventListener('click', (event) => {
