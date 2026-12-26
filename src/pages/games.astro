@@ -134,7 +134,7 @@ const SORTS = [
           </p>
         </div>
 
-        <div class="gp-sort-top" data-sort-bar="top" role="group" aria-label="排序方式">
+        <div class="gp-sort-top" data-sort-bar="top" id="catalog-sort" role="group" aria-label="排序方式">
           <span class="gp-sort-caption">排序（按时长）</span>
           <div class="gp-sort-options">
             {
@@ -150,9 +150,12 @@ const SORTS = [
               ))
             }
           </div>
+          <p class="gp-sort-status" data-sort-status aria-live="polite">
+            当前按 13 个品类分组展示；切换“多到少 / 少到多”会把全部游戏合并成一张按时长排列的总榜，并自动回到开头。
+          </p>
         </div>
 
-        <div class="gp-catalog-layout">
+        <div class="gp-catalog-layout" data-catalog-layout>
           <aside class="gp-genre-nav" aria-label="游戏品类目录与排序">
             <div class="gp-sort-side" data-sort-bar="side" role="group" aria-label="排序方式" aria-hidden="true">
               <div class="gp-sort-side-title">排序</div>
@@ -173,10 +176,10 @@ const SORTS = [
               </div>
             </div>
             <div class="gp-genre-nav-title">Index · {GAME_GENRE_COUNT} 个品类</div>
-            <nav>
+            <nav aria-label="按品类定位">
               {
                 GAME_GENRES.map((g) => (
-                  <a href={`#${g.id}`}>
+                  <a href={`#${g.id}`} data-genre-link={g.id}>
                     <span>
                       <i>{g.no}</i>
                       {g.name}
@@ -186,9 +189,19 @@ const SORTS = [
                 ))
               }
             </nav>
+            <p class="gp-flat-side-hint" data-flat-hint hidden>
+              时长总榜模式：已跨品类合并排序。点上方品类可跳到该品类在本榜中的位置并标出同类游戏；点“品类顺序”恢复分组。
+            </p>
           </aside>
 
           <div class="gp-genre-list" data-genre-list>
+            <div class="gp-flat-banner" data-flat-banner hidden>
+              <strong data-flat-title>全部游戏 · 按时长排列</strong>
+              <span data-flat-meta></span>
+            </div>
+
+            <div class="gp-flat-list" data-flat-list hidden></div>
+
             {
               GAME_GENRES.map((genre) => (
                 <section
@@ -208,63 +221,75 @@ const SORTS = [
                     </span>
                   </header>
 
-                  {genre.games && (
-                    <div class="gp-game-list">
-                      {genre.games.map((game) => (
-                        <article
-                          class:list={['gp-game', { 'is-deep': (game.hours ?? 0) >= 1000 }]}
-                          data-game
-                          data-hours={game.hours ?? ''}
-                        >
-                          <div class="gp-game-title">
-                            <h3>
-                              {game.title}
-                              {game.titleNote && (
-                                <span class="gp-title-note">{game.titleNote}</span>
-                              )}
-                            </h3>
-                            {game.links && (
-                              <div class="gp-game-tags">
-                                {game.links.map((link) => (
-                                  <a class="gp-pill gp-pill-link" href={href(link.href)}>
-                                    {link.label}
-                                  </a>
-                                ))}
-                              </div>
+                  <div class="gp-game-list">
+                    {(genre.games ?? []).map((game) => (
+                      <article
+                        class:list={['gp-game', { 'is-deep': (game.hours ?? 0) >= 1000 }]}
+                        data-game
+                        data-hours={game.hours ?? ''}
+                        data-genre={genre.id}
+                      >
+                        <div class="gp-game-title">
+                          <span class="gp-genre-tag">{genre.no} · {genre.name}</span>
+                          <h3>
+                            {game.title}
+                            {game.titleNote && (
+                              <span class="gp-title-note">{game.titleNote}</span>
                             )}
-                          </div>
-                          <p class="gp-game-desc">{game.desc}</p>
-                          <div class="gp-game-metric">
-                            {game.hours ? (
-                              <>
-                                <span class="gp-hours">
-                                  <span class="gp-pre">约</span>
-                                  {game.hours.toLocaleString('en-US')}
-                                  <small>h</small>
-                                </span>
-                                <div class="gp-hour-bar">
-                                  <i style={`width:${hourWidth(game.hours)}`} />
-                                </div>
-                              </>
-                            ) : (
-                              <span class="gp-no-hour">{game.status}</span>
-                            )}
-                          </div>
-                        </article>
-                      ))}
-                    </div>
-                  )}
-
-                  {genre.coop && (
-                    <div class="gp-coop-grid">
-                      {genre.coop.map((item) => (
-                        <div class="gp-coop-item">
-                          <span class="gp-coop-title">{item.title}</span>
-                          <span class="gp-coop-status">{item.status}</span>
+                          </h3>
+                          {game.links && (
+                            <div class="gp-game-tags">
+                              {game.links.map((link) => (
+                                <a class="gp-pill gp-pill-link" href={href(link.href)}>
+                                  {link.label}
+                                </a>
+                              ))}
+                            </div>
+                          )}
                         </div>
-                      ))}
-                    </div>
-                  )}
+                        <p class="gp-game-desc">{game.desc}</p>
+                        <div class="gp-game-metric">
+                          {game.hours ? (
+                            <>
+                              <span class="gp-hours">
+                                <span class="gp-pre">约</span>
+                                {game.hours.toLocaleString('en-US')}
+                                <small>h</small>
+                              </span>
+                              <div class="gp-hour-bar">
+                                <i style={`width:${hourWidth(game.hours)}`} />
+                              </div>
+                            </>
+                          ) : (
+                            <span class="gp-no-hour">{game.status || '未记时长'}</span>
+                          )}
+                        </div>
+                      </article>
+                    ))}
+
+                    {genre.coop && (
+                      <>
+                        {genre.coop.map((item) => (
+                          <article
+                            class="gp-game gp-coop-game"
+                            data-game
+                            data-coop-item
+                            data-hours=""
+                            data-genre={genre.id}
+                          >
+                            <div class="gp-game-title">
+                              <span class="gp-genre-tag">{genre.no} · {genre.name}</span>
+                              <h3>{item.title}</h3>
+                            </div>
+                            <p class="gp-game-desc">多人联机合作游玩记录 · {item.status}。</p>
+                            <div class="gp-game-metric">
+                              <span class="gp-no-hour">{item.status}</span>
+                            </div>
+                          </article>
+                        ))}
+                      </>
+                    )}
+                  </div>
                 </section>
               ))
             }
@@ -275,30 +300,36 @@ const SORTS = [
   </div>
 
   <script>
-    const nav = document.querySelector<HTMLElement>('.gp-genre-nav nav');
-    const navLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('.gp-genre-nav a'));
     const genreList = document.querySelector<HTMLElement>('[data-genre-list]');
+    const layoutEl = document.querySelector<HTMLElement>('[data-catalog-layout]');
+    const flatList = document.querySelector<HTMLElement>('[data-flat-list]');
+    const flatBanner = document.querySelector<HTMLElement>('[data-flat-banner]');
+    const flatTitle = document.querySelector<HTMLElement>('[data-flat-title]');
+    const flatMeta = document.querySelector<HTMLElement>('[data-flat-meta]');
+    const flatHint = document.querySelector<HTMLElement>('[data-flat-hint]');
+    const sortStatus = document.querySelector<HTMLElement>('[data-sort-status]');
     const allSections = Array.from(document.querySelectorAll<HTMLElement>('[data-genre-section]'));
+    const navLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('.gp-genre-nav a[data-genre-link]'));
     const sortButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('.gp-sort-btn[data-sort]'));
     const topBar = document.querySelector<HTMLElement>('[data-sort-bar="top"]');
     const sideBar = document.querySelector<HTMLElement>('[data-sort-bar="side"]');
 
-    const originalOrder = allSections.slice();
-    const originalGames = new Map(
+    const originalGames = new Map<HTMLElement, HTMLElement[]>(
       allSections.map((section) => [
         section,
-        Array.from(section.querySelectorAll<HTMLElement>('.gp-game')),
+        Array.from(section.querySelectorAll<HTMLElement>(':scope > .gp-game-list > [data-game]')),
       ]),
     );
-    const navById = new Map(
-      navLinks.map((a) => [(a.getAttribute('href') || '').slice(1), a]),
-    );
+    // 全部可排序条目（含多人合作项），均带来源品类标签 data-genre
+    const allItems = Array.from(document.querySelectorAll<HTMLElement>('[data-game]'));
+    const baseIndex = new Map(allItems.map((el, i) => [el, i]));
+
     const desktopMedia = window.matchMedia('(min-width: 901px)');
-    let order = originalOrder.slice();
     let activeSort = 'default';
+    let spotTimer = 0;
 
     const hoursOf = (el: HTMLElement): number | null => {
-      const raw = el.dataset.hours ?? el.dataset.genreHours;
+      const raw = el.dataset.hours;
       if (raw == null || raw === '') return null;
       const n = Number(raw);
       return Number.isFinite(n) ? n : null;
@@ -306,18 +337,65 @@ const SORTS = [
 
     const setNavActive = (id: string) => {
       navLinks.forEach((a) =>
-        a.classList.toggle('is-active', a.getAttribute('href') === `#${id}`),
+        a.classList.toggle('is-active', (a.dataset.genreLink || '') === id),
       );
     };
 
-    const updateFromScroll = () => {
-      const marker = window.scrollY + window.innerHeight * 0.28;
-      let current = order[0]?.id ?? '';
-      order.forEach((section) => {
-        const top = section.getBoundingClientRect().top + window.scrollY;
-        if (top <= marker) current = section.id;
+    const headerOffset = () => {
+      if (window.innerWidth <= 900) return 118; // 手机顶栏 + 吸顶排序条
+      return 110;
+    };
+
+    // 回到列表开头：让排序条紧贴顶栏下方、第一行游戏紧随其后露出（兼容手机吸顶排序条）
+    const catalogAnchorEl = document.querySelector<HTMLElement>('[data-genre-list]') || genreList;
+    const catalogStartTop = () => {
+      if (!topBar) return 0;
+      const topBarDocTop = window.scrollY + topBar.getBoundingClientRect().top;
+      const barStyle = window.getComputedStyle(topBar);
+      const offset = window.innerWidth <= 900 ? 56 : 76;
+      // 手机端排序条为吸顶：目标位置让第一行内容正好排在吸顶排序条下方
+      if (barStyle.position === 'sticky' && catalogAnchorEl) {
+        const listDocTop = window.scrollY + catalogAnchorEl.getBoundingClientRect().top;
+        return Math.max(0, listDocTop - (56 + topBar.offsetHeight + 8));
+      }
+      return Math.max(0, topBarDocTop - offset);
+    };
+
+    // 立即回到列表开头（临时关闭平滑滚动与滚动锚定，避免 DOM 重排后浏览器又把视口拉回点击按钮）
+    const jumpToY = (y: number) => {
+      const root = document.documentElement;
+      const prevBehavior = root.style.scrollBehavior;
+      const prevAnchor = root.style.overflowAnchor;
+      root.style.scrollBehavior = 'auto';
+      root.style.overflowAnchor = 'none';
+      window.scrollTo(0, Math.max(0, y));
+      window.requestAnimationFrame(() => {
+        window.scrollTo(0, Math.max(0, y));
+        root.style.scrollBehavior = prevBehavior;
+        root.style.overflowAnchor = prevAnchor;
       });
-      setNavActive(current);
+    };
+
+    const updateFromScroll = () => {
+      if (activeSort === 'default') {
+        const marker = window.scrollY + window.innerHeight * 0.28;
+        let current = allSections[0]?.id ?? '';
+        allSections.forEach((section) => {
+          const top = section.getBoundingClientRect().top + window.scrollY;
+          if (top <= marker) current = section.dataset.genreSection || '';
+        });
+        setNavActive(current);
+        return;
+      }
+      if (!flatList) return;
+      const offset = window.innerWidth <= 900 ? 150 : 140;
+      const items = Array.from(flatList.querySelectorAll<HTMLElement>('[data-game]'));
+      let currentGenre = items[0]?.dataset.genre || '';
+      for (const it of items) {
+        if (it.getBoundingClientRect().top <= offset) currentGenre = it.dataset.genre || '';
+        else break;
+      }
+      setNavActive(currentGenre);
     };
 
     const updateDock = () => {
@@ -325,7 +403,7 @@ const SORTS = [
       const docked = Boolean(
         desktopMedia.matches &&
           topBar &&
-          topBar.getBoundingClientRect().bottom <= 82,
+          topBar.getBoundingClientRect().bottom <= 96,
       );
       sideBar.classList.toggle('is-visible', docked);
       sideBar.setAttribute('aria-hidden', docked ? 'false' : 'true');
@@ -334,7 +412,20 @@ const SORTS = [
       });
     };
 
-    const applySort = (mode: string) => {
+    const compareByMode = (mode: string, a: HTMLElement, b: HTMLElement) => {
+      const desc = mode === 'hours-desc';
+      const asc = mode === 'hours-asc';
+      const av = hoursOf(a);
+      const bv = hoursOf(b);
+      if (av == null && bv == null) return (baseIndex.get(a) ?? 0) - (baseIndex.get(b) ?? 0);
+      if (av == null) return 1; // 未记录时长始终排在末尾
+      if (bv == null) return -1;
+      if (av === bv) return (baseIndex.get(a) ?? 0) - (baseIndex.get(b) ?? 0);
+      return desc ? bv - av : av - bv;
+    };
+
+    const applySort = (mode: string, shouldScroll = false) => {
+      const targetY = shouldScroll ? catalogStartTop() : 0;
       activeSort = mode === 'hours-desc' || mode === 'hours-asc' ? mode : 'default';
       sortButtons.forEach((btn) => {
         const on = btn.dataset.sort === activeSort;
@@ -342,53 +433,98 @@ const SORTS = [
         btn.setAttribute('aria-pressed', on ? 'true' : 'false');
       });
 
-      const desc = activeSort === 'hours-desc';
-      const asc = activeSort === 'hours-asc';
+      const isFlat = activeSort !== 'default';
+      layoutEl?.classList.toggle('is-flat', isFlat);
+      document.querySelector('.gp-catalog')?.classList.toggle('is-flat-mode', isFlat);
 
-      const nextOrder = originalOrder.slice();
-      if (desc || asc) {
-        nextOrder.sort((a, b) => {
-          const av = hoursOf(a);
-          const bv = hoursOf(b);
-          if (av == null && bv == null) return originalOrder.indexOf(a) - originalOrder.indexOf(b);
-          if (av == null) return 1;
-          if (bv == null) return -1;
-          return desc ? bv - av : av - bv;
-        });
+      if (spotTimer) {
+        window.clearTimeout(spotTimer);
+        spotTimer = 0;
       }
+      document.querySelectorAll('.is-genre-spot').forEach((el) => el.classList.remove('is-genre-spot'));
 
-      nextOrder.forEach((section) => {
-        const list = section.querySelector<HTMLElement>('.gp-game-list');
-        if (!list) return;
-        const base = originalGames.get(section) ?? [];
-        const games = base.slice();
-        if (desc || asc) {
-          games.sort((a, b) => {
-            const av = hoursOf(a);
-            const bv = hoursOf(b);
-            if (av == null && bv == null) return base.indexOf(a) - base.indexOf(b);
-            if (av == null) return 1;
-            if (bv == null) return -1;
-            return desc ? bv - av : av - bv;
+      if (!isFlat) {
+        // 恢复品类分组：13 个品类区块回到固定 01–13 顺序，各自条目归位
+        if (genreList) {
+          allSections.forEach((section) => {
+            section.hidden = false;
+            genreList.appendChild(section);
+            const list = section.querySelector<HTMLElement>('.gp-game-list');
+            (originalGames.get(section) ?? []).forEach((item) => list?.appendChild(item));
           });
         }
-        games.forEach((game) => list.appendChild(game));
-      });
+        if (flatList) {
+          flatList.hidden = true;
+          flatList.replaceChildren();
+        }
+        if (flatBanner) flatBanner.hidden = true;
+        if (flatHint) flatHint.hidden = true;
+        if (sortStatus) {
+          sortStatus.textContent =
+            '当前按 13 个品类分组展示；切换“多到少 / 少到多”会把全部游戏合并成一张按时长排列的总榜，并自动回到开头。';
+        }
+      } else {
+        // 跨品类统一时长排序：不再按品类切分，所有游戏进入同一个连续列表
+        allSections.forEach((section) => {
+          section.hidden = true;
+        });
+        if (genreList && flatList && flatBanner) {
+          genreList.appendChild(flatBanner);
+          genreList.appendChild(flatList);
+          flatList.hidden = false;
+          flatBanner.hidden = false;
+        }
+        const sorted = allItems.slice().sort((a, b) => compareByMode(activeSort, a, b));
+        sorted.forEach((it) => flatList?.appendChild(it));
 
-      if (genreList) nextOrder.forEach((section) => genreList.appendChild(section));
-      // 左侧品类目录保持 01–13 固定顺序与编号，只负责跳转与当前位置高亮；排序块显示在上方停靠
-      order = nextOrder;
+        const timedCount = sorted.filter((it) => hoursOf(it) != null).length;
+        const label = activeSort === 'hours-desc' ? '游玩时间 · 从多到少' : '游玩时间 · 从少到多';
+        if (flatTitle) flatTitle.textContent = `全部游戏总榜 · ${label}`;
+        if (flatMeta) {
+          flatMeta.textContent = `共 ${sorted.length} 条记录（其中 ${timedCount} 条有明确小时数，未记时长的排在最后）· 已跨品类合并，不再按品类分段`;
+        }
+        if (sortStatus) {
+          sortStatus.textContent = `已切换为“${label}”：不再按品类分组，全部游戏统一按游玩时长排列，已回到列表开头。`;
+        }
+        if (flatHint) flatHint.hidden = false;
+      }
+
+      // 先回到列表开头，再计算高亮与停靠状态
+      if (shouldScroll) {
+        jumpToY(targetY);
+        updateDock();
+      }
       updateFromScroll();
+      updateDock();
     };
 
     sortButtons.forEach((btn) => {
-      btn.addEventListener('click', () => applySort(btn.dataset.sort || 'default'));
+      btn.addEventListener('click', () => applySort(btn.dataset.sort || 'default', true));
     });
 
     navLinks.forEach((link) => {
-      link.addEventListener('click', () => {
-        const id = (link.getAttribute('href') || '').replace('#', '');
-        if (id) setNavActive(id);
+      link.addEventListener('click', (e) => {
+        const id = link.dataset.genreLink || '';
+        if (activeSort !== 'default') {
+          e.preventDefault();
+          if (!flatList) return;
+          const matches = Array.from(
+            flatList.querySelectorAll<HTMLElement>('[data-game]'),
+          ).filter((it) => it.dataset.genre === id);
+          if (!matches.length) return;
+          const offset = window.innerWidth <= 900 ? 148 : 120;
+          const targetY = window.scrollY + matches[0].getBoundingClientRect().top - offset;
+          jumpToY(targetY);
+          setNavActive(id);
+          document.querySelectorAll('.is-genre-spot').forEach((el) => el.classList.remove('is-genre-spot'));
+          matches.forEach((it) => it.classList.add('is-genre-spot'));
+          if (spotTimer) window.clearTimeout(spotTimer);
+          spotTimer = window.setTimeout(() => {
+            matches.forEach((it) => it.classList.remove('is-genre-spot'));
+          }, 2000);
+        } else {
+          setNavActive(id);
+        }
       });
     });
 
@@ -416,7 +552,7 @@ const SORTS = [
     );
     desktopMedia.addEventListener('change', updateDock);
 
-    applySort('default');
+    applySort('default', false);
     updateDock();
     updateFromScroll();
   </script>

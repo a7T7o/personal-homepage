@@ -1433,3 +1433,107 @@
 .games-page .gp-genre-nav a:hover {
   text-decoration: none;
 }
+
+/* =========================================================
+   时长排序：回到开头 + 跨品类统一总榜（U-D17 交互有效）
+   ========================================================= */
+.games-page .gp-sort-top {
+  scroll-margin-top: 76px;
+}
+
+.games-page .gp-sort-status {
+  flex: 1 1 100%;
+  width: 100%;
+  margin: 2px 0 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--ink-3);
+}
+
+.games-page .gp-genre-tag {
+  display: none;
+}
+
+.games-page .gp-genre-section[hidden],
+.games-page [hidden] {
+  display: none !important;
+}
+
+.games-page .gp-catalog-layout.is-flat .gp-genre-tag {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  margin-bottom: 8px;
+  padding: 2px 9px;
+  border: 1px solid rgba(200, 238, 88, 0.3);
+  border-radius: 999px;
+  background: rgba(200, 238, 88, 0.06);
+  color: var(--accent);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.games-page .gp-flat-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 18px;
+  padding: 16px 18px;
+  margin-bottom: 4px;
+  border: 1px solid rgba(200, 238, 88, 0.28);
+  border-left: 3px solid var(--accent);
+  border-radius: 8px;
+  background: rgba(200, 238, 88, 0.04);
+}
+
+.games-page .gp-flat-banner strong {
+  font-family: var(--font-display);
+  font-size: 21px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.games-page .gp-flat-banner span {
+  font-size: 13.5px;
+  color: var(--ink-3);
+}
+
+.games-page .gp-flat-side-hint {
+  margin-top: 16px;
+  font-size: 12.5px;
+  line-height: 1.7;
+  color: var(--ink-3);
+}
+
+.games-page .gp-game.is-genre-spot {
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
+.games-page .gp-game.is-genre-spot .gp-genre-tag {
+  border-color: var(--accent);
+}
+
+@media (max-width: 900px) {
+  .games-page .gp-sort-status {
+    display: none;
+  }
+
+  .games-page .gp-flat-banner {
+    padding: 12px 13px;
+  }
+
+  .games-page .gp-flat-banner strong {
+    font-size: 18px;
+  }
+}
+
+
+/* 时长数字与单位 h 永不拆行 */
+.games-page .gp-game-hours,
+.games-page .gp-hours,
+.games-page [class*="hours"] {
+  white-space: nowrap;
+}
