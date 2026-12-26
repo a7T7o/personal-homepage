@@ -233,16 +233,32 @@ import Icon from './Icon.astro';
     });
 
     if ('IntersectionObserver' in window) {
+      // 视口预取只认「停在画面里 220ms 的那个按钮」，滚过去的一串按钮不批量预取，
+      // 免得慢网下好几个 PDF 同时抢带宽，把真正点开的那个拖慢。
+      let viewportTimer = 0;
+      let viewportTrigger: HTMLElement | null = null;
       const io = new IntersectionObserver(
         (entries) => {
           entries.forEach((entry) => {
-            if (!entry.isIntersecting) return;
             const trigger = entry.target as HTMLElement;
-            io.unobserve(trigger);
-            window.setTimeout(() => prefetchFirst(trigger), 160);
+            if (!entry.isIntersecting) {
+              if (trigger === viewportTrigger) {
+                window.clearTimeout(viewportTimer);
+                viewportTrigger = null;
+              }
+              return;
+            }
+            if (entry.intersectionRatio < 0.55 || trigger === viewportTrigger) return;
+            window.clearTimeout(viewportTimer);
+            viewportTrigger = trigger;
+            viewportTimer = window.setTimeout(() => {
+              if (viewportTrigger === trigger) viewportTrigger = null;
+              io.unobserve(trigger);
+              prefetchFirst(trigger);
+            }, 220);
           });
         },
-        { rootMargin: '240px 0px' },
+        { threshold: [0, 0.55, 1] },
       );
       document.querySelectorAll<HTMLElement>('[data-pdf-open]').forEach((el) => io.observe(el));
     }
