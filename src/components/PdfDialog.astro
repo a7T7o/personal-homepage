@@ -99,16 +99,32 @@ import Icon from './Icon.astro';
             lq.loading = 'eager';
             lq.fetchPriority = 'high';
             lq.setAttribute('aria-hidden', 'true');
-            lq.addEventListener('load', () => {
-              if (token !== openToken) return;
-              figure.classList.add('has-lq');
-              if (loadingEl) loadingEl.hidden = true;
-            });
             figure.append(lq);
           }
           const img = document.createElement('img');
           img.className = 'pdf-page-main';
-          img.src = `${base}${String(i).padStart(2, '0')}.webp?v=${PREVIEW_REVISION}`;
+          const mainSrc = `${base}${String(i).padStart(2, '0')}.webp?v=${PREVIEW_REVISION}`;
+          if (i > 1) img.src = mainSrc;
+          if (i === 1) {
+            // 首屏先让低清图独占带宽，到了再拉高清；网络再慢也不会两张图互相抢。
+            const lqImg = figure.querySelector<HTMLImageElement>('.pdf-page-lq');
+            let mainRequested = false;
+            const startMain = () => {
+              if (mainRequested) return;
+              mainRequested = true;
+              img.src = mainSrc;
+            };
+            lqImg?.addEventListener('load', () => {
+              if (token !== openToken) return;
+              figure.classList.add('has-lq');
+              if (loadingEl) loadingEl.hidden = true;
+              window.setTimeout(startMain, 60);
+            });
+            lqImg?.addEventListener('error', startMain);
+            window.setTimeout(() => {
+              if (token === openToken) startMain();
+            }, 1400);
+          }
           img.alt = `${title} 第 ${i} 页`;
           img.width = 720;
           img.height = 1018;
@@ -152,18 +168,30 @@ import Icon from './Icon.astro';
     // 首屏页图预取：悬停/聚焦按钮，或按钮进入视口后提前拉第一页，
     // 这样真正点开时直接命中缓存；配合 01-lq.webp，点开瞬间就有画面。
     const prefetched = new Set<string>();
-    const firstPageUrl = (trigger: HTMLElement) => {
+    const previewBaseOf = (trigger: HTMLElement) => {
       const src = trigger.dataset.pdfSrc || trigger.getAttribute('href') || '';
-      const base = trigger.dataset.pdfPreview || (src ? previewBaseFrom(src) : '');
-      return base ? `${base}01.webp?v=${PREVIEW_REVISION}` : '';
+      return trigger.dataset.pdfPreview || (src ? previewBaseFrom(src) : '');
     };
     const prefetchFirst = (trigger: HTMLElement) => {
-      const url = firstPageUrl(trigger);
-      if (!url || prefetched.has(url)) return;
-      prefetched.add(url);
-      const img = new Image();
-      img.decoding = 'async';
-      img.src = url;
+      const base = previewBaseOf(trigger);
+      if (!base || prefetched.has(base)) return;
+      prefetched.add(base);
+      const rev = `?v=${PREVIEW_REVISION}`;
+      // 先取 2–30KB 的低清首图，等它到了再预取高清首图；避免慢网下两张图抢带宽。
+      const main = new Image();
+      main.decoding = 'async';
+      let started = false;
+      const startMain = () => {
+        if (started) return;
+        started = true;
+        main.src = `${base}01.webp${rev}`;
+      };
+      const lq = new Image();
+      lq.decoding = 'async';
+      lq.onload = startMain;
+      lq.onerror = startMain;
+      lq.src = `${base}01-lq.webp${rev}`;
+      window.setTimeout(startMain, 1400);
     };
 
     const hoverTimers = new WeakMap<Element, number>();
