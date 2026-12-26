@@ -140,7 +140,7 @@ export const GAME_GENRES: GameGenre[] = [
     no: '04',
     name: '射击类',
     en: 'SHOOTER',
-    hours: 2250,
+    hours: 2310,
     games: [
       {
         title: '无畏契约',
@@ -175,6 +175,7 @@ export const GAME_GENRES: GameGenre[] = [
       },
       {
         title: '遗迹 1 / 2',
+        hours: 60,
         status: '联机零散通关',
         desc: '与朋友联机、边查攻略边玩、零散通关，刷取部分武器与装备，达成部分成就。',
       },

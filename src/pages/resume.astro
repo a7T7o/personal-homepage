@@ -33,11 +33,24 @@ const totalGameHours = GAME_TOTAL_HOURS.toLocaleString('en-US');
     <h1 class="page-title">简历</h1>
     <div class="about-head-row">
       <p class="page-sub">
-        计算机科学与技术专业在读。做过四个独立游戏项目，参与过 AI 原生 RPG 的 NPC 系统与界面设计，也写下 18 份设计文档与游戏拆解。这里记录经历、常用的工具，以及一份游戏经历档案。
+        计算机科学与技术专业在读。做过四个独立游戏项目，参与过 AI 原生 RPG 的 NPC 系统与界面设计，也写下 18 份策划设计文档与游戏拆解。这里记录经历、常用的工具，以及一份游戏经历档案。
       </p>
-      <a class="btn btn-ghost btn-sm" href={href(SITE.resumePdf)} download={SITE.resumeFileName}>
-        履历 PDF <Icon name="download" size={15} />
-      </a>
+      <div class="about-head-actions">
+        <button
+          type="button"
+          class="btn btn-primary btn-sm"
+          data-pdf-open
+          data-pdf-title="李京涛 · 简历"
+          data-pdf-src={href(SITE.resumePdf)}
+          data-pdf-preview={href('/files/previews/resume/li-jingtao-resume/')}
+          data-pdf-pages="3"
+        >
+          预览简历 <Icon name="file-text" size={15} />
+        </button>
+        <a class="btn btn-ghost btn-sm" href={href(SITE.resumePdf)} download={SITE.resumeFileName}>
+          履历 PDF <Icon name="download" size={15} />
+        </a>
+      </div>
     </div>
   </div>
 

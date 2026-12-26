@@ -7,6 +7,7 @@ import '../styles/components.css';
 import '../styles/games.css';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
+import PdfDialog from '../components/PdfDialog.astro';
 import { SITE } from '../data/site';
 import { canonical, href } from '../utils/url';
 import serifFontUrl from '../assets/fonts/site-serif-sc.woff2?url';
@@ -61,8 +62,11 @@ const canonicalUrl = canonical(pathname);
   <body id="top">
     <a class="skip-link" href="#main">跳到正文</a>
     <div class="scroll-progress" aria-hidden="true" data-scroll-progress></div>
+    <div class="bg-cursor" data-bg-cursor aria-hidden="true">
+      <div class="bg-cursor-halo"></div>
+      <div class="bg-cursor-dots"></div>
+    </div>
     <div class="cs-layer is-hidden" data-cursor-layer aria-hidden="true">
-      <canvas class="cs-grid" data-cursor-grid></canvas>
       <div class="cs-frame" data-cursor-frame>
         <span class="cs-frame-label" data-cursor-label hidden></span>
         <i class="cs-corner cs-tl"></i>
@@ -70,19 +74,13 @@ const canonicalUrl = canonical(pathname);
         <i class="cs-corner cs-bl"></i>
         <i class="cs-corner cs-br"></i>
       </div>
-      <div class="cs-reticle" data-cursor-reticle>
-        <i class="cs-tl"></i>
-        <i class="cs-tr"></i>
-        <i class="cs-bl"></i>
-        <i class="cs-br"></i>
-        <span class="cs-dot"></span>
-      </div>
     </div>
     <SiteHeader current={current} />
     <main id="main" tabindex="-1">
       <slot />
     </main>
     <SiteFooter />
+    <PdfDialog />
     <script>import '../scripts/cursor.js';</script>
     {motion && <script>import '../scripts/motion.js';</script>}
     <script>import '../scripts/prefetch.js';</script>

@@ -21,7 +21,7 @@ export type ProjectImage = {
   alt: string;
   width: number;
   height: number;
-  nature: '实机画面' | '设计文档配图';
+  nature: '实机画面' | '策划设计文档配图';
 };
 
 export type ProjectVideo = {
@@ -120,11 +120,11 @@ export const PROJECTS: Project[] = [
     images: [
       {
         file: 'media/xunshengzhe/cover.webp',
-        caption: '山谷区域总览｜设计文档配图',
+        caption: '山谷区域总览｜策划设计文档配图',
         alt: '《循声者》山谷区域俯视总览，可见河道、桥梁、建筑与供电设施',
         width: 1180,
         height: 638,
-        nature: '设计文档配图',
+        nature: '策划设计文档配图',
       },
       {
         file: 'media/xunshengzhe/01.webp',
@@ -355,11 +355,11 @@ export const PROJECTS: Project[] = [
       },
       {
         file: 'media/chalu/03.webp',
-        caption: '扶车动作分镜｜设计文档配图',
+        caption: '扶车动作分镜｜策划设计文档配图',
         alt: '四格分镜展示 0 秒到 3 秒连续扶车动作的第一视角变化，每格标有时间码',
         width: 800,
         height: 540,
-        nature: '设计文档配图',
+        nature: '策划设计文档配图',
       },
     ],
     playUrl: 'https://a7t7o.github.io/chalu-play/',

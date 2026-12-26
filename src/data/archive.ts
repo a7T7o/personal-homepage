@@ -24,8 +24,8 @@ export const ARCHIVE_TOTAL_PAGES = 264;
 export const ARCHIVE_GROUPS: ArchiveGroup[] = [
   {
     key: 'design',
-    title: '设计文档',
-    note: '围绕 AI NPC 与系统落地写下的个人设计文档，按 4 个专题归档。',
+    title: '策划设计文档',
+    note: '围绕 AI NPC 与系统落地写下的个人策划设计文档，按 4 个专题归档。',
     sections: [
       {
         key: 'design-01',
@@ -181,6 +181,6 @@ export const ARCHIVE_ALL_ITEMS: ArchiveItem[] = ARCHIVE_GROUPS.flatMap((g) =>
 );
 
 export const ARCHIVE_DISCLAIMER =
-  '设计文档为个人系统设计记录，拆解案为个人研究，仅代表个人设计观点，不代表任何公司立场。';
+  '策划设计文档为个人系统设计记录，拆解案为个人研究，仅代表个人设计观点，不代表任何公司立场。';
 
-export const ARCHIVE_SUMMARY = '14 份设计文档（4 个专题）+ 4 篇游戏拆解，共 18 份 PDF、264 页。';
+export const ARCHIVE_SUMMARY = '14 份策划设计文档（4 个专题）+ 4 篇游戏拆解，共 18 份 PDF、264 页。';

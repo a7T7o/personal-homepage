@@ -17,7 +17,7 @@ html {
 
 body {
   margin: 0;
-  background: var(--bg);
+  background: transparent;
   color: var(--ink);
   font-family: var(--font-sans);
   font-size: 16.5px;
@@ -25,6 +25,11 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: clip;
+}
+
+main {
+  position: relative;
+  z-index: 1;
 }
 
 /* 极轻的颗粒，避免大面积纯黑发死 */
