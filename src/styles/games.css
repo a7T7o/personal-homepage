@@ -258,6 +258,7 @@
 }
 
 .games-page .gp-genre-nav a {
+  text-decoration: none;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1358,4 +1359,77 @@
   .games-page .gp-sort-side {
     display: none;
   }
+}
+
+/* =========================================================
+   字号与目录可读性（U-D12 / U-D14 / U-D17）
+   ========================================================= */
+.games-page .gp-genre-nav-title {
+  font-size: 14px;
+  letter-spacing: 0.12em;
+}
+
+.games-page .gp-sort-side-title {
+  font-size: 14px;
+}
+
+.games-page .gp-sort-side .gp-sort-btn {
+  min-height: 36px;
+  font-size: 14px;
+  padding: 0 11px;
+}
+
+.games-page .gp-sort-caption {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink-2);
+}
+
+.games-page .gp-sort-btn {
+  font-size: 14px;
+}
+
+.games-page .gp-game-desc {
+  font-size: 16.5px;
+}
+
+.games-page .gp-title-note {
+  font-size: 14px;
+}
+
+.games-page .gp-pill {
+  font-size: 12.5px;
+  min-height: 28px;
+}
+
+.games-page .gp-no-hour {
+  font-size: 13px;
+  max-width: 132px;
+}
+
+@media (min-width: 1081px) {
+  .games-page .gp-catalog-layout {
+    grid-template-columns: 224px minmax(0, 1fr);
+    gap: clamp(48px, 5.8vw, 88px);
+  }
+
+  .games-page .gp-genre-nav {
+    top: 188px;
+  }
+
+  .games-page .gp-genre-nav a {
+    font-size: 15px;
+    min-height: 40px;
+  }
+
+  .games-page .gp-genre-nav a i,
+  .games-page .gp-genre-nav a em {
+    font-size: 12.5px;
+  }
+}
+
+.games-page .gp-genre-nav a,
+.games-page .gp-genre-nav a span,
+.games-page .gp-genre-nav a:hover {
+  text-decoration: none;
 }

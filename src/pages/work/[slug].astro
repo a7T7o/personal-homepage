@@ -225,26 +225,70 @@ const description = `${project.name}｜${project.typeLine}。${project.summary}`
           gallery.length > 0 && (
             <section class="work-section" aria-labelledby="gallery-h">
               <h2 id="gallery-h">画面</h2>
-              <div class="work-gallery">
-                {gallery.map((img) => (
-                  <figure class="figure">
+              <div class="work-gallery" data-wg>
+                {gallery.map((img, idx) => (
+                  <figure class="figure" data-wg-slide data-index={idx}>
                     <img
                       src={href(img.file)}
                       srcset={imageSrcSet(img.file, img.width)}
-                      sizes={WORK_HALF_SIZES}
+                      sizes={WORK_WIDE_SIZES}
                       alt={img.alt}
                       width={img.width}
                       height={img.height}
-                      loading="lazy"
+                      loading={idx === 0 ? 'eager' : 'lazy'}
                       decoding="async"
                     />
                     <figcaption>{img.caption}</figcaption>
                   </figure>
                 ))}
               </div>
+              {gallery.length > 0 && (
+                <div class="wg-bar" data-wg-bar hidden>
+                  <div class="wg-controls">
+                    <button type="button" class="wg-arrow" data-wg-prev aria-label="上一张画面">
+                      <Icon name="chevron-left" size={18} />
+                    </button>
+                    <span class="wg-count" data-wg-count>1 / {gallery.length}</span>
+                    <button type="button" class="wg-arrow" data-wg-next aria-label="下一张画面">
+                      <Icon name="chevron-right" size={18} />
+                    </button>
+                  </div>
+                  <div class="wg-dots" data-wg-dots role="group" aria-label="切换画面">
+                    {gallery.map((img, idx) => (
+                      <button
+                        type="button"
+                        class:list={['wg-dot', { 'is-active': idx === 0 }]}
+                        data-wg-dot={idx}
+                        aria-label={`第 ${idx + 1} 张画面`}
+                        aria-pressed={idx === 0 ? 'true' : 'false'}
+                      />
+                    ))}
+                  </div>
+                  <button type="button" class="wg-open-btn" data-wg-open>放大查看</button>
+                </div>
+              )}
             </section>
           )
         }
+
+        <dialog class="lightbox-dialog" data-lightbox aria-label="画面大图预览">
+          <div class="lb-stage" data-lb-stage>
+            <button type="button" class="lb-close" data-lb-close aria-label="关闭大图预览">
+              <Icon name="x" size={20} />
+            </button>
+            <button type="button" class="lb-prev" data-lb-prev aria-label="上一张">
+              <Icon name="chevron-left" size={20} />
+            </button>
+            <img data-lb-img src="" alt="" />
+            <button type="button" class="lb-next" data-lb-next aria-label="下一张">
+              <Icon name="chevron-right" size={20} />
+            </button>
+          </div>
+          <div class="lb-caption">
+            <span data-lb-caption></span>
+            <span data-lb-count></span>
+          </div>
+        </dialog>
 
         <section class="work-section" aria-labelledby="exit-h">
           <h2 id="exit-h">项目出口</h2>
@@ -307,4 +351,118 @@ const description = `${project.name}｜${project.typeLine}。${project.summary}`
       </div>
     </div>
   </article>
+
+<script>
+  const wg = document.querySelector<HTMLElement>('[data-wg]');
+  if (wg) {
+    const slides = Array.from(wg.querySelectorAll<HTMLElement>('[data-wg-slide]'));
+    const bar = document.querySelector<HTMLElement>('[data-wg-bar]');
+    const prevBtn = bar?.querySelector<HTMLButtonElement>('[data-wg-prev]');
+    const nextBtn = bar?.querySelector<HTMLButtonElement>('[data-wg-next]');
+    const countEl = bar?.querySelector<HTMLElement>('[data-wg-count]');
+    const dots = Array.from(bar?.querySelectorAll<HTMLButtonElement>('[data-wg-dot]') || []);
+    const openBtn = bar?.querySelector<HTMLButtonElement>('[data-wg-open]');
+
+    const lb = document.querySelector<HTMLDialogElement>('[data-lightbox]');
+    const lbImg = lb?.querySelector<HTMLImageElement>('[data-lb-img]');
+    const lbCaption = lb?.querySelector<HTMLElement>('[data-lb-caption]');
+    const lbCount = lb?.querySelector<HTMLElement>('[data-lb-count]');
+    const lbClose = lb?.querySelector<HTMLButtonElement>('[data-lb-close]');
+    const lbPrev = lb?.querySelector<HTMLButtonElement>('[data-lb-prev]');
+    const lbNext = lb?.querySelector<HTMLButtonElement>('[data-lb-next]');
+
+    let idx = 0;
+    let wheelLock = 0;
+
+    const paint = (next: number) => {
+      const total = slides.length;
+      idx = ((next % total) + total) % total;
+      slides.forEach((s, i) => s.classList.toggle('is-current', i === idx));
+      if (countEl) countEl.textContent = `${idx + 1} / ${total}`;
+      dots.forEach((d, i) => {
+        d.classList.toggle('is-active', i === idx);
+        d.setAttribute('aria-pressed', String(i === idx));
+      });
+      if (lb?.open) fillLightbox();
+    };
+
+    const fillLightbox = () => {
+      if (!lbImg || !slides[idx]) return;
+      const im = slides[idx].querySelector('img') as HTMLImageElement;
+      const cap = slides[idx].querySelector('figcaption')?.textContent || '';
+      lbImg.src = im.currentSrc || im.src;
+      lbImg.srcset = im.srcset;
+      lbImg.alt = im.alt;
+      if (lbCaption) lbCaption.textContent = cap;
+      if (lbCount) lbCount.textContent = `${idx + 1} / ${slides.length}`;
+    };
+
+    const openLightbox = () => {
+      if (!lb) return;
+      fillLightbox();
+      if (!lb.open) lb.showModal();
+      document.documentElement.classList.add('pdf-open');
+    };
+
+    const closeLightbox = () => {
+      if (lb?.open) lb.close();
+      document.documentElement.classList.remove('pdf-open');
+    };
+
+    // 单图时隐藏多余控件，仅保留“放大查看”
+    if (slides.length === 1) {
+      bar?.querySelector('.wg-controls')?.setAttribute('hidden', '');
+      bar?.querySelector('.wg-dots')?.setAttribute('hidden', '');
+    }
+    wg.classList.add('is-carousel');
+    paint(0);
+    if (bar) bar.hidden = false;
+
+    prevBtn?.addEventListener('click', () => paint(idx - 1));
+    nextBtn?.addEventListener('click', () => paint(idx + 1));
+    dots.forEach((d, i) => d.addEventListener('click', () => paint(i)));
+    openBtn?.addEventListener('click', openLightbox);
+    slides.forEach((s, i) =>
+      s.querySelector('img')?.addEventListener('click', () => {
+        paint(i);
+        openLightbox();
+      }),
+    );
+
+    // 滚轮在小框内切图（首尾不拦截页面滚动）
+    wg.addEventListener('wheel', (e) => {
+      const now = Date.now();
+      if (now - wheelLock < 360) return;
+      const dir = e.deltaY > 0 ? 1 : -1;
+      if ((idx === 0 && dir < 0) || (idx === slides.length - 1 && dir > 0)) return;
+      e.preventDefault();
+      wheelLock = now;
+      paint(idx + dir);
+    }, { passive: false });
+
+    // 触摸左右滑动
+    let touchX = 0;
+    wg.addEventListener('touchstart', (e) => { touchX = e.touches[0].clientX; }, { passive: true });
+    wg.addEventListener('touchend', (e) => {
+      const dx = e.changedTouches[0].clientX - touchX;
+      if (Math.abs(dx) > 40) paint(idx + (dx < 0 ? 1 : -1));
+    }, { passive: true });
+
+    lbClose?.addEventListener('click', closeLightbox);
+    lbPrev?.addEventListener('click', () => paint(idx - 1));
+    lbNext?.addEventListener('click', () => paint(idx + 1));
+    lb?.addEventListener('click', (e) => { if (e.target === lb) closeLightbox(); });
+    lb?.addEventListener('close', () => document.documentElement.classList.remove('pdf-open'));
+    document.addEventListener('keydown', (e) => {
+      if (lb?.open) {
+        if (e.key === 'ArrowLeft') paint(idx - 1);
+        if (e.key === 'ArrowRight') paint(idx + 1);
+      } else if (wg.contains(document.activeElement)) {
+        if (e.key === 'ArrowLeft') paint(idx - 1);
+        if (e.key === 'ArrowRight') paint(idx + 1);
+      }
+    });
+  }
+</script>
+
 </Base>

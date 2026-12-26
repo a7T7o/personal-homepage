@@ -15,7 +15,7 @@ function init() {
   const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
   const saveData =
     window.matchMedia('(prefers-reduced-data: reduce)').matches ||
-    Boolean(conn && (conn.saveData || /(^|-)2g$/.test(conn.effectiveType || '')));
+    Boolean(conn && (conn.saveData || /(^|-)(slow-)?[23]g$/.test(conn.effectiveType || '')));
   if (saveData) return;
 
   const current = normalize(location.origin + location.pathname);
@@ -78,10 +78,11 @@ function init() {
         ],
       });
       document.head.appendChild(script);
-    } else {
+    } else if (!isMobile) {
       primary.forEach((url) => prefetch(url));
     }
-    details.forEach((url) => prefetch(url));
+    // 详情页仅在非移动端空闲预取；移动端等用户手指靠近时再预取（下方 touchstart/pointerover 已有）
+    if (!isMobile) details.forEach((url) => prefetch(url));
     window.__prefetch = { primary, details, mode: supportsSpeculation && !isMobile ? 'prerender' : 'prefetch' };
   };
 

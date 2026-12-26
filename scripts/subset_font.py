@@ -42,7 +42,6 @@ subprocess.run(
         f"--text-file={CHARS}",
         "--flavor=woff2",
         f"--output-file={OUT}",
-        "--no-hinting",
         "--desubroutinize",
         "--layout-features=kern,liga,clig,calt",
     ],

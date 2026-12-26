@@ -397,7 +397,17 @@ export const GAME_GENRES: GameGenre[] = [
 ];
 
 export const GAME_GENRE_COUNT = GAME_GENRES.length;
-export const GAME_TOTAL_HOURS = GAME_GENRES.reduce((n, g) => n + (g.hours ?? 0), 0);
+export function genreHoursOf(g: GameGenre): number | undefined {
+  const items = g.games ?? [];
+  if (items.length > 0 && items.some((it) => typeof it.hours === 'number')) {
+    return items.reduce((n, it) => n + (it.hours ?? 0), 0);
+  }
+  return g.hours;
+}
+export const GAME_TOTAL_HOURS = GAME_GENRES.reduce(
+  (n, g) => n + (genreHoursOf(g) ?? 0),
+  0,
+);
 export const GAME_TOTAL_TITLES = GAME_GENRES.reduce(
   (n, g) => n + (g.games?.length ?? g.coop?.length ?? 0),
   0,

@@ -8,6 +8,7 @@ import {
   GAME_READINGS,
   GAME_TOTAL_HOURS,
   GAME_TOTAL_TITLES,
+  genreHoursOf,
   type GameGenre,
 } from '../data/games';
 import { href } from '../utils/url';
@@ -17,9 +18,27 @@ const deepLabel = GAME_DEEP_GAMES.map((g) =>
   g.title === '金铲铲之战' ? '金铲铲' : g.title === '王者荣耀' ? '王者' : g.title,
 ).join(' / ');
 const totalHours = GAME_TOTAL_HOURS.toLocaleString('en-US');
+// 分段刻度（50h=24%、100h=36%、500h=62%、1000h=80%、2000h+=100%）：
+// 既让 50h / 100h 不再缩成细线，也保持 1000h 与 2000h 的明显差距
+const HOUR_STOPS: Array<[number, number]> = [
+  [0, 0],
+  [50, 24],
+  [100, 36],
+  [500, 62],
+  [1000, 80],
+  [2000, 100],
+];
 const hourWidth = (hours?: number) => {
-  const v = Math.max(0, Math.min(1, Math.sqrt((hours ?? 0) / 1200)));
-  return `${Math.max(6, v * 100).toFixed(2)}%`;
+  const h = Math.max(0, hours ?? 0);
+  for (let i = 1; i < HOUR_STOPS.length; i += 1) {
+    const [h1, p1] = HOUR_STOPS[i];
+    if (h <= h1) {
+      const [h0, p0] = HOUR_STOPS[i - 1];
+      const r = (h - h0) / (h1 - h0 || 1);
+      return `${(p0 + (p1 - p0) * r).toFixed(2)}%`;
+    }
+  }
+  return '100%';
 };
 const SORTS = [
   { key: 'default', label: '品类顺序' },
@@ -116,7 +135,7 @@ const SORTS = [
         </div>
 
         <div class="gp-sort-top" data-sort-bar="top" role="group" aria-label="排序方式">
-          <span class="gp-sort-caption">排序</span>
+          <span class="gp-sort-caption">排序（按时长）</span>
           <div class="gp-sort-options">
             {
               SORTS.map((s) => (
@@ -176,7 +195,7 @@ const SORTS = [
                   class="gp-genre-section"
                   id={genre.id}
                   data-genre-section={genre.id}
-                  data-genre-hours={genre.hours ?? ''}
+                  data-genre-hours={genreHoursOf(genre) ?? ''}
                 >
                   <header class="gp-genre-head">
                     <span class="gp-genre-num">{genre.no}</span>
@@ -185,7 +204,7 @@ const SORTS = [
                     <span class="gp-genre-total">
                       <b>{countOf(genre)} 款</b>
                       {' · '}
-                      {genre.hours ? `已记录 ${genre.hours.toLocaleString('en-US')} h` : '未记录时长'}
+                      {genreHoursOf(genre) ? `已记录 ${genreHoursOf(genre)!.toLocaleString('en-US')} h` : '未记录时长'}
                     </span>
                   </header>
 
@@ -357,12 +376,7 @@ const SORTS = [
       });
 
       if (genreList) nextOrder.forEach((section) => genreList.appendChild(section));
-      if (nav) {
-        nextOrder.forEach((section) => {
-          const link = navById.get(section.id);
-          if (link) nav.appendChild(link);
-        });
-      }
+      // 左侧品类目录保持 01–13 固定顺序与编号，只负责跳转与当前位置高亮；排序块显示在上方停靠
       order = nextOrder;
       updateFromScroll();
     };

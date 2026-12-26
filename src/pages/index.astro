@@ -80,7 +80,23 @@ const TOC_ITEMS = [
 
       <div class="hero-side">
         <p class="hero-positioning" data-hero-item>{SITE.positioning}</p>
-        <p class="hero-note" data-hero-item>独立设计与开发 · 4 个项目 · {GAME_GENRE_COUNT} 个游戏品类 · {ARCHIVE_TOTAL} 份文档 · {ARCHIVE_TOTAL_PAGES} 页</p>
+        <p class="hero-note" data-hero-item>独立设计与开发 · 4 个项目 · {GAME_GENRE_COUNT} 个游戏品类 · 18 份策划与拆解 · {ARCHIVE_TOTAL_PAGES} 页</p>
+        <div class="hero-resume-actions" data-hero-item>
+          <button
+            type="button"
+            class="btn btn-primary hero-resume-btn"
+            data-pdf-open
+            data-pdf-title="李京涛 · 简历"
+            data-pdf-src={href(SITE.resumePdf)}
+            data-pdf-preview={href('/files/previews/resume/li-jingtao-resume/')}
+            data-pdf-pages="3"
+          >
+            预览简历 <Icon name="file-text" size={16} />
+          </button>
+          <a class="btn btn-ghost hero-resume-dl" href={href(SITE.resumePdf)} download={SITE.resumeFileName}>
+            下载 PDF <Icon name="download" size={15} />
+          </a>
+        </div>
       </div>
     </div>
   </section>
@@ -296,30 +312,29 @@ const TOC_ITEMS = [
         <div class="section-head-row">
           <h2 id="home-games-h" class="display">游戏经历</h2>
           <p class="section-desc">
-            {GAME_GENRE_COUNT} 个品类，约 {totalGameHours} 小时有记录游玩。下面按品类和四条长期线索整理；完整目录单独成页，详细记录了 {GAME_TOTAL_TITLES} 款游戏，实际玩过的更多，记录里有时长、段位和完成度。
+            不只是一张通关名单。下面按品类和四条长期线索整理我真正玩进去的游戏；完整目录见游戏经历页，详细记录了 {GAME_TOTAL_TITLES} 款，实际玩过的更多。
           </p>
         </div>
       </header>
 
       <div class="home-games-stats" data-reveal aria-label="游戏经历总览">
         <div>
-          <div class="home-games-stat-num">{totalGameHours}<em>h</em></div>
-          <div class="home-games-stat-label">有记录的游玩时长</div>
+          <div class="home-games-stat-num">{GAME_GENRE_COUNT}<em>个品类</em></div>
+          <div class="home-games-stat-label">从自走棋、MOBA 到叙事单机</div>
         </div>
         <div>
-          <div class="home-games-stat-num">{GAME_GENRE_COUNT}<em>个品类</em></div>
-          <div class="home-games-stat-label">从自走棋到叙事单机</div>
+          <div class="home-games-stat-num">约 {totalGameHours}<em>h</em></div>
+          <div class="home-games-stat-label">有明确记录的部分，实际远不止</div>
         </div>
         <div>
           <div class="home-games-stat-num">{GAME_DEEP_GAMES.length}<em>款 1000h+</em></div>
-          <div class="home-games-stat-label">长期持续游玩</div>
+          <div class="home-games-stat-label">金铲铲 / 王者 / 明日之后 / 无畏契约</div>
         </div>
         <div>
-          <div class="home-games-stat-num">{GAME_READINGS.length}<em>条线索</em></div>
-          <div class="home-games-stat-label">长期关注的设计问题</div>
+          <div class="home-games-stat-num">详细记录 {GAME_TOTAL_TITLES}<em>款</em></div>
+          <div class="home-games-stat-label">记录里留了时长、段位与完成度</div>
         </div>
       </div>
-      <p class="home-games-record-note">详细记录 {GAME_TOTAL_TITLES} 款，实际玩过的更多。</p>
 
       <div class="home-games-lines" data-reveal>
         {
@@ -359,7 +374,7 @@ const TOC_ITEMS = [
         <div class="archive-board-side" data-reveal>
           <p class="archive-big"><span>{ARCHIVE_TOTAL}</span><small>份 PDF</small></p>
           <p class="archive-big"><span>{ARCHIVE_TOTAL_PAGES}</span><small>页</small></p>
-          <p class="archive-note">14 份策划设计文档，分 4 个专题；<br />另有 4 篇游戏拆解。</p>
+          <p class="archive-note">14 份策划案，分 4 个专题；<br />另有 4 篇游戏拆解。</p>
           <a class="btn btn-primary" href={href('/archive/')}>
             浏览全部档案 <Icon name="arrow-up-right" size={16} />
           </a>
@@ -402,11 +417,24 @@ const TOC_ITEMS = [
       <div class="about-grid">
         <div class="about-lead" data-reveal>
           <p class="about-statement">
-            我关心的是一个玩法怎样从想法变成<em>能玩的东西</em>：规则、状态、界面，再到可验证的原型。这个站点把项目、策划设计文档和游戏拆解放在一起。
+            我关心的是一个玩法怎样从想法变成<em>能玩的东西</em>：规则、状态、界面，再到可验证的原型。这个站点把项目、策划案和游戏拆解放在一起。
           </p>
-          <a class="btn btn-ghost" href={href('/resume/')}>
-            查看简历 <Icon name="arrow-right" size={16} />
-          </a>
+          <div class="about-head-actions">
+            <button
+              type="button"
+              class="btn btn-primary"
+              data-pdf-open
+              data-pdf-title="李京涛 · 简历"
+              data-pdf-src={href(SITE.resumePdf)}
+              data-pdf-preview={href('/files/previews/resume/li-jingtao-resume/')}
+              data-pdf-pages="3"
+            >
+              预览简历 <Icon name="file-text" size={16} />
+            </button>
+            <a class="btn btn-ghost" href={href('/resume/')}>
+              查看网页版简历 <Icon name="arrow-right" size={16} />
+            </a>
+          </div>
         </div>
 
         <div class="about-facts" data-reveal>
