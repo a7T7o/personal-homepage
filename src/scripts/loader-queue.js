@@ -101,30 +101,26 @@
     }
   });
 
-  // P3：首页 Sunset 视频后台缓冲（挂到 window 供 HomeFeatured 调用）
-  let videoLoadFn = null;
-  window.__enqueueSunsetVideo = function (fn, immediate) {
-    videoLoadFn = fn;
-    if (immediate) {
-      try {
-        fn();
-      } catch {
-        /* ignore */
-      }
-      return;
+  // P3：首页 Sunset 视频后台缓冲（无论 HomeFeatured 与队列谁先加载都能正确衔接）
+  let registeredVideoFn = null;
+  let queueFired = false;
+  function runVideoBuffer() {
+    if (queueFired) return;
+    queueFired = true;
+    const fn = registeredVideoFn || window.__startSunsetVideoBuffer;
+    if (typeof fn === 'function') {
+      try { fn(); } catch { /* ignore */ }
     }
-    afterLoad(() => {
-      // 视频放最后：等首屏字体、封面图、rest 字体都完成，并留出至少 9s 纯图片浏览时间
-      setTimeout(() => {
-        scheduleLow(() => {
-          if (videoLoadFn) {
-            videoLoadFn();
-            videoLoadFn = null;
-          }
-        });
-      }, 9000);
-    });
+  }
+  window.__videoQueueRegister = function (fn) {
+    registeredVideoFn = fn;
+    if (queueFired) runVideoBuffer();
   };
+  afterLoad(() => {
+    setTimeout(() => {
+      scheduleLow(runVideoBuffer);
+    }, 8500);
+  });
 
   // 悬停/聚焦预取目标 HTML（60ms 意图确认，外链不预取）
   let hoverTimer = 0;

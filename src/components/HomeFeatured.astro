@@ -436,10 +436,10 @@ const workHref = (slug: string) => href(`/work/${slug}/`);
         videoReady = false;
         if (order[stepIdx] === 'video') goStep(1, true);
       });
-      // 视频排到最后：等首屏字体、图片、常规内容就绪后再由全局队列触发后台静默缓冲
-      const enqueueVideo = (window as unknown as { __enqueueSunsetVideo?: (fn: () => void, immediate?: boolean) => void }).__enqueueSunsetVideo;
-      if (enqueueVideo) enqueueVideo(startVideoLoad);
-      else window.setTimeout(startVideoLoad, 10000);
+      // 视频排到最后：交给全局加载队列到期后调用（若队列已跑则通过 __videoQueueRegister 补登）
+      const w = window as unknown as { __startSunsetVideoBuffer?: () => void; __videoQueueRegister?: (fn: () => void) => void };
+      w.__startSunsetVideoBuffer = startVideoLoad;
+      if (w.__videoQueueRegister) w.__videoQueueRegister(startVideoLoad);
     }
 
     stepBtns.forEach((b) => {

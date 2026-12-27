@@ -641,7 +641,7 @@ if (tc && finePointer.matches) {
   // 2) 站内普通跳转链接：等崩解末段（约 275ms）再跳转；外部新标签/下载/弹窗/锚点绝不拦截
   document.addEventListener('click', (e) => {
     if (e.defaultPrevented) return;
-    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0 || e.detail === 0) return;
     const targetEl = e.target;
     if (!(targetEl instanceof Element)) return;
 
