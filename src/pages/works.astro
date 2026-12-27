@@ -10,19 +10,19 @@ import { WORK_ENTRY_SIZES, imageSrcSet } from '../utils/images';
 
 <Base
   title="作品"
-  description="李京涛的六个独立项目：Sunset、循声者、全员内鬼、最后一帧·岔路、猫咪英雄与夺械·谷道。每个项目保留真实画面、设计摘要与在线入口。"
+  description="李京涛的四个独立项目：循声者、全员内鬼、最后一帧·岔路、Sunset。每个项目保留真实画面、设计摘要与独立仓库入口。"
   current="works"
   motion
 >
   <div class="works-page">
     <div class="container page-head">
       <div class="page-topline">
-        <p class="kicker"><span class="kicker-num">Works</span> Six Independent Projects</p>
+        <p class="kicker"><span class="kicker-num">Works</span> Four Independent Projects</p>
         <ReturnHome />
       </div>
       <h1 class="page-title">作品</h1>
       <p class="page-sub">
-        六个项目均由我独立设计与开发：Unity 生活模拟 RPG（Sunset）主推，两款 UE5 战斗与潜入解谜随后，下面三款 HTML Demo（岔路、猫咪英雄、夺械·谷道）点开即可在浏览器试玩。按完成度与优先级分层展示。
+        四个项目均由我独立设计与开发，覆盖 UE5 战斗解谜与潜入解谜、AIGC 互动影游和 Unity 生活模拟 RPG。每个项目保留真实画面、设计摘要与独立仓库入口。
       </p>
     </div>
 
@@ -30,14 +30,6 @@ import { WORK_ENTRY_SIZES, imageSrcSet } from '../utils/images';
       <div class="works-list">
         {
           PROJECTS.map((p, i) => (
-            <div class="works-tier-wrap" data-tier-wrap={p.tier}>
-            {(i === 0 || PROJECTS[i - 1].tier !== p.tier) && (
-              <div class="works-tier-banner">
-                <span class="wtb-no">{p.tier === 'flagship' ? '01' : p.tier === 'featured' ? '02' : '03'}</span>
-                <span class="wtb-title">{p.tier === 'flagship' ? '主推作品 · 完整系统' : p.tier === 'featured' ? 'UE5 引擎原型' : 'HTML 在线试玩'}</span>
-                <span class="wtb-line" aria-hidden="true"></span>
-              </div>
-            )}
             <article class:list={['work-entry', { 'is-flip': i % 2 === 1 }]} style={`--proj:${p.accent}`} data-reveal>
               <a
                 class="work-entry-media"
@@ -90,11 +82,10 @@ import { WORK_ENTRY_SIZES, imageSrcSet } from '../utils/images';
                       href={p.playUrl}
                       target="_blank"
                       rel="noopener"
-                      data-cursor-label={`打开《${p.name}》在线试玩 ↗`}
                       aria-label={`直接游玩《${p.name}》（新标签打开）`}
                     >
                       <Icon name="play" size={12} />
-                      <span>{p.playBadge ? `直接游玩` : '直接游玩'}</span>
+                      <span>直接游玩</span>
                     </a>
                   ) : p.video ? (
                     <a
@@ -122,7 +113,6 @@ import { WORK_ENTRY_SIZES, imageSrcSet } from '../utils/images';
                 </div>
               </div>
             </article>
-            </div>
           ))
         }
       </div>

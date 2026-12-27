@@ -1,0 +1,311 @@
+---
+import PreviewLayout from '../../../layouts/PreviewLayout.astro';
+import Icon from '../../../components/Icon.astro';
+import { href } from '../../../utils/url';
+
+const pdfUrl = href('/preview-assets/resume/li-jingtao-resume-correct.pdf');
+const pdfDownloadName = '李京涛-游戏策划-13762585673.pdf';
+const page1 = href('/preview-assets/resume/page-1.png');
+const page2 = href('/preview-assets/resume/page-2.png');
+---
+
+<PreviewLayout
+  title="简历新版实验（正确简历与真粗体）"
+  description="正确的两页简历全文与 PDF 原页预览，静态粗体确保加粗生效；预览简历与下载按钮醒目居中。"
+  tab="resume"
+>
+  <div class="container pv-page">
+    <div class="pv-resume-hero">
+      <p class="pv-kicker"><span class="num">Preview 04</span> 简历页重构 · 正确源文件</p>
+      <div class="pv-resume-headline">
+        <h1 class="pv-resume-name">李京涛</h1>
+        <p class="pv-resume-intent">求职意向：<strong>游戏策划 / 游戏设计</strong></p>
+      </div>
+      <div class="pv-contact-strip">
+        <span>电话（微信）：<a href="tel:13762585673" data-cur-action="拨打电话">13762585673</a></span>
+        <span>邮箱：<a href="mailto:1710105960@qq.com" data-cur-action="发邮件">1710105960@qq.com</a></span>
+        <span>GitHub：<a href="https://github.com/a7T7o" target="_blank" rel="noopener" data-cur-action="打开 GitHub 主页">github.com/a7T7o</a></span>
+      </div>
+
+      <!-- 醒目主按钮区：放在标题下方正中偏主位，下载按钮实心高亮 -->
+      <div class="pv-resume-cta-band">
+        <div class="pv-resume-cta-copy">
+          <b>简历共 2 页 · PDF 原件与网页全文同步</b>
+          <span>默认展示下方完整文字版；点「预览简历」可把下方区域整块切换成 PDF 原版高清两页，再点一次切回。</span>
+        </div>
+        <div class="pv-resume-cta-btns">
+          <button
+            type="button"
+            class="pv-big-btn preview"
+            data-resume-toggle
+            aria-pressed="false"
+            data-cur-action="切换 PDF 原版预览"
+          >
+            <Icon name="file-text" size={20} /> <span data-resume-toggle-label>预览简历</span>
+          </button>
+          <a
+            class="pv-big-btn download"
+            href={pdfUrl}
+            download={pdfDownloadName}
+            data-cur-action="下载简历 PDF（2 页）"
+          >
+            <Icon name="download" size={22} /> 下载简历 PDF
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- 默认：完整文字版 -->
+    <div class="pv-resume-body" data-resume-text-view>
+      <nav class="pv-resume-toc" aria-label="简历章节">
+        <a href="#pv-edu">01 教育经历</a>
+        <a href="#pv-intern">02 实习经历</a>
+        <a href="#pv-games">03 游戏经历</a>
+        <a href="#pv-works">04 个人作品项目</a>
+        <a href="#pv-skills">05 核心能力</a>
+      </nav>
+
+      <article class="pv-doc-sheet">
+        <!-- 01 教育 -->
+        <section class="pv-doc-sec" id="pv-edu">
+          <h2>教育经历</h2>
+          <div class="pv-exp-head">
+            <h3>湖南科技大学 <span>本科 · 计算机科学与技术</span></h3>
+            <span class="pv-exp-date">2023.09 – 2027.06</span>
+          </div>
+          <p class="pv-doc-p">在校主修课程：数据结构、软件工程、C++ 程序设计、面向对象程序设计、软件测试技术等相关专业课程</p>
+          <ul class="pv-doc-list">
+            <li>获得 <strong>2023-2024 学年校级综合奖学金</strong>（2024）</li>
+            <li><strong>ACM 校集训队成员</strong>，随队获程序设计天梯赛团体奖（2025.05）</li>
+            <li>第十六届<strong>蓝桥杯 C/C++ 程序设计大赛湖南省三等奖</strong>（2025.05）</li>
+            <li>通过 <strong>CCF 计算机软件能力认证（CSP）</strong>（2024.06）</li>
+          </ul>
+        </section>
+
+        <!-- 02 实习 -->
+        <section class="pv-doc-sec" id="pv-intern">
+          <h2>实习经历</h2>
+          <div class="pv-exp-head">
+            <h3>腾讯光子工作室群 <span>游戏策划实习生</span></h3>
+            <span class="pv-exp-date">2026.05 – 2026.08</span>
+          </div>
+          <p class="pv-doc-p">
+            <strong>经历概述：</strong>参与从 0 到 1 搭建的在研 AI 原生 RPG 游戏项目，围绕 AI 驱动 NPC 生活循环开展系统策划，主责 AI NPC 记忆与动态日程设计，深度参与场景对象与交互、多界面 UI 设计落地，协同推进功能接入与版本验收。
+          </p>
+
+          <h3 class="pv-doc-sub">【AI NPC 系统设计】</h3>
+          <ul class="pv-doc-list">
+            <li>主责完成 <strong>AI NPC 记忆系统框架设计</strong>，负责动态日程的数据结构与规则、推动记忆、日程与其他系统对接。</li>
+            <li>深度参与 AI NPC 感知、记忆、决策与行为的规则衔接，推进<strong>两段式决策设计、行为失败回填</strong>。</li>
+            <li>推动人设、关系、情绪和人格等信息进入决策权重与行为筛选，并参与第一版 MBTI Prompt 规范的落地与调优。</li>
+          </ul>
+
+          <h3 class="pv-doc-sub">【场景规则与玩家交互设计】</h3>
+          <ul class="pv-doc-list">
+            <li>深度参与 AI NPC 生活行为与场景对象的功能衔接，推进相关地图、场景物体及交互功能的调整与落地。</li>
+            <li>负责<strong>世界生成进度总览及记忆可视化面板</strong>的 UI 全面设计与迭代，推进核心体验、交互原型与部分界面代码接入。</li>
+            <li>统一玩家 3C 与场景交互的输入、优先级和反馈逻辑，处理输入冲突与界面屏蔽。</li>
+          </ul>
+
+          <h3 class="pv-doc-sub">【需求拆解与开发推进】</h3>
+          <ul class="pv-doc-list">
+            <li>深度使用 <strong>TAPD</strong> 管理需求、任务、缺陷及其状态流转，将复杂板块拆解，明确前置依赖、阶段产出与验收范围。</li>
+            <li>通过方案评审和策划讨论会对齐方向与内容，推动需求落地、跟进联调验收，根据反馈调整范围、优先级与排期。</li>
+          </ul>
+
+          <h3 class="pv-doc-sub">【版本跑测与体验优化】</h3>
+          <ul class="pv-doc-list">
+            <li>跟进周迭代验收与月度集中跑测，重点检查 NPC 生活循环、场景交互、玩家基础操作及 UI 交互逻辑。</li>
+            <li>整理跑测结果并跟进问题，推动方案调整、功能修复与复验，确认关键问题解决情况并持续优化核心操作流程。</li>
+          </ul>
+        </section>
+
+        <!-- 03 游戏经历 -->
+        <section class="pv-doc-sec" id="pv-games">
+          <h2>游戏经历</h2>
+          <ul class="pv-doc-list">
+            <li>
+              <strong>主机端：</strong>通关 塞尔达传说：旷野之息、荒野大镖客 2、最后生还者 1/2、影之刃零、赛博朋克 2077、底特律：变人、遗迹 1/2、黑神话：悟空；深度体验 塞尔达传说：王国之泪、死亡搁浅 2、潜水员戴夫、只狼、星露谷物语、我的世界。
+            </li>
+            <li><strong>合作类：</strong>深度游玩 双人成行、双影奇境、胡闹厨房，通关 Big Walk、PEAK、渔力全开。</li>
+            <li>
+              <strong>PC 端：</strong>绝区零（游玩 1~2 月）、无畏契约（<strong>1100h</strong>，超凡，1000 元+）、CSGO（300h，300 元+）、云顶之弈（500h）、英雄联盟（100h）、永劫无间（100h）、战地 1/5（300h）、PUBG（200h）、三角洲行动（50h）。
+            </li>
+            <li>
+              <strong>移动端：</strong>金铲铲之战（<strong>2000h</strong>，多赛季宗师，500 元+）、王者荣耀（<strong>2000h</strong>，对抗路最高 54 段，消费 500 元+）、原神（500h，200 元+）、明日之后（<strong>2000h</strong>，多区服深玩，200 元+）、英雄联盟手游（500h+，多国省标英雄）。
+            </li>
+          </ul>
+          <p class="pv-doc-p" style="margin-top:12px; font-size:13px; color:var(--ink-3);">
+            <a href={href('/games/')} data-cur-action="去正式游戏经历页（基线版）" style="color:var(--accent);">查看按品类整理的完整游戏经历 →</a>
+          </p>
+        </section>
+
+        <!-- 04 个人作品项目 -->
+        <section class="pv-doc-sec" id="pv-works">
+          <h2>个人作品项目</h2>
+
+          <div class="pv-proj-card">
+            <div class="pv-proj-top">
+              <h3>循声者 <small>UE5.8 第三人称战斗探索解谜</small></h3>
+              <span class="pv-exp-date">2026.11 – 2026.12</span>
+            </div>
+            <a class="pv-proj-link" href="https://github.com/a7T7o/xunshengzhe" target="_blank" rel="noopener" data-cur-action="打开循声者仓库">github.com/a7T7o/xunshengzhe ↗</a>
+            <p class="pv-doc-p">参考《最后生还者》系列，学习其怪物设计、关卡动线等内容，加入新的战斗与解密手段并完成 Demo。</p>
+            <ul class="pv-doc-list">
+              <li><strong>核心玩法</strong>：玩家观察场景，规划波的发射、转接与命中路线，借场景道具或怪物来接力，解开机关、打通前路。</li>
+              <li><strong>策略循环</strong>：先观察距离、遮挡与目标状态，再规划并预览传波路线，发波验证后按反馈调整站位或接力点。</li>
+              <li><strong>能力与怪物复用</strong>：逐步加入新规则并组合已学规则；视觉敌人追踪冲撞、听声敌人巡逻扑击，可借地形与机制利用或击败敌人。</li>
+              <li><strong>跨区机关与动线</strong>：以传递波联动水位、浮筏与供电状态；结合 POI 地标与 Sequencer 镜头引导探索。</li>
+              <li><strong>设计验证与技术落地</strong>：手绘地图推进至白盒搭建；用 Blender 脚本生成地形与机关，经 FBX 导入 UE5.8 自动组装。</li>
+            </ul>
+          </div>
+
+          <div class="pv-proj-card">
+            <div class="pv-proj-top">
+              <h3>全员内鬼 <small>UE5.8 第三人称办公室潜入剧情</small></h3>
+              <span class="pv-exp-date">2026.11 – 2026.12</span>
+            </div>
+            <a class="pv-proj-link" href="https://github.com/a7T7o/quanyuanneigui" target="_blank" rel="noopener" data-cur-action="打开全员内鬼仓库">github.com/a7T7o/quanyuanneigui ↗</a>
+            <p class="pv-doc-p">借鉴《天国拯救》的自由与剧情穿插节奏、目击质问设计，结合办公室工作与秘密委托构建可玩 Demo。</p>
+            <ul class="pv-doc-list">
+              <li><strong>核心玩法</strong>：玩家以策划工作掩护秘密委托，通过聊天与企微通讯，引导或利用同事完成任务、应对目击与质问。</li>
+              <li><strong>任务与关卡</strong>：交接、催稿、会议等正常工作与秘密委托相互打断；同一层办公楼随任务与人物关系变化更新目标和风险。</li>
+              <li><strong>NPC 设计</strong>：按剧情阶段编排日程，玩家通过交付产出或企微支开关键同事；目击与质问参考《天国拯救》按目击事实设计回应分支。</li>
+              <li><strong>原型与工程</strong>：HTML 全量交互原型与日程编排器辅助验证；UE5.8 C++ + Slate 搭建界面、JSON 驱动剧情条件与分支。</li>
+            </ul>
+          </div>
+
+          <div class="pv-proj-card">
+            <div class="pv-proj-top">
+              <h3>岔路 <small>AIGC 互动影游 Demo</small></h3>
+              <span class="pv-exp-date">2026.10</span>
+            </div>
+            <a class="pv-proj-link" href="https://github.com/a7T7o/chalu" target="_blank" rel="noopener" data-cur-action="打开岔路仓库">github.com/a7T7o/chalu ↗</a>
+            <p class="pv-doc-p">借鉴《底特律：变人》的限时选择与《暴雨》的动作交互，设计雨夜送药互动影游。</p>
+            <ul class="pv-doc-list">
+              <li><strong>核心玩法</strong>：雨夜送药途中作限时选择，以组合操作完成扶车，先前行为会改变后续选项与镜头。</li>
+              <li><strong>分支后果与动作参与</strong>：扶人影响车辆让行、带猫改变取药镜头；连续动作映射为键鼠输入，完整设计松手失误与阶段回退演出。</li>
+              <li><strong>制作管线</strong>：<strong>10 小时内</strong>搭建 AI 视频生成管线并跑通全流程；参考图与首尾帧约束连续性，机检初筛 + 人工复核裁定。</li>
+              <li><strong>技术落地</strong>：HTML / JavaScript 状态机管理分支与 QTE 阶段，双视频槽衔接本地预生成素材。</li>
+            </ul>
+          </div>
+
+          <div class="pv-proj-card">
+            <div class="pv-proj-top">
+              <h3>《Sunset》 <small>Unity 6 · 2D 像素生活模拟 RPG</small></h3>
+              <span class="pv-exp-date">2025.11 – 2026.04</span>
+            </div>
+            <a class="pv-proj-link" href="https://github.com/a7T7o/Sunset" target="_blank" rel="noopener" data-cur-action="打开 Sunset 仓库">github.com/a7T7o/Sunset ↗</a>
+            <p class="pv-doc-p">学习与复刻《星露谷物语》的核心系统与部分玩法构建，主导复杂系统设计、开发整合、完整流程落地。</p>
+            <ul class="pv-doc-list">
+              <li><strong>核心玩法</strong>：以采集、耕种与制作为核心，配合剧情教学与任务引导，在轻松节奏中探索聚落与养成。</li>
+              <li><strong>生活模拟系统</strong>：农田目标格预览与待做队列；背包堆叠/拆分与箱子快捷转移；跨场景存档重建世界物件；天气云影与树冠遮挡避让；物件变化后更新导航与剧情导演。</li>
+              <li><strong>多 Agent 协作工作流</strong>：模块分工与共享区唯一写者治理；Worktree 隔离、Git 留回退点；搭建 MCP + CLI 高速工作流完成批量工作、自检、返工与合入。</li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- 05 核心能力 -->
+        <section class="pv-doc-sec" id="pv-skills">
+          <h2>核心能力</h2>
+          <h3 class="pv-doc-sub">【AI 工具协作与工作流搭建】</h3>
+          <ul class="pv-doc-list">
+            <li>深度使用 <strong>Claude Code、Codex</strong> 等 AI 工具，高频与其他软件协同，主动了解新工具的能力与边界并快速适应。</li>
+            <li>熟练编排多个 AI 线程并行推进，在不同场景下按任务分配执行与复核，并用 <strong>Agent Team</strong> 深度承接复杂任务。</li>
+            <li>为引擎与编辑器建立 AI 工作流，设计或借助成熟管线工具让 AI 自行查错、调试、测试与运行，减少人工干预。</li>
+            <li>经多轮迭代把多 AI 协作实战经验沉淀为<strong>自建规范框架与可复用 Skills</strong>，覆盖协作纪律、状态追踪与交付自检。</li>
+          </ul>
+
+          <h3 class="pv-doc-sub">【引擎、代码与工具基础】</h3>
+          <ul class="pv-doc-list">
+            <li>熟悉 <strong>Unity 6、UE5</strong> 的基础场景、数据、界面与功能配置，可完成局部功能开发与接入、验证与调试交互表现。</li>
+            <li>具备 <strong>C#、C/C++</strong> 代码能力和算法基础，可调试局部逻辑，熟悉 Git 分支协作、配置项审核与开发环境联调。</li>
+            <li>熟悉 Figma、Axure、Aseprite、Photoshop、XMind，能够完成交互原型、素材处理和方案表达。</li>
+          </ul>
+
+          <h3 class="pv-doc-sub">【策划设计与玩法分析与拆解】</h3>
+          <ul class="pv-doc-list">
+            <li>从机制要解决的问题出发，定义状态、触发条件、输入输出和规则边界，补齐中断、失败与恢复路径。</li>
+            <li>完成《荒野大镖客 2》《云顶之弈 × 金铲铲之战》《无畏契约》《星露谷物语》等多款游戏拆解和理解。</li>
+            <li>从不同品类提炼目标、核心循环与成长关系，结合项目条件完成玩法取舍，转化为可配置规则与交互原型。</li>
+          </ul>
+
+          <h3 class="pv-doc-sub">【版本规划与交付推进】</h3>
+          <ul class="pv-doc-list">
+            <li>从版本目标、前置依赖和验收条件确定阶段范围，将需求拆成边界清楚的独立任务，按依赖关系安排推进顺序。</li>
+            <li>在资源、优先级或实现条件变化时评估对关键路径的影响，调整排期与交付边界，保证关键成果按阶段落地。</li>
+          </ul>
+        </section>
+      </article>
+    </div>
+
+    <!-- 点击「预览简历」：整块替换上方内容区为两页高清 PDF 原页 -->
+    <section class="pv-pdf-stage" data-resume-pdf-view hidden aria-label="简历 PDF 原版预览">
+      <div class="pv-pdf-stage-head">
+        <div>
+          <strong style="font-family:'PvSerif',serif; font-size:20px;">PDF 原版全文预览（共 2 页）</strong>
+          <span style="margin-left:12px; font-size:13px; color:var(--ink-3);">已用高清页图替换了上面的文字区域，可连续往下看完两页。</span>
+        </div>
+        <div class="pv-btn-cloud" style="margin-top:0;">
+          <button type="button" class="btn btn-primary btn-sm" data-resume-back data-cur-action="返回网页文字全文">
+            返回文字版全文
+          </button>
+          <a class="btn btn-ghost btn-sm" href={pdfUrl} target="_blank" rel="noopener" data-cur-action="新标签打开原 PDF">
+            新标签打开原 PDF <Icon name="arrow-up-right" size={13} />
+          </a>
+        </div>
+      </div>
+      <div class="pv-pdf-pages">
+        <figure class="pv-pdf-page">
+          <img src={page1} alt="李京涛简历第 1 页：个人信息、教育经历、腾讯实习、游戏经历、循声者项目" width="1242" height="1754" loading="lazy" />
+          <figcaption>第 1 页 / 共 2 页</figcaption>
+        </figure>
+        <figure class="pv-pdf-page">
+          <img src={page2} alt="李京涛简历第 2 页：全员内鬼、岔路、Sunset 项目与核心能力" width="1242" height="1754" loading="lazy" />
+          <figcaption>第 2 页 / 共 2 页</figcaption>
+        </figure>
+      </div>
+      <div style="margin-top:26px; text-align:center;">
+        <button type="button" class="btn btn-primary" data-resume-back data-cur-action="返回网页文字全文">
+          看完了 · 返回文字版全文
+        </button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const toggleBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-resume-toggle]'));
+    const backBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-resume-back]'));
+    const textView = document.querySelector<HTMLElement>('[data-resume-text-view]');
+    const pdfView = document.querySelector<HTMLElement>('[data-resume-pdf-view]');
+    const labelEl = document.querySelector<HTMLElement>('[data-resume-toggle-label]');
+    const band = document.querySelector<HTMLElement>('.pv-resume-cta-band');
+
+    let showingPdf = false;
+
+    function setMode(pdf: boolean) {
+      showingPdf = pdf;
+      if (textView) textView.hidden = pdf;
+      if (pdfView) pdfView.hidden = !pdf;
+      if (labelEl) labelEl.textContent = pdf ? '返回文字版' : '预览简历';
+      toggleBtns.forEach((b) => b.setAttribute('aria-pressed', String(pdf)));
+      // 切换后把视线带到替换区域顶部，不让用户悬在半空
+      const targetTop = pdf
+        ? (pdfView ? pdfView.getBoundingClientRect().top + window.scrollY - 86 : 0)
+        : (band ? band.getBoundingClientRect().top + window.scrollY - 96 : 0);
+      window.scrollTo({ top: Math.max(0, targetTop), behavior: 'auto' });
+      window.dispatchEvent(new CustomEvent('pv-resume-mode', { detail: { mode: pdf ? 'pdf' : 'text' } }));
+    }
+
+    toggleBtns.forEach((b) => b.addEventListener('click', () => setMode(!showingPdf)));
+    backBtns.forEach((b) => b.addEventListener('click', () => setMode(false)));
+
+    (window as unknown as { __pvResume?: unknown }).__pvResume = {
+      getState: () => ({
+        showingPdf,
+        textVisible: Boolean(textView && !textView.hidden),
+        pdfVisible: Boolean(pdfView && !pdfView.hidden),
+      }),
+    };
+  </script>
+</PreviewLayout>

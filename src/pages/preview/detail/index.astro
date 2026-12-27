@@ -1,0 +1,255 @@
+---
+import PreviewLayout from '../../../layouts/PreviewLayout.astro';
+import Icon from '../../../components/Icon.astro';
+import { PREVIEW_PROJECTS } from '../../../data/preview-projects';
+import { href, asset } from '../../../utils/url';
+import { imageSrcSet } from '../../../utils/images';
+---
+
+<PreviewLayout
+  title="作品详情新格式实验（6 款全部重做）"
+  description="六款作品统一采用杂志编辑式标题 + 核心指标条 + 循环链路图解 + 设计拆解卡片 + 大图节奏流的新格式。"
+  tab="detail"
+>
+  <div class="container pv-page pv-detail-hero">
+    <p class="pv-kicker"><span class="num">Preview 05</span> 作品详情统一新格式 · 六款全部重做</p>
+    <p class="page-sub" style="margin-top:8px;">
+      不再让六款作品沿用旧的平淡列表。点下面任意作品可当场切换（地址栏同步 <code>?slug=</code>，可直接分享/多开标签对比）。
+    </p>
+
+    <div class="pv-switcher pv-seg" role="group" aria-label="切换作品详情预览">
+      {
+        PREVIEW_PROJECTS.map((p, i) => (
+          <button
+            type="button"
+            aria-pressed={i === 0 ? 'true' : 'false'}
+            data-slug-btn={p.slug}
+            data-cur-action={`切到 ${p.name.split('·').pop()} 详情`}
+          >
+            {p.name.split('·').pop()}
+          </button>
+        ))
+      }
+    </div>
+  </div>
+
+  <div class="container" style="padding-bottom:30px;">
+    {
+      PREVIEW_PROJECTS.map((p, i) => (
+        <article
+          data-slug-panel={p.slug}
+          hidden={i !== 0}
+          style={`--pv-accent: ${p.accent};`}
+        >
+          <header>
+            <div class="pv-kicker" style="margin-top:10px;">
+              <span class="num" style={`color:${p.accent}`}>PROJECT {p.index}</span>
+              <span>{p.tier === 'video' ? '演示视频作品' : '网页直接试玩'}</span>
+            </div>
+            <h1 class="pv-detail-title">{p.name}</h1>
+            <p class="pv-detail-type">{p.typeLine}</p>
+            <p class="pv-detail-sum">{p.summary}</p>
+
+            <div class="pv-metrics">
+              <div class="pv-metric">
+                <small>角色与周期</small>
+                <b>{p.role} · {p.periodShort}</b>
+              </div>
+              <div class="pv-metric">
+                <small>引擎与工具链</small>
+                <b>{p.engine.split('；')[0]} / {p.engine.split('；')[1] || p.engine}</b>
+              </div>
+              <div class="pv-metric">
+                <small>体验入口</small>
+                <b>{p.metricText}</b>
+              </div>
+              <div class="pv-metric">
+                <small>核心标签</small>
+                <b>{p.tags.join(' · ')}</b>
+              </div>
+            </div>
+
+            <div class="pv-mainstage-actions" style="margin-top:22px;">
+              {p.playUrl && (
+                <a class="btn pv-btn-play" href={p.playUrl} target="_blank" rel="noopener" data-cur-action={`▶ 立即在线试玩 ${p.name.split('·').pop()}`}>
+                  <Icon name="play" size={16} /> 立即在线试玩
+                </a>
+              )}
+              {p.video && (
+                <button type="button" class="btn pv-btn-play" data-detail-play video-src={asset(p.video.src)} data-cur-action={`播放 ${p.name} 演示视频`}>
+                  <Icon name="play" size={16} /> 播放 {p.video.label}（{p.video.duration}）
+                </button>
+              )}
+              {p.links.slice(0, 2).map((lnk) => (
+                <a class="btn btn-ghost" href={lnk.href} target="_blank" rel="noopener" data-cur-action={`打开 ${lnk.label}`}>
+                  {lnk.label} <Icon name="arrow-up-right" size={14} />
+                </a>
+              ))}
+              <a class="btn btn-ghost" href={href('/preview/home/')} data-cur-action="返回新版首页预览">
+                返回新版首页 <Icon name="arrow-left" size={14} />
+              </a>
+            </div>
+          </header>
+
+          <!-- 主视觉 / 视频 -->
+          <div class="pv-detail-cover" data-cover-box>
+            <img
+              src={asset(p.images[0].file)}
+              srcset={imageSrcSet(p.images[0].file, p.images[0].width)}
+              sizes="(max-width: 1400px) 92vw, 1320px"
+              alt={p.images[0].alt}
+              width={p.images[0].width}
+              height={p.images[0].height}
+              loading={i === 0 ? 'eager' : 'lazy'}
+            />
+          </div>
+          <p style="margin-top:8px; font-size:12.5px; color:var(--ink-3);">{p.images[0].caption}（{p.images[0].nature}）</p>
+
+          <!-- 核心循环图解 -->
+          <section class="pv-group-block" aria-label="核心循环">
+            <div class="pv-group-head">
+              <h2>一句话核心循环</h2>
+              <span style="color:var(--ink-3); font-size:13px;">CORE LOOP</span>
+            </div>
+            <p class="pv-doc-p" style="margin-top:16px; font-size:16px;">{p.coreGameplay}</p>
+            <div class="pv-loop-strip">
+              {p.cardPoints.slice(0, 3).map((pt, idx) => (
+                <div class="pv-loop-step" data-cur-text>
+                  <small>STEP 0{idx + 1}</small>
+                  <b>{pt}</b>
+                </div>
+              ))}
+              <div class="pv-loop-step" data-cur-text style={`border-color:${p.accent}55;`}>
+                <small style={`color:${p.accent}`}>LOOP BACK</small>
+                <b>反馈回流 · 推动下一次决策</b>
+              </div>
+            </div>
+          </section>
+
+          <!-- 设计拆解：问题 → 规则与取舍 -->
+          {
+            p.groups.map((g) => (
+              <section class="pv-group-block">
+                <div class="pv-group-head">
+                  <h2>{g.title}</h2>
+                  <span style="color:var(--ink-3); font-size:13px;">{g.points.length} 项设计决策</span>
+                </div>
+                {g.intro && <p class="pv-doc-p" style="margin-top:12px;">{g.intro}</p>}
+                <div class="pv-design-grid">
+                  {g.points.map((pt, idx) => (
+                    <article class="pv-design-card" data-cur-text>
+                      <span class="no">DECISION {String(idx + 1).padStart(2, '0')}</span>
+                      <h3>{pt.label}</h3>
+                      <p>{pt.text}</p>
+                    </article>
+                  ))}
+                </div>
+              </section>
+            ))
+          }
+
+          <!-- 实机画廊 -->
+          <section class="pv-group-block">
+            <div class="pv-group-head">
+              <h2>实机与画面证据</h2>
+              <span style="color:var(--ink-3); font-size:13px;">GALLERY · 全部为实机/案内素材</span>
+            </div>
+            <div class="pv-gallery">
+              {p.images.map((img) => (
+                <figure>
+                  <img
+                    src={asset(img.file)}
+                    srcset={imageSrcSet(img.file, img.width)}
+                    sizes="(max-width: 900px) 92vw, 620px"
+                    alt={img.alt}
+                    width={img.width}
+                    height={img.height}
+                    loading="lazy"
+                  />
+                  <figcaption>{img.caption}</figcaption>
+                </figure>
+              ))}
+            </div>
+          </section>
+
+          {
+            p.verification.length > 0 && (
+              <section class="pv-group-block">
+                <div class="pv-group-head">
+                  <h2>验证与结果</h2>
+                  <span style="color:var(--ink-3); font-size:13px;">VERIFICATION</span>
+                </div>
+                <div class="pv-design-grid">
+                  {p.verification.map((v) => (
+                    <article class="pv-design-card" data-cur-text>
+                      <span class="no" style={`color:${p.accent}`}>VERIFIED</span>
+                      <h3>{v.label}</h3>
+                      <p>{v.text}</p>
+                    </article>
+                  ))}
+                </div>
+              </section>
+            )
+          }
+        </article>
+      ))
+    }
+  </div>
+
+  <script>
+    const btns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-slug-btn]'));
+    const panels = Array.from(document.querySelectorAll<HTMLElement>('[data-slug-panel]'));
+
+    function activate(slug: string, pushUrl = true) {
+      const exists = panels.some((p) => p.dataset.slugPanel === slug);
+      const targetSlug = exists ? slug : (panels[0]?.dataset.slugPanel || 'sunset');
+      btns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.slugBtn === targetSlug)));
+      panels.forEach((p) => {
+        p.hidden = p.dataset.slugPanel !== targetSlug;
+      });
+      if (pushUrl) {
+        const url = new URL(window.location.href);
+        url.searchParams.set('slug', targetSlug);
+        window.history.replaceState({}, '', url.toString());
+      }
+      window.dispatchEvent(new CustomEvent('pv-detail-change', { detail: { slug: targetSlug } }));
+    }
+
+    btns.forEach((b) => {
+      b.addEventListener('click', () => {
+        const slug = b.dataset.slugBtn || 'sunset';
+        activate(slug);
+        window.scrollTo({ top: 0, behavior: 'auto' });
+      });
+    });
+
+    // 详情页视频原位播放（全部作品一视同仁）
+    document.querySelectorAll<HTMLButtonElement>('[data-detail-play]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const panel = btn.closest<HTMLElement>('[data-slug-panel]');
+        const box = panel?.querySelector<HTMLElement>('[data-cover-box]');
+        const src = btn.getAttribute('video-src') || '';
+        if (!box || !src) return;
+        let v = box.querySelector<HTMLVideoElement>('video');
+        if (!v) {
+          box.innerHTML = '';
+          v = document.createElement('video');
+          v.src = src;
+          v.controls = true;
+          v.playsInline = true;
+          v.muted = false;
+          v.style.width = '100%';
+          v.style.aspectRatio = '16 / 9';
+          v.style.display = 'block';
+          box.appendChild(v);
+        }
+        v.muted = false;
+        if (v.paused) v.play().catch(() => {});
+        else v.pause();
+      });
+    });
+
+    const initial = new URL(window.location.href).searchParams.get('slug') || 'sunset';
+    activate(initial, false);
+  </script>
+</PreviewLayout>

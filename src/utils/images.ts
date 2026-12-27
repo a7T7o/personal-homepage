@@ -11,9 +11,9 @@ export function imageSrcSet(file: string, width: number): string | undefined {
   return items.join(', ');
 }
 
-/** Card display sizes: 1+2+3 tier layout (phones: flagship full width, others two columns). */
+/** Card display sizes: two columns on phones, four columns on desktop. */
 export const CARD_IMAGE_SIZES =
-  '(max-width: 767px) calc(50vw - 26px), (max-width: 1100px) 46vw, 440px';
+  '(max-width: 767px) calc(50vw - 26px), (max-width: 1100px) 46vw, 330px';
 
 /** Expanded card runs the full content width. */
 export const CARD_IMAGE_SIZES_EXPANDED =

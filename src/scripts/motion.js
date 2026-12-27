@@ -467,7 +467,7 @@ if (galleryRoot) {
 
     const setImageSizes = (state, expanded) => {
       state.images.forEach((img) => {
-        img.sizes = expanded ? EXPANDED_SIZES : img.dataset.sizesCard || img.getAttribute('sizes') || CARD_SIZES;
+        img.sizes = expanded ? EXPANDED_SIZES : img.dataset.sizesCard || CARD_SIZES;
       });
     };
 

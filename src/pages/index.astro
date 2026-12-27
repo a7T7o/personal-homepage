@@ -55,12 +55,6 @@ const TOC_ITEMS = [
   { id: 'resume', num: '04', label: '简历' },
   { id: 'contact', num: '05', label: '联系' },
 ];
-
-const tierSizes = {
-  flagship: '(max-width: 1100px) calc(100vw - 40px), 720px',
-  featured: '(max-width: 860px) calc(50vw - 26px), (max-width: 1400px) 46vw, 600px',
-  playable: '(max-width: 860px) calc(50vw - 26px), (max-width: 1400px) 32vw, 420px',
-} as const;
 ---
 
 <Base title={SITE.title} description={SITE.description} current="home" motion>
@@ -86,7 +80,7 @@ const tierSizes = {
 
       <div class="hero-side">
         <p class="hero-positioning" data-hero-item>{SITE.positioning}</p>
-        <p class="hero-note" data-hero-item>独立设计与开发 · 6 款原型（3 款网页即玩） · {GAME_GENRE_COUNT} 个游戏品类 · 18 份策划与拆解</p>
+        <p class="hero-note" data-hero-item>独立设计与开发 · 4 个项目 · {GAME_GENRE_COUNT} 个游戏品类 · 18 份策划与拆解 · {ARCHIVE_TOTAL_PAGES} 页</p>
         <div class="hero-resume-actions" data-hero-item>
           <button
             type="button"
@@ -115,10 +109,10 @@ const tierSizes = {
           <h2 id="work-entries-title" class="display projects-title">精选项目</h2>
           <div class="projects-head-side">
             <p class="section-desc">
-              按优先级分三层排开：Sunset 主推打头，两款 UE5 作品居中，下面三款 HTML（岔路、猫咪英雄、夺械·谷道）点开就能玩。点封面放大细看。
+              四个独立设计与开发的项目。封面会自动切换，也可以用左右箭头、小条或滚轮翻看；点击封面放大当前项目，其余三个排在下方。
             </p>
             <div class="hero-index-tools">
-              <span class="mini-note">1 主推 + 2 引擎 + 3 网页即玩 · 点击封面放大</span>
+              <span class="mini-note">点击封面放大 · 滚轮切图 · 按完成时间排序</span>
               <button
                 class="carousel-toggle"
                 type="button"
@@ -133,17 +127,12 @@ const tierSizes = {
             </div>
           </div>
         </div>
-              <div class="tier-legend" aria-label="作品分层说明">
-          <span><strong>第 1 层</strong> · Sunset 主推完整系统</span>
-          <span><strong>第 2 层</strong> · 循声者 / 全员内鬼（UE5）</span>
-          <span><strong>第 3 层</strong> · 岔路 / 猫咪英雄 / 夺械·谷道（网页直接玩）</span>
-        </div>
-</header>
+      </header>
 
       <ol class="hero-cards" data-gallery-grid>
         {
           PROJECTS.map((p) => (
-            <li class:list={['hero-card-item', p.tier ? `tier-${p.tier}` : '']} data-hero-card data-slug={p.slug} data-tier={p.tier}>
+            <li class="hero-card-item" data-hero-card data-slug={p.slug}>
               <article class="hero-card" style={`--proj:${p.accent}`}>
                 <div class="hero-card-stage">
                   <a
@@ -162,14 +151,14 @@ const tierSizes = {
                         data-src={i === 0 ? undefined : href(img.file)}
                         srcset={i === 0 ? imageSrcSet(img.file, img.width) : undefined}
                         data-srcset={i === 0 ? undefined : imageSrcSet(img.file, img.width)}
-                        sizes={tierSizes[p.tier ?? 'featured']}
-                        data-sizes-card={tierSizes[p.tier ?? 'featured']}
+                        sizes={CARD_IMAGE_SIZES}
+                        data-sizes-card={CARD_IMAGE_SIZES}
                         alt={i === 0 ? img.alt : ''}
                         data-alt={img.alt}
                         width={img.width}
                         height={img.height}
-                        loading={i === 0 && p.tier === 'flagship' ? 'eager' : 'lazy'}
-                        fetchpriority={i === 0 && p.tier === 'flagship' ? 'high' : undefined}
+                        loading={i === 0 ? 'eager' : 'lazy'}
+                        fetchpriority={i === 0 ? 'high' : undefined}
                         decoding="async"
                       />
                     ))}
@@ -267,16 +256,7 @@ const tierSizes = {
                       </span>
                     </span>
                     <span class="hero-card-sub">{p.typeShort}</span>
-                    {p.playBadge && <span class="hero-card-play-pill">{p.playBadge}</span>}
-                    {p.tier === 'flagship' && <p class="hero-flag-lead">{p.summary}</p>}
                   </a>
-                  {p.tier === 'flagship' && (
-                    <ul class="hero-flag-points" aria-label="核心亮点">
-                      {p.groups[0]?.points.slice(0, 3).map((pt) => (
-                        <li><strong>{pt.label}</strong><span>{pt.text}</span></li>
-                      ))}
-                    </ul>
-                  )}
                   <button type="button" class="hero-card-collapse" data-collapse-card hidden>
                     <Icon name="x" size={13} />
                     <span>收起</span>
@@ -324,7 +304,6 @@ const tierSizes = {
       </div>
     </div>
   </section>
-
 
   <section class="section home-games" id="games" aria-labelledby="home-games-h">
     <div class="container">

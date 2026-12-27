@@ -1,0 +1,137 @@
+---
+import PreviewLayout from '../../layouts/PreviewLayout.astro';
+import Icon from '../../components/Icon.astro';
+import { href } from '../../utils/url';
+
+const pages = [
+  {
+    key: 'home',
+    path: '/preview/home/',
+    title: '主打作品与分类新版',
+    summary: 'Sunset 独占全幅影院舞台（视频就绪自动播、轮播悬停不停），下方明确拆「演示视频」与「网页直接试玩」两个小类；试玩区岔路居中最大。',
+    points: [
+      '看 Sunset：先把鼠标停在银幕上，验证轮播照常切换、不被 hover 卡住；视频缓冲好会自动静音开播。',
+      '看双分类：演示视频作品版式对称；试玩三卡默认「谷道 · 岔路（大）· 猫咪」，可一键对比「猫咪 · 岔路 · 谷道」。',
+      '点「换到中间」可把三款试玩任意换到 C 位，不自动轮播。',
+    ],
+  },
+  {
+    key: 'cursor',
+    path: '/preview/cursor/',
+    title: '取景框交互语义实验',
+    summary: '不可点击文本也有小方框、按压保持现在保留的收紧；只有可点击按钮才做深绿压缩 + 0.2s 瓦解后跳转；移出窗口归还系统光标。',
+    points: [
+      '试试长按任意说明文字：不会泛白、不会变绿，也不跳假预览标签。',
+      '试试按住按钮不放：框往下压变深绿、按钮本体也带细颗粒瓦解；松开看四角飞散，再过 0.2s 才跳转。',
+      '把鼠标甩出浏览器窗口：小方框立刻消失、原生系统鼠标回来，绝不锁鼠标。',
+    ],
+  },
+  {
+    key: 'archive',
+    path: '/preview/archive/',
+    title: '设计档案换序与左侧悬浮',
+    summary: '「策划案 / 游戏拆解」只调整上下顺序、不再隐藏另一组；往下滚动后按钮组悬浮到您红框标注的左侧留白位置；「排序」标签与按钮做视觉隔离。',
+    points: [
+      '点「游戏拆解」看两组只换上下位置，两组 PDF 都在页面上。',
+      '往下滚，看按钮组是否落在你截图画的左侧红框位置（横向约 16%–21%，不贴正文也不贴顶栏）。',
+      '同页底部有「游戏经历排序隔离」演示：切时间排序时不按品类分组并立即回列表开头。',
+    ],
+  },
+  {
+    key: 'resume',
+    path: '/preview/resume/',
+    title: '简历页新版（正确简历 + 真粗体）',
+    summary: '换成了你指定的两页 PDF 简历，网页全文严格对应；预览与下载做成超大醒目的主按钮，点预览会把下方文字区整块替换成 PDF 原页大图。',
+    points: [
+      '核对正文：<strong>这里的加粗</strong>使用静态 700 字重字库，笔画明显加粗。',
+      '点「预览简历」：下方不再是小弹窗，而是整块显示两页高清原图，可一键切回文字全文。',
+      '点绿色「下载简历 PDF」：下载的是正确的两页简历原件。',
+    ],
+  },
+  {
+    key: 'detail',
+    path: '/preview/detail/',
+    title: '作品详情新格式（六款统一重做）',
+    summary: '针对「6 个作品没有变成更新的样式和格式」，给六款作品统一做了杂志大标题 + 指标条 + 核心循环图解 + 设计决策卡 + 实机画廊的新模板。',
+    points: [
+      '顶部胶囊可一键切换六款作品，URL 带 ?slug= 可直接发链接。',
+      '视频作品点「播放演示视频」在原位直接有声播放；试玩作品直达对应在线试玩。',
+      '每款都有核心循环四步链路与「设计决策」卡片，替代原来的密集段落堆叠。',
+    ],
+  },
+];
+---
+
+<PreviewLayout
+  title="预览测试总目录（多页签对比用）"
+  description="正式页面已退回稳定基线，所有新想法拆成 5 个独立测试页放在这里供多标签页对比。"
+  tab="index"
+>
+  <div class="container pv-page">
+    <p class="pv-kicker"><span class="num">Preview Hub</span> 多页签对比入口</p>
+    <h1 class="pv-hero-title">正式页面已改回原样，<br />新想法全部放在这 5 个测试页里。</h1>
+    <p class="pv-hero-sub">
+      正式首页、作品页、游戏经历、设计档案、简历、详情页已经完整退回第一轮鼠标与字号调整后的稳定版，不再反复折腾正式页。下面 5 个测试页内部的作品、猫咪链接与简历已全部按最新事实写对。
+      下面每个测试页都可以单独打开成浏览器标签页并排对比。
+    </p>
+
+    <div class="pv-note-card" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:16px;">
+      <div>
+        <strong>建议打开方式：</strong>点下面的「打开测试页」（或顶部的切换胶囊，默认全部 <code>target="_blank"</code> 新标签打开），每个测试页顶部也有同样的切换胶囊，方便边对比边跳。
+      </div>
+      <div class="pv-btn-cloud" style="margin-top:0;">
+        <button type="button" class="btn btn-primary btn-sm" data-open-all data-no-cur-delay>一键新标签打开全部 5 页</button>
+        <a class="btn btn-ghost btn-sm" href={href('/')} data-cur-action="返回正式首页查看">去看正式首页（已退回）</a>
+      </div>
+    </div>
+
+    <div class="pv-dir-grid">
+      {
+        pages.map((p, i) => (
+          <article class="pv-dir-card">
+            <span class="no">0{i + 1} · PREVIEW</span>
+            <h2>{p.title}</h2>
+            <p>{p.summary}</p>
+            <ul>
+              {p.points.map((pt) => <li>{pt}</li>)}
+            </ul>
+            <div class="actions">
+              <a class="btn btn-primary" href={href(p.path)} target="_blank" rel="noopener" data-cur-action={`新标签打开：${p.title}`}>
+                新标签打开测试页 <Icon name="arrow-up-right" size={15} />
+              </a>
+              <a class="btn btn-ghost" href={href(p.path)} data-cur-action={`当前标签打开：${p.title}`}>
+                当前页打开
+              </a>
+            </div>
+          </article>
+        ))
+      }
+    </div>
+
+    <div class="pv-note-card" style="margin-top:26px;">
+      <strong>关于取景框在测试页的通用规则：</strong>
+      这几个测试页内鼠标进入网页会变成取景小方框，<strong>移出浏览器窗口立刻恢复成你原来的系统鼠标</strong>（按 <code>Esc</code> 或点右下角「取景框开关」也能随时切回原生鼠标）。
+      想先不受取景框干扰看排版，直接点右下角开关关掉即可。
+    </div>
+  </div>
+
+  <script>
+    const btn = document.querySelector<HTMLButtonElement>('[data-open-all]');
+    btn?.addEventListener('click', () => {
+      const paths = [
+        '/personal-homepage/preview/home/',
+        '/personal-homepage/preview/cursor/',
+        '/personal-homepage/preview/archive/',
+        '/personal-homepage/preview/resume/',
+        '/personal-homepage/preview/detail/',
+      ];
+      // 逐个延时打开，减少被浏览器拦截一次性多个弹窗的概率
+      paths.forEach((p, i) => {
+        window.setTimeout(() => {
+          window.open(p, '_blank', 'noopener');
+        }, i * 160);
+      });
+      btn.textContent = '已发出打开指令（若被拦截请逐个点卡片）';
+    });
+  </script>
+</PreviewLayout>

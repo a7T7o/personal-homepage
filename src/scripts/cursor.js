@@ -1,14 +1,11 @@
 /* =========================================================
-   鼠标系统 · 调优版（基于 agentworld 取景框与临界阻尼插值原理）
-   原则：调优而非全删——恢复“一直跟随鼠标的四角取景框 + 遇目标吸附变形”；
-   只去掉绿加号与整块绿面板覆盖，保留干净角标、轻取景边线与悬浮提示。
-   红线：原生系统指针永不隐藏（绝不写 cursor: none）、绝不调用 pointer lock；
-   鼠标移出窗口立即收起自绘层且不残留，可自由离开。
-   1) 背景余晖层 .cur-trace：鼠标划过处点亮柔和青柠余晖，停留后渐隐恢复原色；
-      不画加号、不画方格、不画荧光棒拖尾；痕迹钉在页面上随滚动自然移动；
-      静止不生成新光。手机触屏轻触点亮柔光，无假光标。
-   2) 取景框层 .cur-tc：平时围绕鼠标的小四角取景框；悬停链接、按钮、卡片、
-      目录、标签时，框平滑变形吸附包住目标并显示 15px 提示标签。
+   鼠标系统 · 双层（原生系统指针始终可见，不隐藏、不锁鼠标）
+   1) 背景余晖层 .cur-trace：鼠标划过处点亮柔和青柠光，停留片刻后渐隐恢复原色；
+      不画加号、不画方格、不画拖尾荧光棒；痕迹钉在页面上随滚动自然移动；
+      静止不产生新光；鼠标移出窗口 / 弹窗 / 切后台即停。
+      手机触屏：手指点按与滑动时轻点亮触点附近余晖，无假光标。
+   2) 四角磁吸层 .cur-tc：仅在按钮与行动控件上展开吸附，四个角独立插值平滑移动；
+      悬停普通标题/正文/目录/顶栏文字链接不出现选框；提示文字 15px 清晰可读。
    ========================================================= */
 
 const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
@@ -25,20 +22,20 @@ if (traceCanvas instanceof HTMLCanvasElement && tc) {
     tc.querySelector('.cur-1'),
     tc.querySelector('.cur-2'),
     tc.querySelector('.cur-3'),
-  ].filter(Boolean);
+  ];
   const labelEl = tc.querySelector('[data-cur-label]');
-  const edgeEl = tc.querySelector('[data-cur-edge]');
 
-  /* ---------- 背景余晖：网格热量 + 延迟保持 + 指数渐隐（不画格子、不加号） ---------- */
-  const CELL = 34;
-  const RADIUS = 128;
-  const HOLD_MS = 680;
-  const DECAY = 1.75;
-  const PEAK_ALPHA = 56; // 柔和青柠底光，低于正文对比度，不喧宾夺主
+  /* ---------- 背景余晖：网格热量 + 延迟保持 + 指数渐隐，低清缓冲双线性放大成柔光 ---------- */
+  const CELL = 34;          // 热力网格边长（仅计算用，不画格子）
+  const RADIUS = 125;       // 鼠标影响半径
+  const HOLD_MS = 650;      // 划过后保持多久开始恢复原色
+  const DECAY = 1.85;       // 恢复速率（约 1.9s 淡尽）
+  const PEAK_ALPHA = 68;    // 余晖最大不透明度（0-255，柔和青柠余晖，不挡阅读）
 
+  // 离屏低分辨率画布：宽/高仅为格子数，绘制极快且放大后无颗粒方块感
   const off = document.createElement('canvas');
   const offCtx = off.getContext('2d');
-  const field = new Map();
+  const field = new Map();   // key -> { col, row, x(page), y(page), heat, hitAt }
 
   let vw = window.innerWidth;
   let vh = window.innerHeight;
@@ -54,7 +51,7 @@ if (traceCanvas instanceof HTMLCanvasElement && tc) {
     traceCanvas.height = Math.round(vh * dpr);
     traceCanvas.style.width = `${vw}px`;
     traceCanvas.style.height = `${vh}px`;
-    if (ctx) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     off.width = Math.ceil(vw / CELL) + 2;
     off.height = Math.ceil(vh / CELL) + 2;
   }
@@ -78,10 +75,10 @@ if (traceCanvas instanceof HTMLCanvasElement && tc) {
         const gx = col * CELL + CELL / 2;
         const d2 = (gx - px) * (gx - px) + (gy - py) * (gy - py);
         if (d2 > r2) continue;
-        const falloff = Math.pow(1 - Math.sqrt(d2) / RADIUS, 1.65) * strength;
+        const falloff = Math.pow(1 - Math.sqrt(d2) / RADIUS, 1.7) * strength;
         const key = `${col}:${row}`;
         const item = field.get(key) || { col, row, heat: 0, hitAt: now };
-        item.heat = Math.min(1, Math.max(item.heat * 0.7, falloff));
+        item.heat = Math.min(1, Math.max(item.heat, falloff));
         item.hitAt = now;
         field.set(key, item);
       }
@@ -91,14 +88,17 @@ if (traceCanvas instanceof HTMLCanvasElement && tc) {
 
   function drawTrace(now) {
     rafId = 0;
-    if (!ctx || !offCtx || !traceActive || document.hidden || modalOpen()) {
+    if (!traceActive || document.hidden || modalOpen()) {
       if (modalOpen() || document.hidden) {
         field.clear();
-        ctx?.clearRect(0, 0, vw, vh);
+        ctx.clearRect(0, 0, vw, vh);
         traceActive = false;
       }
       return;
     }
+    const dt = lastFrame ? Math.min((now - lastFrame) / 1000, 0.08) : 0.016;
+    lastFrame = now;
+
     ctx.clearRect(0, 0, vw, vh);
     if (field.size > 0) {
       const ow = off.width;
@@ -109,17 +109,25 @@ if (traceCanvas instanceof HTMLCanvasElement && tc) {
       let any = false;
       for (const [key, it] of field) {
         const age = now - it.hitAt;
-        const level =
-          age < HOLD_MS ? it.heat : it.heat * Math.exp(-DECAY * ((age - HOLD_MS) / 1000));
+        let level;
+        if (age < HOLD_MS) {
+          level = it.heat;
+        } else {
+          level = it.heat * Math.exp(-DECAY * ((age - HOLD_MS) / 1000));
+        }
+        // 余晖衰减完后顺手清理，避免 Map 无限增长
         if (level < 0.012) {
           field.delete(key);
           continue;
         }
         any = true;
-        const visRow = Math.round((it.row * CELL + CELL / 2 - scrollY) / CELL - 0.5);
-        if (visRow < -1 || visRow > oh || it.col < -1 || it.col > ow) continue;
-        const idx = (visRow * ow + it.col) * 4;
+        const cx = it.col;
+        // row 对应页面坐标，转回当前视口格子（页面滚动时痕迹跟着页面走）
+        const visRow = Math.round(((it.row * CELL + CELL / 2) - scrollY) / CELL - 0.5);
+        if (visRow < -1 || visRow > oh || cx < -1 || cx > ow) continue;
+        const idx = (visRow * ow + cx) * 4;
         const a = Math.min(1, level) * PEAK_ALPHA;
+        // 用最大 alpha 叠加，避免重复命中处过曝
         if (a > data[idx + 3]) {
           data[idx] = 200;
           data[idx + 1] = 238;
@@ -140,7 +148,8 @@ if (traceCanvas instanceof HTMLCanvasElement && tc) {
   }
 
   function wakeTrace() {
-    if (reducedMotion.matches || document.hidden || modalOpen()) return;
+    if (reducedMotion.matches || document.hidden) return;
+    if (modalOpen()) return;
     traceActive = true;
     if (!rafId) rafId = window.requestAnimationFrame(drawTrace);
   }
@@ -150,45 +159,38 @@ if (traceCanvas instanceof HTMLCanvasElement && tc) {
     rafId = 0;
     traceActive = false;
     if (clearField) field.clear();
-    ctx?.clearRect(0, 0, vw, vh);
+    if (ctx) ctx.clearRect(0, 0, vw, vh);
   }
 
-  /* ---------- 取景框目标识别：覆盖所有链接、按钮、卡片、目录与可交互元素 ---------- */
-  const EXCLUDE_SELECTOR =
-    'input, textarea, select, [contenteditable="true"], [data-cur-skip], video, canvas:not(.cur-trace)';
-
-  // 大卡片 / 面板容器：框住整块更大气，但不叠大面积绿底
-  const BIG_CARD_SELECTOR = [
-    '[data-hero-card] .hero-card',
-    '.work-entry',
-    '.topic-card',
-    '.contact-card',
-    '.work-gallery',
-    '.work-video-poster',
-    '.next-project',
-    '.archive-preview .exit-card',
-    '.exit-card',
-    '.home-games-line',
-    '.cap-row',
-    '.meta-card',
-    '.gp-game',
-  ].join(', ');
-
-  // 轻量行内元素：顶部/左侧/页脚导航文字链接、按钮、标签、胶囊
-  const LIGHT_SELECTOR = [
-    'a',
+  /* ---------- 目标层：按钮四角磁吸 + 信息提示 ---------- */
+  const ACTION_SELECTOR = [
     'button',
+    'a.btn',
+    '.btn',
+    '.card-action',
+    '.carousel-toggle',
+    '.gallery-arrow',
+    '.hero-dot',
+    '.archive-open',
+    '.archive-dl',
+    '.copy-btn',
+    '.return-home',
+    '.to-top',
+    '.pdf-dialog-close',
+    '.pdf-dialog-link',
+    '.video-dialog-tool',
+    '.video-dialog-close',
+    '.gp-sort-btn',
+    '.exit-card',
+    '.footer-mail',
     'summary',
     '[role="button"]',
-    '.tag',
-    '.gp-pill',
-    '.gp-sort-btn',
   ].join(', ');
 
   let pointer = { x: -200, y: -200 };
   let pointerInside = false;
-  let targetInfo = null; // { el, label, pad, mode }
-  let geom = null;
+  let targetEl = null;
+  let geom = null;   // 插值后的 {x,y,w,h}
   let down = false;
   let tcRaf = 0;
   let tcLast = 0;
@@ -198,89 +200,39 @@ if (traceCanvas instanceof HTMLCanvasElement && tc) {
     return el.matches(':disabled, [aria-disabled="true"], [hidden]');
   }
 
-  function visibleRect(r) {
-    return r.width > 0 && r.height > 0 && r.bottom > 0 && r.right > 0 && r.top < vh && r.left < vw;
-  }
-
-  function cleanText(s) {
-    return (s || '').replace(/\s+/g, ' ').trim();
-  }
-
-  function findTarget(under) {
+  function findAction(under) {
     if (!(under instanceof Element)) return null;
-    if (under.closest(EXCLUDE_SELECTOR)) return null;
-
-    const vw = window.innerWidth;
-    const vh = window.innerHeight;
-
-    // 0) 显式指定了 data-cursor-label 的元素优先精确吸附
-    const explicit = under.closest('[data-cursor-label]');
-    if (explicit instanceof HTMLElement && !isDisabled(explicit) && !explicit.classList.contains('hero-card')) {
-      const r = explicit.getBoundingClientRect();
-      if (visibleRect(r)) {
-        return {
-          el: explicit,
-          label: cleanText(explicit.getAttribute('data-cursor-label')),
-          pad: 4,
-          mode: 'box',
-        };
-      }
+    if (under.closest('input, textarea, select, [contenteditable="true"]')) return null;
+    // 明确排除：左侧目录、顶部导航、页脚导航的纯文字链接，正文标题段落
+    if (under.closest('.page-toc, .side-nav, .primary-nav, .gp-genre-nav, .fcol-links, .mobile-panel')) {
+      return null;
     }
+    const el = under.closest(ACTION_SELECTOR);
+    if (!(el instanceof HTMLElement) || isDisabled(el)) return null;
+    const r = el.getBoundingClientRect();
+    if (r.width < 8 || r.height < 8 || r.bottom <= 0 || r.top >= vh) return null;
+    return el;
+  }
 
-    // 1) 作品主卡（首页 hero-card）：鼠标在卡内任何位置（除具体功能按钮外）都框住整张卡
-    const heroCard = under.closest('.hero-card');
-    if (heroCard instanceof HTMLElement) {
-        const localBtn = under.closest('button, .card-action, .gallery-arrow, .hero-dot');
-        const r = heroCard.getBoundingClientRect();
-      if (!localBtn && visibleRect(r) && r.width < vw * 0.98) {
-        const idx = cleanText(heroCard.querySelector('.hero-card-index')?.textContent || '');
-        const title = cleanText(heroCard.querySelector('.hero-card-title')?.textContent || '').replace(/\s+/g, ' ');
-        const lbl = idx && title ? `${idx} / ${title}` : title;
-        return { el: heroCard, label: lbl.slice(0, 28), pad: 7, mode: 'card' };
-      }
+  function labelFor(el) {
+    let text = (el.getAttribute('data-cur-label') || el.textContent || el.getAttribute('aria-label') || '')
+      .replace(/\s+/g, ' ')
+      .trim();
+    // 对纯图标按钮优先用 aria-label，避免内部嵌套文字重复
+    if (!text) return '';
+    if (text.length > 22) text = `${text.slice(0, 22)}…`;
+    if (el instanceof HTMLAnchorElement && el.target === '_blank' && !text.includes('新标签')) {
+      text += ' ↗';
     }
-
-    // 2) 其他大卡片（作品列表项、专题卡、联系卡、游戏行等）
-    const card = under.closest(BIG_CARD_SELECTOR);
-    if (card instanceof HTMLElement && !isDisabled(card)) {
-      const actionBtn = under.closest('button, .card-action, .btn, .gp-pill, .gp-sort-btn');
-      const r = card.getBoundingClientRect();
-      if (!actionBtn && visibleRect(r) && r.width < vw * 0.98 && r.height < vh * 1.15) {
-        const name = card.querySelector('h1, h2, h3, .hero-card-title, .work-entry-title, .gp-game-name')?.textContent;
-        const lbl = cleanText(card.getAttribute('data-cursor-label') || name || '');
-        return { el: card, label: lbl.slice(0, 26), pad: 6, mode: 'card' };
-      }
-    }
-
-    // 3) 普通链接、按钮、可点击项
-    const light = under.closest(LIGHT_SELECTOR);
-    if (light instanceof HTMLElement && !isDisabled(light)) {
-      const r = light.getBoundingClientRect();
-      if (!visibleRect(r) || r.width < 6 || r.height < 6) return null;
-      const cls = String(light.className || '');
-      const isNav = Boolean(light.closest('.primary-nav, .page-toc, .side-nav, .gp-genre-nav, .fcol-links, .mobile-panel'));
-      let text = cleanText(light.getAttribute('data-cursor-label') || light.getAttribute('aria-label') || light.textContent || '');
-      if (light instanceof HTMLAnchorElement && light.target === '_blank' && !text.includes('↗')) {
-        text += ' ↗';
-      }
-      if (text.length > 24) text = `${text.slice(0, 24)}…`;
-      const wide = r.width > 260 || r.height > 96 || light.classList.contains('btn') || light.classList.contains('card-action') || light.classList.contains('gp-sort-btn');
-      return {
-        el: light,
-        label: isNav ? cleanText(light.textContent).slice(0, 20) : text,
-        pad: isNav ? 4 : wide ? 6 : 4,
-        mode: wide ? 'box' : 'box',
-        nav: isNav || cls.includes('toc-link'),
-      };
-    }
-
-    return null;
+    return text;
   }
 
   function syncDialogMount() {
     const dlg = document.querySelector('dialog[open]');
     const nextParent = dlg || body;
-    if (tc.parentElement !== nextParent) nextParent.appendChild(tc);
+    if (tc.parentElement !== nextParent) {
+      nextParent.appendChild(tc);
+    }
     activeDialog = dlg;
   }
 
@@ -294,105 +246,84 @@ if (traceCanvas instanceof HTMLCanvasElement && tc) {
 
     const dt = tcLast ? Math.min((now - tcLast) / 1000, 0.05) : 0.016;
     tcLast = now;
-    // agentworld 临界阻尼插值；命中目标时稍稳，跟手移动时更灵敏
-    const rate = targetInfo ? 22 : 34;
-    const k = 1 - Math.exp(-rate * dt);
+    // agentworld 同款临界阻尼插值系数 1 - exp(-24*dt)，四个角各自插值，框平滑飞向目标
+    const k = 1 - Math.exp(-24 * dt);
 
-    let goal = null;
-    let pad = 4;
-
-    if (targetInfo && targetInfo.el.isConnected && !isDisabled(targetInfo.el)) {
-      const r = targetInfo.el.getBoundingClientRect();
-      if (visibleRect(r)) {
-        pad = down ? Math.max(2, targetInfo.pad - 3) : targetInfo.pad;
-        goal = {
-          x: r.left - pad,
-          y: r.top - pad,
-          w: r.width + pad * 2,
-          h: r.height + pad * 2,
-        };
-      } else {
-        targetInfo = null;
-      }
+    let targetRect = null;
+    if (targetEl && targetEl.isConnected && !isDisabled(targetEl)) {
+      const r = targetEl.getBoundingClientRect();
+      if (r.width > 0 && r.height > 0) targetRect = r;
     }
 
-    if (!goal) {
-      // 未命中目标：回到围绕鼠标的跟随取景小框（边长 26px，按下收紧到 19px）
-      const size = down ? 19 : 26;
-      goal = { x: pointer.x - size / 2, y: pointer.y - size / 2, w: size, h: size };
-      tc.classList.remove('is-targeting');
-      if (edgeEl) {
-        edgeEl.style.opacity = '0';
-      }
-      if (labelEl) labelEl.hidden = true;
+    let goal;
+    if (targetRect) {
+      const pad = down ? 2 : 6;
+      goal = {
+        x: targetRect.left - pad,
+        y: targetRect.top - pad,
+        w: targetRect.width + pad * 2,
+        h: targetRect.height + pad * 2,
+      };
     } else {
-      tc.classList.add('is-targeting');
-      const isCard = targetInfo.mode === 'card';
-      if (edgeEl) {
-        edgeEl.style.opacity = isCard ? '0.55' : '0.18';
-        edgeEl.style.transform = `translate3d(${goal.x.toFixed(2)}px, ${goal.y.toFixed(2)}px, 0)`;
-        edgeEl.style.width = `${goal.w.toFixed(2)}px`;
-        edgeEl.style.height = `${goal.h.toFixed(2)}px`;
-      }
-      if (labelEl) {
-        const text = targetInfo.label;
-        if (text && !targetInfo.nav && (isCard || targetInfo.el.tagName === 'A' || targetInfo.el.getAttribute('data-cursor-label') || targetInfo.el.matches('button, .card-action, .gp-sort-btn, summary, [role="button"]'))) {
-          labelEl.textContent = text;
-          labelEl.hidden = false;
-          const lw = labelEl.offsetWidth || 140;
-          const lh = labelEl.offsetHeight || 34;
-          let lx = goal.x;
-          lx = Math.max(10, Math.min(vw - lw - 10, lx));
-          let ly = goal.y - lh - 10;
-          // 上方空间不足放到框内左下或下方，绝不挡系统光标所在位置
-          if (ly < 68) {
-            ly = goal.y + goal.h + 10;
-            if (ly + lh > vh - 10) ly = goal.y + 8;
-          }
-          labelEl.style.transform = `translate3d(${lx.toFixed(1)}px, ${ly.toFixed(1)}px, 0)`;
-        } else {
-          labelEl.hidden = true;
-        }
-      }
+      // 不在按钮上：完全不显示选框，只保留背景余晖
+      tc.classList.remove('is-visible', 'is-targeting');
+      if (labelEl) labelEl.hidden = true;
+      document.querySelectorAll('.is-cur-lit').forEach((el) => el.classList.remove('is-cur-lit'));
+      targetEl = null;
+      if (tcRaf) window.cancelAnimationFrame(tcRaf);
+      tcRaf = 0;
+      tcLast = 0;
+      return;
     }
-
-    // 不命中卡片时也隐藏取景细线（跟随态只有四个干净角标）
-    if (!goal && edgeEl) edgeEl.style.opacity = '0';
 
     if (!geom) geom = { ...goal };
     for (const p of ['x', 'y', 'w', 'h']) {
       geom[p] += (goal[p] - geom[p]) * k;
     }
 
-    // 角度钳制：按角标实际尺寸对齐四个顶点，无 margin 跳变
-    const gw = Math.max(10, geom.w);
-    const gh = Math.max(10, geom.h);
-    const cw = corners[0]?.offsetWidth || 8;
-    const ch = corners[0]?.offsetHeight || 8;
+    // 四个角坐标：左上、右上、右下、左下
     const pts = [
       [geom.x, geom.y],
-      [geom.x + gw - cw, geom.y],
-      [geom.x + gw - cw, geom.y + gh - ch],
-      [geom.x, geom.y + gh - ch],
+      [geom.x + geom.w, geom.y],
+      [geom.x + geom.w, geom.y + geom.h],
+      [geom.x, geom.y + geom.h],
     ];
     corners.forEach((c, i) => {
-      c.style.transform = `translate3d(${pts[i][0].toFixed(2)}px, ${pts[i][1].toFixed(2)}px, 0)`;
+      if (c) c.style.transform = `translate3d(${pts[i][0].toFixed(2)}px, ${pts[i][1].toFixed(2)}px, 0)`;
     });
-    if (edgeEl) {
-      edgeEl.style.transform = `translate3d(${geom.x.toFixed(2)}px, ${geom.y.toFixed(2)}px, 0)`;
-      edgeEl.style.width = `${gw.toFixed(2)}px`;
-      edgeEl.style.height = `${gh.toFixed(2)}px`;
+
+    const isTargeting = Boolean(targetRect);
+    tc.classList.add('is-visible');
+    tc.classList.toggle('is-targeting', isTargeting);
+
+    // 元素自身背景微亮（贴合“应该是背景，而不是外面这个选框”）
+    document.querySelectorAll('.is-cur-lit').forEach((el) => {
+      if (el !== targetEl) el.classList.remove('is-cur-lit');
+    });
+    if (targetEl) targetEl.classList.add('is-cur-lit');
+
+    if (isTargeting && labelEl) {
+      const text = labelFor(targetEl);
+      if (text) {
+        labelEl.textContent = text;
+        labelEl.hidden = false;
+        // 防溢出定位：默认在目标上方偏左，不够空间放目标下方
+        const lw = labelEl.offsetWidth || 120;
+        const lh = labelEl.offsetHeight || 30;
+        let lx = targetRect.left - 2;
+        lx = Math.max(10, Math.min(vw - lw - 10, lx));
+        let ly = targetRect.top - lh - 12;
+        if (ly < 70) ly = targetRect.bottom + 12;
+        labelEl.style.transform = `translate3d(${lx.toFixed(1)}px, ${ly.toFixed(1)}px, 0)`;
+      } else {
+        labelEl.hidden = true;
+      }
+    } else if (labelEl) {
+      labelEl.hidden = true;
     }
 
-    tc.classList.add('is-visible');
-
-    // 持续刷新：跟随态要跟随 pointer，目标态在滚动/布局变化后持续贴合；仅在完全静止且未命中时停帧
-    const settled =
-      Boolean(targetInfo) &&
-      Math.abs(goal.x - geom.x) < 0.2 &&
-      Math.abs(goal.y - geom.y) < 0.2 &&
-      Math.abs(goal.w - geom.w) < 0.2 &&
-      Math.abs(goal.h - geom.h) < 0.2;
+    const settled = Math.abs(goal.x - geom.x) < 0.25 && Math.abs(goal.y - geom.y) < 0.25
+      && Math.abs(goal.w - geom.w) < 0.25 && Math.abs(goal.h - geom.h) < 0.25;
     if (!settled) {
       tcRaf = window.requestAnimationFrame(paintTc);
     } else {
@@ -402,33 +333,32 @@ if (traceCanvas instanceof HTMLCanvasElement && tc) {
 
   function wakeTc() {
     if (!tcRaf && !reducedMotion.matches && finePointer.matches) {
-      tcLast = 0;
       tcRaf = window.requestAnimationFrame(paintTc);
     }
   }
 
   function hideTc() {
-    tc.classList.remove('is-visible', 'is-targeting', 'is-down');
+    tc.classList.remove('is-visible', 'is-targeting');
     if (labelEl) labelEl.hidden = true;
-    if (edgeEl) edgeEl.style.opacity = '0';
-    targetInfo = null;
+    document.querySelectorAll('.is-cur-lit').forEach((el) => el.classList.remove('is-cur-lit'));
+    targetEl = null;
     geom = null;
     if (tcRaf) window.cancelAnimationFrame(tcRaf);
     tcRaf = 0;
     tcLast = 0;
-    if (tc.parentElement !== body) body.appendChild(tc);
+    tc.parentElement !== body && body.appendChild(tc);
   }
 
   /* ---------- 事件绑定 ---------- */
   window.addEventListener('pointermove', (e) => {
     if (e.pointerType === 'touch') {
+      // 手机端：手指触摸滑动时轻点背景余晖，不产生自定义光标
       if (reducedMotion.matches) return;
       if (e.buttons || e.pressure > 0) injectHeat(e.clientX, e.clientY, 0.55);
       return;
     }
     if (!finePointer.matches) return;
-    vw = window.innerWidth;
-    vh = window.innerHeight;
+    // 边界保护：靠近视口最边缘视为已离开
     if (e.clientX <= 0 || e.clientY <= 0 || e.clientX >= vw - 1 || e.clientY >= vh - 1) {
       pointerInside = false;
       hideTc();
@@ -436,9 +366,11 @@ if (traceCanvas instanceof HTMLCanvasElement && tc) {
     }
     pointerInside = true;
     pointer = { x: e.clientX, y: e.clientY };
-    targetInfo = findTarget(document.elementFromPoint(e.clientX, e.clientY));
+    const prevTarget = targetEl;
+    targetEl = findAction(document.elementFromPoint(e.clientX, e.clientY));
+    if (targetEl !== prevTarget) wakeTc();
+    else wakeTc();
     syncDialogMount();
-    wakeTc();
     if (!modalOpen()) injectHeat(e.clientX, e.clientY, 1);
   }, { passive: true });
 
@@ -451,27 +383,24 @@ if (traceCanvas instanceof HTMLCanvasElement && tc) {
     tc.classList.add('is-down');
     pointerInside = true;
     pointer = { x: e.clientX, y: e.clientY };
-    targetInfo = findTarget(document.elementFromPoint(e.clientX, e.clientY));
+    targetEl = findAction(document.elementFromPoint(e.clientX, e.clientY));
     syncDialogMount();
     wakeTc();
   }, { passive: true });
 
-  window.addEventListener('pointerup', (e) => {
+  window.addEventListener('pointerup', () => {
     down = false;
     tc.classList.remove('is-down');
-    if (e.pointerType !== 'touch' && pointerInside) {
-      targetInfo = findTarget(document.elementFromPoint(e.clientX, e.clientY));
-    }
     wakeTc();
   }, { passive: true });
 
-  // 鼠标移出窗口：立即收起取景框，原生指针从未被隐藏，可自由离开窗口
+  // 鼠标移出窗口：收起目标层并让背景余晖自然衰减（触屏 tap 结束也会触发 pointerleave，绝不据此清触屏余晖）
   const isMouseEvent = (e) => !e || !e.pointerType || e.pointerType === 'mouse';
   document.addEventListener('mouseout', (e) => {
     if (!e.relatedTarget && isMouseEvent(e)) {
       pointerInside = false;
       hideTc();
-      wakeTrace();
+      wakeTrace(); // 让已有余晖按自身衰减节奏淡完
     }
   }, { passive: true });
   document.documentElement.addEventListener('pointerleave', (e) => {
@@ -491,6 +420,7 @@ if (traceCanvas instanceof HTMLCanvasElement && tc) {
   window.addEventListener('blur', () => {
     down = false;
     pointerInside = false;
+    tc.classList.remove('is-down');
     hideTc();
     sleepTrace(true);
   });
@@ -502,9 +432,10 @@ if (traceCanvas instanceof HTMLCanvasElement && tc) {
     }
   });
 
+  // 滚动：痕迹坐标已按页面 pageY 存储，随内容移动；目标框跟随按钮重算
   window.addEventListener('scroll', () => {
     if (pointerInside) {
-      targetInfo = findTarget(document.elementFromPoint(pointer.x, pointer.y));
+      targetEl = findAction(document.elementFromPoint(pointer.x, pointer.y));
       wakeTc();
     }
     if (traceActive) wakeTrace();
@@ -513,7 +444,7 @@ if (traceCanvas instanceof HTMLCanvasElement && tc) {
   window.addEventListener('resize', () => {
     resizeTrace();
     if (pointerInside) {
-      targetInfo = findTarget(document.elementFromPoint(pointer.x, pointer.y));
+      targetEl = findAction(document.elementFromPoint(pointer.x, pointer.y));
       wakeTc();
     }
   }, { passive: true });
@@ -523,11 +454,12 @@ if (traceCanvas instanceof HTMLCanvasElement && tc) {
     if (document.fullscreenElement) sleepTrace(true);
   });
 
+  // 弹窗打开/关闭：隐藏背景余晖避免透进遮罩或耗电，弹窗内按钮仍有吸附框
   const classObs = new MutationObserver(() => {
     if (modalOpen()) sleepTrace(true);
     if (pointerInside) {
       syncDialogMount();
-      targetInfo = findTarget(document.elementFromPoint(pointer.x, pointer.y));
+      targetEl = findAction(document.elementFromPoint(pointer.x, pointer.y));
       wakeTc();
     }
   });
@@ -535,11 +467,12 @@ if (traceCanvas instanceof HTMLCanvasElement && tc) {
   document.addEventListener('close', () => {
     syncDialogMount();
     if (pointerInside) {
-      targetInfo = findTarget(document.elementFromPoint(pointer.x, pointer.y));
+      targetEl = findAction(document.elementFromPoint(pointer.x, pointer.y));
       wakeTc();
     }
   }, true);
 
+  // 媒体查询动态切换（例如外接鼠标插到平板上，或系统开启减少动效）
   finePointer.addEventListener('change', (e) => {
     if (!e.matches) {
       hideTc();

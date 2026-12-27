@@ -1,0 +1,428 @@
+---
+import PreviewLayout from '../../../layouts/PreviewLayout.astro';
+import Icon from '../../../components/Icon.astro';
+import PdfDialog from '../../../components/PdfDialog.astro';
+import { ARCHIVE_GROUPS, ARCHIVE_DISCLAIMER, ARCHIVE_SUMMARY, ARCHIVE_TOTAL, ARCHIVE_TOTAL_PAGES } from '../../../data/archive';
+import { GAME_GENRES, GAME_TOTAL_HOURS } from '../../../data/games';
+import { href } from '../../../utils/url';
+
+const designGroup = ARCHIVE_GROUPS.find((g) => g.key === 'design')!;
+const analysisGroup = ARCHIVE_GROUPS.find((g) => g.key === 'analysis')!;
+const designCount = designGroup.sections.reduce((n, s) => n + s.items.length, 0);
+const analysisCount = analysisGroup.sections.reduce((n, s) => n + s.items.length, 0);
+
+// 演示页内分组数据（不依赖 data-pdf-open 弹窗，预览图 + 下载直接新标签打开 PDF）
+const renderGroups = [
+  { key: 'design', group: designGroup, count: designCount },
+  { key: 'analysis', group: analysisGroup, count: analysisCount },
+];
+
+// 游戏经历排序演示数据
+type GameRow = { title: string; hours: number; genre: string; desc: string };
+const flatGames: GameRow[] = GAME_GENRES.flatMap((g) =>
+  (g.games || []).map((item) => ({
+    title: item.title,
+    hours: item.hours || 0,
+    genre: g.name,
+    desc: item.desc,
+  })),
+);
+---
+
+<PreviewLayout
+  title="设计档案换序与悬浮按钮实验"
+  description="策划案/游戏拆解只换上下顺序不隐藏内容；往下滚动后切换按钮悬浮到左侧红框位置；排序标签与按钮明确隔离。"
+  tab="archive"
+>
+  <div class="container page-head pv-page" style="padding-bottom:0;">
+    <p class="pv-kicker"><span class="num">Preview 03</span> 设计档案 · 排序隔离与悬浮位置</p>
+    <h1 class="page-title" style="margin-top:12px;">设计档案</h1>
+    <p class="page-sub">{ARCHIVE_SUMMARY}</p>
+    <div class="page-stats">
+      <span><strong>{ARCHIVE_TOTAL}</strong> 份 PDF</span>
+      <span><strong>{ARCHIVE_TOTAL_PAGES}</strong> 页</span>
+      <span><strong>{designCount}</strong> 份策划案</span>
+      <span><strong>{analysisCount}</strong> 篇游戏拆解</span>
+    </div>
+    <p class="archive-declare">{ARCHIVE_DISCLAIMER}</p>
+
+    <!-- 原位置控制条：占位高度恒定，切换悬浮时正文不跳动 -->
+    <div class="pv-order-anchor" data-order-anchor>
+      <div class="pv-order-bar" data-order-bar>
+        <div class="pv-sort-row">
+          <span class="pv-sort-label">优先浏览<small>ORDER</small></span>
+          <div class="pv-seg" role="group" aria-label="调整档案上下顺序">
+            <button
+              type="button"
+              aria-pressed="true"
+              data-order-btn="design"
+              data-cur-action="把策划案排到上面"
+            >
+              策划案 <span class="cnt">{designCount}</span>
+            </button>
+            <button
+              type="button"
+              aria-pressed="false"
+              data-order-btn="analysis"
+              data-cur-action="把游戏拆解排到上面"
+            >
+              游戏拆解 <span class="cnt">{analysisCount}</span>
+            </button>
+          </div>
+        </div>
+        <span class="pv-order-status" data-order-status>当前顺序：<b>策划案</b> 在上 · <b>游戏拆解</b> 在下（两组内容都保留）</span>
+        <span class="pv-order-hint">点击上方按钮只改变上下顺序，不会隐藏任何一组。两组都可继续往下滚。</span>
+      </div>
+    </div>
+    <p style="margin-top:10px; font-size:12.5px; color:var(--ink-3);">
+      往下滚动超过这条按钮组试试：它会悬浮到页面左侧偏左、略下的留白通道（对齐你截图里画的红框位置），往上滚回顶部就归位。
+    </p>
+  </div>
+
+  <!-- 两组档案：始终全部显示，只改变 DOM 顺序 -->
+  <div class="container pv-archive-col" data-archive-wrap style="margin-top:26px;">
+    {
+      renderGroups.map(({ key, group, count }) => (
+        <section
+          class="archive-group"
+          id={`pv-archive-${key}`}
+          data-pv-archive-group={key}
+          style="margin-bottom:56px;"
+        >
+          <div class="pv-group-lead">
+            <span class="pv-order-rank" data-rank-badge>{key === 'design' ? '先看 01' : '排在 02'}</span>
+            <h2 style="font-family:'PvSerif',serif; font-size:26px; font-weight:700;">{group.title}</h2>
+            <span class="archive-group-count">{count} 份</span>
+          </div>
+          <p class="archive-group-note">{group.note}</p>
+          {group.sections.map((section) => (
+            <div class="archive-section">
+              <h3>{section.title}</h3>
+              <ol class="archive-list">
+                {section.items.map((item) => (
+                  <li class="archive-item" data-cur-text>
+                    <span class="archive-no">{item.no}</span>
+                    <span class="archive-title">{item.title}</span>
+                    <span class="archive-pages">{item.pages} 页</span>
+                    <span class="archive-actions">
+                      <a
+                        class="archive-open"
+                        href={href(item.file)}
+                        target="_blank"
+                        rel="noopener"
+                        data-cur-action={`打开 ${item.title} PDF`}
+                      >
+                        打开 PDF <Icon name="arrow-up-right" size={13} />
+                      </a>
+                      <a class="archive-dl" href={href(item.file)} download data-cur-action={`下载 ${item.title}`}>
+                        下载
+                      </a>
+                    </span>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          ))}
+        </section>
+      ))
+    }
+  </div>
+
+  <!-- 同规范在游戏经历页的演示 -->
+  <div class="container" style="margin-top:30px; padding-bottom:60px;">
+    <div class="pv-lab-card">
+      <h2 style="font-family:'PvSerif',serif; font-size:26px; font-weight:700;">同一套「排序隔离」规范 · 游戏经历排序演示</h2>
+      <p class="lead">
+        正式的游戏经历页这次没有动；这里用同一套规范演示：左边「排序」与后面的按钮框彻底隔开，切到「按时间」时不按品类分组、直接平铺并立即回到列表开头。
+      </p>
+      <div class="pv-sort-row" style="margin-top:18px;">
+        <span class="pv-sort-label">排序<small>SORT BY</small></span>
+        <div class="pv-seg" role="group" aria-label="游戏经历排序方式">
+          <button type="button" aria-pressed="true" data-game-sort="genre" data-cur-action="按品类分组">品类顺序</button>
+          <button type="button" aria-pressed="false" data-game-sort="desc" data-cur-action="按时长从多到少">游玩时间 · 多到少</button>
+          <button type="button" aria-pressed="false" data-game-sort="asc" data-cur-action="按时长从少到多">游玩时间 · 少到多</button>
+        </div>
+        <span style="font-size:12px; color:var(--ink-3);" data-game-sort-note>当前按品类分组展示</span>
+      </div>
+
+      <div style="margin-top:10px; border:1px solid var(--line); border-radius:12px; padding: 4px 14px 14px; max-height:440px; overflow:auto;" data-game-list-box>
+        <div data-game-list></div>
+      </div>
+    </div>
+  </div>
+
+  <style>
+    .pv-order-anchor {
+      position: relative;
+      margin-top: 26px;
+      min-height: 74px;
+    }
+    .pv-order-bar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px 20px;
+      padding: 12px 16px;
+      border: 1px solid var(--line-2);
+      border-radius: 14px;
+      background: rgba(15, 17, 21, 0.95);
+      z-index: 45;
+      transition: border-color 220ms ease, box-shadow 220ms ease, background-color 220ms ease;
+    }
+    .pv-order-bar.is-floating {
+      position: fixed;
+      right: auto;
+      /* 红框实测位置：横向 16%–21.7%（宽 5.7vw≈114px），纵向 14.9% 起 */
+      top: 16vh;
+      left: max(16px, 15.5vw);
+      width: clamp(118px, 5.9vw, 150px);
+      padding: 14px 12px;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 10px;
+      border-color: rgba(200, 238, 88, 0.3);
+      background: rgba(15, 18, 15, 0.9);
+      -webkit-backdrop-filter: blur(16px);
+      backdrop-filter: blur(16px);
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.48);
+    }
+    .pv-order-bar.is-floating .pv-sort-label::after {
+      display: none;
+    }
+    .pv-order-bar.is-floating .pv-sort-label small {
+      display: none;
+    }
+    .pv-order-bar.is-floating .pv-seg {
+      flex-direction: column;
+      align-items: stretch;
+    }
+    .pv-order-bar.is-floating .pv-seg button {
+      width: 100%;
+      padding: 0 8px;
+      min-height: 40px;
+      font-size: 12.5px;
+    }
+    .pv-order-bar.is-floating .pv-order-status {
+      font-size: 11px;
+      line-height: 1.65;
+    }
+    .pv-order-bar.is-floating .pv-order-status b {
+      display: inline;
+    }
+    .pv-order-hint {
+      display: none;
+    }
+
+    /* 窄屏正文左移让出通道，确保 1360–1820px 的笔记本也能在左侧放下红框悬浮卡 */
+    @media (min-width: 1360px) and (max-width: 1899px) {
+      .pv-archive-col {
+        width: min(1060px, calc(100% - 320px));
+        margin-left: max(250px, calc((100% - 1320px) / 2 + 230px));
+        margin-right: auto;
+      }
+      .pv-order-bar.is-floating {
+        left: 64px;
+        width: 152px;
+        top: 16vh;
+      }
+    }
+
+    /* 用户原图对应宽屏（约 2560）：红框精确落在 16%–21.7%、纵向 14.9%–51%，离正文 65px */
+    @media (min-width: 1900px) {
+      .pv-order-bar.is-floating {
+        left: calc((100vw - 1320px) / 2 - 211px);
+        width: 146px;
+        top: 15.5vh;
+      }
+    }
+
+    @media (min-width: 1181px) and (max-width: 1359px) {
+      .pv-archive-col {
+        width: calc(100% - 250px);
+        margin-left: 230px;
+        margin-right: 20px;
+      }
+      .pv-order-bar.is-floating {
+        left: 26px;
+        width: 172px;
+        top: 15vh;
+      }
+    }
+
+    /* 窄屏：正文两侧没这么宽，悬浮改到底部靠左的胶囊条，绝不遮正文 */
+    @media (max-width: 1180px) {
+      .pv-order-bar.is-floating {
+        top: auto;
+        bottom: 68px;
+        left: 16px;
+        width: auto;
+        max-width: calc(100vw - 32px);
+        flex-direction: row;
+        align-items: center;
+        flex-wrap: wrap;
+        padding: 9px 12px;
+      }
+      .pv-order-bar.is-floating .pv-sort-label,
+      .pv-order-bar.is-floating .pv-order-status {
+        display: none;
+      }
+      .pv-order-bar.is-floating .pv-seg {
+        flex-direction: row;
+      }
+      .pv-order-bar.is-floating .pv-seg button {
+        width: auto;
+        min-height: 36px;
+        font-size: 12px;
+      }
+    }
+
+    .archive-open {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      text-decoration: none;
+    }
+  </style>
+
+  <script>
+    // 1) 档案换序（只换 DOM 顺序，两组始终可见）
+    const wrap = document.querySelector<HTMLElement>('[data-archive-wrap]');
+    const orderBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-order-btn]'));
+    const orderStatus = document.querySelector<HTMLElement>('[data-order-status]');
+    let topKey = 'design';
+
+    const applyOrder = (key: string, scrollToGroup: boolean) => {
+      topKey = key;
+      if (wrap) {
+        const sections = Array.from(wrap.querySelectorAll<HTMLElement>('[data-pv-archive-group]'));
+        const first = sections.find((s) => s.dataset.pvArchiveGroup === key);
+        const second = sections.find((s) => s.dataset.pvArchiveGroup !== key);
+        if (first) wrap.appendChild(first);
+        if (second) wrap.appendChild(second);
+        sections.forEach((s) => {
+          const badge = s.querySelector<HTMLElement>('[data-rank-badge]');
+          if (badge) badge.textContent = s.dataset.pvArchiveGroup === key ? '先看 01 · 已置顶' : '排在 02 · 紧接往下';
+        });
+      }
+      orderBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.orderBtn === key)));
+      if (orderStatus) {
+        const firstName = key === 'design' ? '策划案' : '游戏拆解';
+        const secondName = key === 'design' ? '游戏拆解' : '策划案';
+        orderStatus.innerHTML = `当前顺序：<b>${firstName}</b> 在上 · <b>${secondName}</b> 在下（两组都在）`;
+      }
+      if (scrollToGroup && wrap) {
+        // 切顺序后把新排在第一的那组标题带到合适阅读位置（若用户正在顶部或悬浮状态则不拽走）
+        const bar = document.querySelector<HTMLElement>('[data-order-bar]');
+        const isFloat = bar?.classList.contains('is-floating');
+        if (!isFloat) {
+          const y = wrap.getBoundingClientRect().top + window.scrollY - 84;
+          if (Math.abs(window.scrollY - y) > 120) {
+            window.scrollTo({ top: y, behavior: 'smooth' });
+          }
+        }
+      }
+    };
+
+    orderBtns.forEach((btn) => {
+      btn.addEventListener('click', () => applyOrder(btn.dataset.orderBtn || 'design', true));
+    });
+
+    // 2) 滚动后悬浮到左侧红框区域，回顶部归位
+    const anchor = document.querySelector<HTMLElement>('[data-order-anchor]');
+    const bar = document.querySelector<HTMLElement>('[data-order-bar]');
+    if (anchor && bar) {
+      const updateFloat = () => {
+        const rect = anchor.getBoundingClientRect();
+        const shouldFloat = rect.bottom < 96;
+        const wasFloat = bar.classList.contains('is-floating');
+        if (shouldFloat !== wasFloat) {
+          bar.classList.toggle('is-floating', shouldFloat);
+          // 占位高度跟随原位条自然高度，避免切换瞬间页面抖动
+          if (!shouldFloat) {
+            anchor.style.height = `${bar.getBoundingClientRect().height}px`;
+          }
+        }
+      };
+      window.addEventListener('scroll', updateFloat, { passive: true });
+      window.addEventListener('resize', () => {
+        bar.classList.remove('is-floating');
+        anchor.style.height = '';
+        updateFloat();
+      });
+      updateFloat();
+      (window as unknown as { __archiveOrder?: unknown }).__archiveOrder = {
+        getState: () => ({ topKey, floating: bar.classList.contains('is-floating'), rect: bar.getBoundingClientRect().toJSON() }),
+      };
+    }
+
+    // 3) 游戏经历排序演示
+    const gameData = [
+      { title: '金铲铲之战', hours: 2000, genre: '自走棋', desc: '多赛季宗师，S16 王者段位' },
+      { title: '王者荣耀', hours: 2000, genre: 'MOBA', desc: '对抗路最高 54 段' },
+      { title: '明日之后', hours: 2000, genre: '生存建造', desc: '多区服深玩，营地核心管理' },
+      { title: '无畏契约', hours: 1100, genre: '战术射击', desc: '超凡段位，多数对局做指挥' },
+      { title: '原神', hours: 500, genre: '开放世界', desc: '57 级，多版本持续游玩' },
+      { title: '云顶之弈', hours: 500, genre: '自走棋', desc: 'S15 大师 170 分' },
+      { title: '英雄联盟手游', hours: 500, genre: 'MOBA', desc: '多国省标英雄' },
+      { title: 'CS:GO', hours: 300, genre: '战术射击', desc: '经典竞技射击' },
+      { title: '战地 1 / 5', hours: 300, genre: '大战场射击', desc: '大规模战场体验' },
+      { title: 'PUBG', hours: 200, genre: '战术竞技', desc: '吃鸡大逃杀' },
+      { title: '永劫无间', hours: 100, genre: '动作竞技', desc: '冷兵器近战博弈' },
+      { title: '三角洲行动', hours: 50, genre: '战术射击', desc: '撤离与大战场' },
+    ];
+    const gameListEl = document.querySelector<HTMLElement>('[data-game-list]');
+    const gameBox = document.querySelector<HTMLElement>('[data-game-list-box]');
+    const gameSortBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-game-sort]'));
+    const gameNote = document.querySelector<HTMLElement>('[data-game-sort-note]');
+
+    const renderGames = (mode: string) => {
+      if (!gameListEl) return;
+      const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c] || c));
+      const row = (g: { title: string; hours: number; genre: string; desc: string }, i: number) =>
+        `<div class="pv-game-sim-row"><span class="no">${String(i + 1).padStart(2, '0')}</span><strong>${esc(g.title)}</strong><span class="hrs">${g.hours}h</span><span class="desc">[${esc(g.genre)}] ${esc(g.desc)}</span></div>`;
+
+      let html = '';
+      if (mode === 'genre') {
+        const map = new Map<string, typeof gameData>();
+        gameData.forEach((g) => {
+          const arr = map.get(g.genre) || [];
+          arr.push(g);
+          map.set(g.genre, arr);
+        });
+        map.forEach((arr, genre) => {
+          html += `<div class="pv-genre-group-title">${esc(genre)}</div>`;
+          html += arr.map((g, i) => row(g, i)).join('');
+        });
+        if (gameNote) gameNote.textContent = '当前按品类分组展示';
+      } else {
+        const sorted = [...gameData].sort((a, b) => (mode === 'desc' ? b.hours - a.hours : a.hours - b.hours));
+        html = sorted.map((g, i) => row(g, i)).join('');
+        if (gameNote) gameNote.textContent = mode === 'desc' ? '纯时长平铺（多到少），不按品类分组' : '纯时长平铺（少到多），不按品类分组';
+      }
+      gameListEl.innerHTML = html;
+
+      // 切排序立即回到列表开头（重置内部滚动 + 页面滚到排序条上方）
+      if (gameBox) gameBox.scrollTop = 0;
+      const rootStyle = document.documentElement.style;
+      rootStyle.overflowAnchor = 'none';
+      const listTop = gameBox ? gameBox.getBoundingClientRect().top + window.scrollY - 110 : 0;
+      window.scrollTo({ top: Math.max(0, listTop), behavior: 'auto' });
+      requestAnimationFrame(() => {
+        window.scrollTo(0, Math.max(0, listTop));
+        window.setTimeout(() => { rootStyle.overflowAnchor = ''; }, 80);
+      });
+
+      gameSortBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.gameSort === mode)));
+    };
+
+    gameSortBtns.forEach((b) => {
+      b.addEventListener('click', () => renderGames(b.dataset.gameSort || 'genre'));
+    });
+    renderGames('genre');
+  </script>
+</PreviewLayout>
