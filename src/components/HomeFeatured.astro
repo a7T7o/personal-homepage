@@ -389,59 +389,62 @@ const workHref = (slug: string) => href(`/work/${slug}/`);
       return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
     }
 
+    // 服务器（GitHub Pages）不支持 HTTP 206 Range 分段下载，强行大跨度 seek 容易弹回片头。
+    // 正确做法：视频元素一旦就绪就保持静音后台连续播放，切到图片画面时只隐藏不暂停；
+    // 这样每次从图片切回视频，它自然就是上次往后又播了十几秒的新位置，绝不用每次看片头。
+    let firstJumpTried = false;
+
     function goStep(nextIdx: number, byAuto = false) {
-      const prevKey = order[stepIdx];
-      if (prevKey === 'video' && video && !video.paused) {
-        lastPos = video.currentTime;
-      }
       stepIdx = ((nextIdx % order.length) + order.length) % order.length;
       stepStart = performance.now();
       if (!byAuto) paused = true;
 
       const key = order[stepIdx];
-      if (key === 'video' && video && videoReady) {
-        let startAt = 0;
-        if (lastPos >= 0) {
-          // 关键：接着上次进度往后播，不回到 0
-          startAt = lastPos;
-        } else {
-          // 第一次播：随机取全片 12%–38% 的位置，不再从片头几秒开始
-          const dur = Number.isFinite(video.duration) && video.duration > 20 ? video.duration : 137;
-          startAt = dur * (0.12 + Math.random() * 0.26);
-          randomStartSet = true;
+      if (video && videoReady) {
+        if (key === 'video') {
+          // 首次进视频且后台已缓冲过一小段，轻跳一小段随机偏移避免总从第 1 秒看；跳不成就直接当前进度播
+          if (!firstJumpTried) {
+            firstJumpTried = true;
+            const dur = Number.isFinite(video.duration) && video.duration > 10 ? video.duration : 137;
+            const bufEnd = video.buffered.length > 0 ? video.buffered.end(0) : 0;
+            const offset = Math.min(dur * 0.28, Math.max(0, bufEnd - 4));
+            if (offset >= 4) {
+              try { video.currentTime = Math.min(dur - 5, Math.max(4, bufEnd * (0.3 + Math.random() * 0.4))); } catch { /* ignore */ }
+              randomStartSet = true;
+            } else {
+              void offset;
+            }
+          }
+          if (!paused) video.play().catch(() => {});
         }
-        if (video.duration && startAt >= video.duration - 4) startAt = 6;
-        try { video.currentTime = startAt; } catch { /* ignore */ }
-        video.play().catch(() => {});
-      } else if (video && prevKey === 'video') {
+        // 切去图片段：不暂停、只隐藏（静音后台继续往后走，进度天然推进）
+        if (!paused && key !== 'video') video.play().catch(() => {});
         lastPos = video.currentTime;
-        video.pause();
       }
       paint();
     }
 
     if (video) {
-      video.addEventListener('loadedmetadata', () => {
-        if (!randomStartSet && !Number.isFinite(video.currentTime)) video.currentTime = 0;
-      });
+      video.muted = true;
       video.addEventListener('canplay', () => {
         const firstReady = !videoReady;
         videoReady = true;
-        // 视频一加载好，立刻跳到视频段并开始播放（若用户未手动暂停）
-        if (firstReady && !paused) {
+        // 让视频立即开始在后台静音连续播放
+        if (!paused) video.play().catch(() => {});
+        // 视频一加载好，立刻从图片切换到视频画面
+        if (firstReady && !paused && order[stepIdx] !== 'video') {
           goStep(0, true);
         } else {
           paint();
         }
       });
       video.addEventListener('timeupdate', () => {
-        if (order[stepIdx] === 'video') lastPos = video.currentTime;
+        if (!video.seeking) lastPos = video.currentTime;
       });
       video.addEventListener('error', () => {
-        // 视频异常时继续保留图片轮播，不卡死
+        videoReady = false;
         if (order[stepIdx] === 'video') goStep(1, true);
       });
-      // 延迟一点再触发 load，保证首屏文字与图片先渲染
       window.setTimeout(() => {
         try { video.load(); } catch { /* ignore */ }
       }, 60);
@@ -487,11 +490,6 @@ const workHref = (slug: string) => href(`/work/${slug}/`);
         else fill.style.width = '0%';
       });
       if (!paused && !document.hidden && now - stepStart >= dur) {
-        // 视频循环播放处理：如果接近结尾，下一段继续从头播即可，但同一次轮播中每次切回视频都从 lastPos 往后走
-        if (key === 'video' && video) {
-          if (video.currentTime > (video.duration || 137) - 3) lastPos = 8;
-          else lastPos = video.currentTime;
-        }
         goStep(stepIdx + 1, true);
       }
       if (key === 'video' && !paused) {
