@@ -155,9 +155,6 @@ import { href } from '../utils/url';
             </h3>
             <span class="rl-date">2026.11 – 2026.12</span>
           </div>
-          <div class="rl-proj-btns">
-            <a class="btn btn-primary btn-sm" href={href('/work/xunshengzhe/')}>项目主页 <Icon name="arrow-right" size={14} /></a>
-          </div>
           <p class="rl-p"><strong>项目简介：</strong>参考《最后生还者》系列，学习其怪物设计、关卡动线等内容，加入新的战斗与解密手段并完成 Demo。</p>
           <ul class="rl-ul">
             <li><strong>核心玩法：</strong>玩家观察场景，规划波的发射、转接与命中路线，借场景道具或怪物来接力，解开机关、打通前路。</li>
@@ -170,6 +167,11 @@ import { href } from '../utils/url';
             <li><strong>跨区机关与动线</strong>：传递波联动水位、浮筏与供电状态；按剧情目标编排区域开放，结合 POI 地标与 Sequencer 镜头引导探索。</li>
           </ul>
           <p class="rl-p"><strong>设计验证与技术落地：</strong>手绘地图推进至白盒搭建；用 Blender 脚本生成地形与机关，经 FBX 导入 UE5.8 自动组装。</p>
+          <div class="rl-proj-cta">
+            <a class="btn btn-primary rl-proj-jump" href={href('/work/xunshengzhe/')}>
+              查看详情 <Icon name="arrow-right" size={15} />
+            </a>
+          </div>
         </div>
 
         <div class="rl-proj">
@@ -182,9 +184,6 @@ import { href } from '../utils/url';
             </h3>
             <span class="rl-date">2026.11 – 2026.12</span>
           </div>
-          <div class="rl-proj-btns">
-            <a class="btn btn-primary btn-sm" href={href('/work/quanyuanneigui/')}>项目主页 <Icon name="arrow-right" size={14} /></a>
-          </div>
           <p class="rl-p"><strong>项目简介：</strong>借鉴《天国拯救》的自由与剧情穿插节奏、目击质问设计，结合办公室工作与秘密委托构建可玩 Demo。</p>
           <ul class="rl-ul">
             <li><strong>核心玩法：</strong>玩家以策划工作掩护秘密委托，通过聊天与企微通讯，引导或利用同事完成任务、应对目击与质问。</li>
@@ -192,6 +191,11 @@ import { href } from '../utils/url';
             <li><strong>NPC 设计：</strong>按剧情阶段编排日程，通过交付工作产出或企微支开、引导同事；按人物位置、视线与遮挡设计目击条件，参考《天国拯救》按目击事实设计回应分支。</li>
             <li><strong>原型与工程：</strong>HTML 全量交互原型 + 日程编排器辅助验证；UE5.8 C++ + Slate 搭建界面、JSON 驱动剧情条件与分支。</li>
           </ul>
+          <div class="rl-proj-cta">
+            <a class="btn btn-primary rl-proj-jump" href={href('/work/quanyuanneigui/')}>
+              查看详情 <Icon name="arrow-right" size={15} />
+            </a>
+          </div>
         </div>
 
         <div class="rl-proj">
@@ -204,10 +208,6 @@ import { href } from '../utils/url';
             </h3>
             <span class="rl-date">2026.10</span>
           </div>
-          <div class="rl-proj-btns">
-            <a class="btn btn-primary btn-sm" href={href('/work/chalu/')}>项目主页 <Icon name="arrow-right" size={14} /></a>
-            <a class="btn btn-ghost btn-sm" href="https://a7t7o.github.io/chalu-play/" target="_blank" rel="noopener">立即去玩 <Icon name="play" size={13} /></a>
-          </div>
           <p class="rl-p"><strong>项目简介：</strong>借鉴《底特律：变人》的限时选择与《暴雨》的动作交互，设计雨夜送药互动影游。</p>
           <ul class="rl-ul">
             <li><strong>核心玩法：</strong>雨夜送药途中作限时选择，以组合操作完成扶车，且先前行为会改变后续选项与镜头。</li>
@@ -215,6 +215,14 @@ import { href } from '../utils/url';
             <li><strong>制作管线：</strong><strong>10 小时内</strong>搭建 AI 视频生成管线并跑通全流程；参考图与首尾帧约束连续性，机器初筛 + 人工复核裁定接缝与内容。</li>
             <li><strong>技术落地：</strong>HTML / JavaScript 状态机管理分支与 QTE 阶段，双视频槽衔接本地预生成素材。</li>
           </ul>
+          <div class="rl-proj-cta">
+            <a class="btn btn-primary rl-proj-jump" href={href('/work/chalu/')}>
+              查看详情 <Icon name="arrow-right" size={15} />
+            </a>
+            <a class="btn btn-ghost rl-proj-play" href="https://a7t7o.github.io/chalu-play/" target="_blank" rel="noopener">
+              <Icon name="play" size={14} /> 立即去玩
+            </a>
+          </div>
         </div>
 
         <div class="rl-proj">
@@ -227,16 +235,19 @@ import { href } from '../utils/url';
             </h3>
             <span class="rl-date">2025.11 – 2026.04</span>
           </div>
-          <div class="rl-proj-btns">
-            <a class="btn btn-primary btn-sm" href={href('/work/sunset/')}>项目主页 <Icon name="arrow-right" size={14} /></a>
-          </div>
           <p class="rl-p"><strong>项目简介：</strong>学习与复刻《星露谷物语》的核心系统与部分玩法构建，主导复杂系统设计、开发整合、完整流程落地。</p>
           <ul class="rl-ul">
             <li><strong>核心玩法：</strong>以采集、耕种与制作为核心，配合剧情教学与任务引导，让玩家在轻松节奏中探索聚落与养成。</li>
             <li><strong>生活模拟系统：</strong>农田目标格预览与待做队列；背包堆叠/拆分与箱子快捷转移；跨场景存档重建场景物件；天气云影与树冠智能避让；物件变化后更新导航与剧情导演。</li>
             <li><strong>多 Agent 协作工作流：</strong>模块分工、共享场景唯一写者治理、Worktree 隔离与 Git 回退点；搭建 MCP + CLI 高速工作流完成重复批量工作、自检、返工与合入。</li>
           </ul>
+          <div class="rl-proj-cta">
+            <a class="btn btn-primary rl-proj-jump" href={href('/work/sunset/')}>
+              查看详情 <Icon name="arrow-right" size={15} />
+            </a>
+          </div>
         </div>
+
       </section>
 
       <!-- 核心能力 -->
@@ -582,3 +593,45 @@ import { href } from '../utils/url';
     updateNav();
   </script>
 </Base>
+
+<style is:global>
+  /* 每个项目块底部居中的作品跳转按钮：不挤标题、位置统一好找 */
+  .rl-proj-cta {
+    margin-top: 22px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+  }
+  .rl-proj-jump {
+    min-height: 44px;
+    padding: 0 24px;
+    font-size: 15px;
+    font-weight: 600;
+    border-radius: 10px;
+  }
+  .rl-proj-play {
+    min-height: 44px;
+    padding: 0 20px;
+    font-size: 14px;
+    border-radius: 10px;
+  }
+  .rl-head-line { align-items: center; }
+  .rl-h3 { font-weight: 700; }
+
+  /* 降低阅读疲劳：拉开章节与项目间距、放宽行距、提亮次级文字 */
+  .rl-section { margin-top: 46px; padding-top: 40px; }
+  .rl-proj {
+    margin-top: 34px;
+    padding-top: 26px;
+    border-top: 1px solid rgba(241, 239, 233, 0.1);
+  }
+  .rl-proj .rl-head-line { margin-bottom: 4px; }
+  .rl-p { margin-top: 14px; font-size: 15.5px; line-height: 2; color: #e2e1da; }
+  .rl-ul { margin-top: 12px; gap: 10px; }
+  .rl-ul > li { font-size: 15px; line-height: 1.95; color: #dedcd5; margin-bottom: 0; }
+  .rl-sub-ul { margin-top: 12px; gap: 8px; padding-top: 4px; padding-bottom: 4px; }
+  .rl-sub-ul li { font-size: 14.5px; line-height: 1.9; color: #c8c7c0; }
+  .rl-duty { margin-top: 8px; margin-bottom: 18px; }
+</style>

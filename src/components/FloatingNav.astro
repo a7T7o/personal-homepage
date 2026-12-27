@@ -6,93 +6,96 @@ const path = Astro.url.pathname.replace(/^\/personal-homepage/, '') || '/';
 const isHome = path === '/';
 ---
 
-<div class="float-nav" role="navigation" aria-label="页面快捷导航">
+<div class="float-nav" data-float-nav role="navigation" aria-label="快捷导航">
   {
     !isHome && (
-      <a class="float-nav-btn float-nav-home" href={href('/')} aria-label="回到主页">
-        <Icon name="arrow-left" size={14} />
-        <span>回到主页</span>
+      <a class="float-nav-btn" href={href('/')} aria-label="回到主页">
+        <Icon name="arrow-left" size={13} />
+        <span>主页</span>
       </a>
     )
   }
-  <button type="button" class="float-nav-btn float-nav-top" data-float-top aria-label="回到最上面">
-    <Icon name="arrow-up" size={14} />
-    <span>回到顶部</span>
+  <button type="button" class="float-nav-btn" data-float-top aria-label="回到顶部">
+    <Icon name="arrow-up" size={13} />
+    <span>顶部</span>
   </button>
 </div>
 
 <script>
-  document.querySelectorAll<HTMLButtonElement>('[data-float-top]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    });
+  const nav = document.querySelector<HTMLElement>('[data-float-nav]');
+  const topBtn = document.querySelector<HTMLButtonElement>('[data-float-top]');
+  topBtn?.addEventListener('click', () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   });
+
+  // 只在滚离顶部后出现；滚到页脚时自动收起（页脚本身已有回顶部链接，绝不重复打架）
+  const footer = document.querySelector('.site-footer');
+  let footerVisible = false;
+  if (footer && 'IntersectionObserver' in window) {
+    const io = new IntersectionObserver((entries) => {
+      footerVisible = Boolean(entries[0]?.isIntersecting);
+      update();
+    }, { threshold: 0.05 });
+    io.observe(footer);
+  }
+  function update() {
+    if (!nav) return;
+    const show = window.scrollY > 420 && !footerVisible;
+    nav.classList.toggle('is-visible', show);
+  }
+  window.addEventListener('scroll', update, { passive: true });
+  update();
 </script>
 
 <style is:global>
   .float-nav {
     position: fixed;
+    right: 24px;
+    bottom: 22px;
     z-index: 58;
-    /* 相对位置对齐用户截图右侧红框：宽屏落在内容右缘外侧留白、纵向约 80%–90% 处 */
-    right: clamp(20px, 14.5vw, 290px);
-    bottom: 11vh;
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 10px;
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 3px;
+    border: 1px solid rgba(241, 239, 233, 0.14);
+    border-radius: 999px;
+    background: rgba(14, 16, 19, 0.78);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+    opacity: 0;
+    transform: translateY(10px);
+    pointer-events: none;
+    transition: opacity 240ms ease, transform 240ms ease;
+  }
+  .float-nav.is-visible {
+    opacity: 1;
+    transform: translateY(0);
     pointer-events: auto;
   }
-
   .float-nav-btn {
     display: inline-flex;
     align-items: center;
-    justify-content: center;
-    gap: 7px;
-    min-height: 40px;
-    padding: 0 15px;
-    border: 1px solid rgba(200, 238, 88, 0.34);
-    border-radius: 10px;
-    background: rgba(16, 20, 14, 0.9);
-    -webkit-backdrop-filter: blur(10px);
-    backdrop-filter: blur(10px);
-    color: var(--accent);
+    gap: 5px;
+    min-height: 32px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--ink-2);
     font-family: var(--font-sans);
-    font-size: 13px;
-    font-weight: 600;
+    font-size: 12px;
+    font-weight: 500;
     line-height: 1;
     text-decoration: none;
     white-space: nowrap;
     cursor: pointer;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
-    transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+    transition: background-color 160ms ease, color 160ms ease;
   }
-
   .float-nav-btn:hover {
-    background: rgba(200, 238, 88, 0.14);
-    border-color: var(--accent);
+    background: rgba(200, 238, 88, 0.12);
     color: var(--accent);
   }
-
-  .float-nav-btn:active {
-    background: rgba(200, 238, 88, 0.24);
-    color: #ffffff;
-  }
-
-  @media (max-width: 900px) {
-    .float-nav {
-      right: 14px;
-      bottom: 18px;
-      flex-direction: row;
-      gap: 8px;
-    }
-    .float-nav-btn {
-      min-height: 36px;
-      padding: 0 11px;
-      font-size: 12px;
-    }
-  }
-
-  /* 移除各页右上角旧的 ReturnHome（统一改由右下角 Home 承担） */
   .return-home {
     display: none !important;
   }

@@ -25,11 +25,10 @@ const { title, description = '个人主页迭代方案 · 独立预览测试页'
 
 const tabs: { key: PreviewTab; label: string; path: string }[] = [
   { key: 'index', label: '预览总目录', path: '/preview/' },
-  { key: 'home', label: '01 主打作品与分类', path: '/preview/home/' },
-  { key: 'cursor', label: '02 取景框交互语义', path: '/preview/cursor/' },
-  { key: 'archive', label: '03 档案换序与悬浮', path: '/preview/archive/' },
-  { key: 'resume', label: '04 简历新版', path: '/preview/resume/' },
-  { key: 'detail', label: '05 作品详情新格式', path: '/preview/detail/' },
+  { key: 'home', label: '完整主页叙事（新）', path: '/preview/home-story/' },
+  { key: 'cursor', label: '光标取景框专项（新）', path: '/preview/cursor-lab/' },
+  { key: 'archive', label: '档案换序与悬浮', path: '/preview/archive/' },
+  { key: 'resume', label: '简历排版对照', path: '/preview/resume/' },
 ];
 
 const serif400 = href('/preview-assets/fonts/serif-400.woff2');
@@ -67,16 +66,13 @@ const serif700 = href('/preview-assets/fonts/serif-700.woff2');
     <div class="scroll-progress" aria-hidden="true" data-scroll-progress></div>
     <SiteHeader current="home" />
 
-    <div class="pv-cur-layer is-free" data-pv-cur aria-hidden="true">
-      <i class="pv-cur-fill"></i>
-      <i class="pv-cur-c c0"></i>
-      <i class="pv-cur-c c1"></i>
-      <i class="pv-cur-c c2"></i>
-      <i class="pv-cur-c c3"></i>
-      <span class="pv-cur-tag" hidden>
-        <span class="ico" data-pv-cur-icon>→</span>
-        <span data-pv-cur-text></span>
-      </span>
+    <div class="cur-tc" data-cur-tc aria-hidden="true">
+      <div class="cur-edge" data-cur-edge></div>
+      <i class="cur-c cur-0"></i>
+      <i class="cur-c cur-1"></i>
+      <i class="cur-c cur-2"></i>
+      <i class="cur-c cur-3"></i>
+      <span class="cur-label" data-cur-label hidden></span>
     </div>
 
     <div class="pv-dock">
@@ -91,7 +87,7 @@ const serif700 = href('/preview-assets/fonts/serif-700.woff2');
             ))
           }
         </nav>
-        <a class="pv-dock-official" href={href('/')}>返回正式页（已退回稳定基线）↗</a>
+        <a class="pv-dock-official" href={href('/')}>返回正式主页 ↗</a>
       </div>
     </div>
 
@@ -101,19 +97,9 @@ const serif700 = href('/preview-assets/fonts/serif-700.woff2');
     <SiteFooter />
     <PdfDialog />
 
-    <button
-      type="button"
-      class="pv-cursor-toggle"
-      data-pv-cursor-toggle
-      data-no-cur-delay
-      aria-pressed="true"
-      aria-label="开关预览取景框"
-    >
-      <i></i><span data-pv-cursor-toggle-label>取景框已开 · 点击切原生鼠标</span>
-    </button>
 
     <script>
-      import '../scripts/preview-cursor';
+      import '../scripts/cursor';
     </script>
     <script>
       const header = document.querySelector<HTMLElement>('[data-header]');
@@ -130,30 +116,6 @@ const serif700 = href('/preview-assets/fonts/serif-700.woff2');
       window.addEventListener('scroll', onScroll, { passive: true });
       onScroll();
 
-      // 非精细指针设备隐藏取景框开关
-      const toggle = document.querySelector<HTMLButtonElement>('[data-pv-cursor-toggle]');
-      const toggleLabel = document.querySelector<HTMLElement>('[data-pv-cursor-toggle-label]');
-      const fine = window.matchMedia('(hover: hover) and (pointer: fine)');
-      const syncToggleBtn = () => {
-        const api = (window as unknown as { __pvCursor?: { isEnabled: () => boolean; setEnabled: (v: boolean) => void } }).__pvCursor;
-        const on = api ? api.isEnabled() : true;
-        if (toggle) toggle.setAttribute('aria-pressed', String(on));
-        if (toggleLabel) toggleLabel.textContent = on ? '取景框已开 · 点击切原生鼠标' : '取景框已关 · 点击开启';
-      };
-      const syncVisibility = () => {
-        if (toggle) toggle.hidden = !fine.matches || window.innerWidth < 900;
-      };
-      syncVisibility();
-      syncToggleBtn();
-      fine.addEventListener('change', syncVisibility);
-      window.addEventListener('resize', syncVisibility);
-      toggle?.addEventListener('click', () => {
-        const api = (window as unknown as { __pvCursor?: { isEnabled: () => boolean; setEnabled: (v: boolean) => void } }).__pvCursor;
-        if (!api) return;
-        api.setEnabled(!api.isEnabled());
-        syncToggleBtn();
-      });
-      window.addEventListener('pv-cursor-enabled', syncToggleBtn);
-    </script>
+        </script>
   </body>
 </html>

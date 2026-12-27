@@ -132,26 +132,27 @@ const description = `${project.name}｜${project.typeLine}。${project.summary}`
 
     <div class="container work-layout">
       <aside class="work-aside work-aside-unified">
-        <nav class="side-nav work-side-nav" aria-label="页面目录">
-          <a href="#work-summary">项目概览</a>
-          {video && <a href="#demo-video">演示视频</a>}
-          <a href="#design-h">核心设计</a>
-          {project.verification.length > 0 && <a href="#verify-h">验证与落地</a>}
-          {gallery.length > 0 && <a href="#work-gallery">实机画面</a>}
-        </nav>
-        <div class="work-sibling-box">
-          <span class="work-sibling-label">其它作品</span>
-          <div class="work-sibling-links">
-            {FEATURED_PROJECTS.filter((fp) => fp.slug !== project.slug).map((fp) => (
-              <a class="work-sibling-link" href={href(`/work/${fp.slug}/`)}>
-                <span>{fp.name.split('·').pop()}</span>
-                <Icon name="arrow-right" size={13} />
-              </a>
-            ))}
+        <nav class="side-nav work-side-nav" aria-label="本页目录与其它作品">
+          <div class="work-nav-group">
+            <a href="#work-summary">项目概览</a>
+            {video && <a href="#demo-video">演示视频</a>}
+            <a href="#design-h">核心设计</a>
+            {project.verification.length > 0 && <a href="#verify-h">验证与落地</a>}
+            {gallery.length > 0 && <a href="#work-gallery">实机画面</a>}
           </div>
-        </div>
+          <div class="work-sibling-box">
+            <span class="work-sibling-label">其它作品</span>
+            <div class="work-sibling-links">
+              {FEATURED_PROJECTS.filter((fp) => fp.slug !== project.slug).map((fp) => (
+                <a class="work-sibling-link" href={href(`/work/${fp.slug}/`)}>
+                  <span>{fp.name.split('·').pop()}</span>
+                </a>
+              ))}
+            </div>
+          </div>
+        </nav>
 
-        <div class="meta-card" style="margin-top:14px;">
+        <div class="meta-card" style="margin-top:20px; margin-left:-5px; border-radius:10px; padding:16px 18px;">
           <h2>项目信息</h2>
           <dl>
             <div class="meta-row">
@@ -488,72 +489,77 @@ const description = `${project.name}｜${project.typeLine}。${project.summary}`
 <style is:global>
   .work-aside-unified {
     position: sticky;
-    top: 100px;
+    top: 96px;
+    align-self: start;
+    max-height: calc(100vh - 116px);
+    overflow-y: auto;
+    scrollbar-width: thin;
   }
+  /* 与全站 .side-nav 同一语言：同字号、同左线、同 2px 绿色激活竖条；外层 aside 吸顶、内层 nav 不重复吸顶 */
   .work-side-nav {
-    padding-left: 12px;
-    border-left: 1px solid var(--line);
+    position: static !important;
+    margin-left: -5px;
+    padding-left: 16px !important;
+    border-left: 1px solid var(--line) !important;
     display: flex;
     flex-direction: column;
-    gap: 0;
+    gap: 0 !important;
+  }
+  .work-nav-group {
+    display: flex;
+    flex-direction: column;
   }
   .work-side-nav a {
     position: relative;
-    display: inline-flex;
+    display: inline-flex !important;
     align-items: center;
-    min-height: 40px;
-    font-size: 14px;
+    min-height: 36px !important;
+    font-size: 15.5px !important;
+    font-weight: 400 !important;
+    line-height: 1.4;
+    letter-spacing: 0.02em;
     color: var(--ink-3);
     text-decoration: none;
-    transition: color 160ms ease;
+    background: transparent !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    padding: 0 !important;
+    transition: color var(--dur-1) var(--ease-out);
   }
   .work-side-nav a::before {
     content: '';
     position: absolute;
-    left: -13px;
+    left: -17px;
     top: 50%;
     width: 2px;
     height: 0;
     background: var(--accent);
     transform: translateY(-50%);
-    transition: height 240ms var(--ease-out);
+    transition: height 280ms var(--ease-out);
   }
-  .work-side-nav a:hover { color: var(--ink-2); }
+  .work-side-nav a:hover {
+    color: var(--ink-2);
+    background: transparent !important;
+  }
   .work-side-nav a.is-current { color: var(--ink); }
   .work-side-nav a.is-current::before { height: 18px; }
 
   .work-sibling-box {
-    margin-top: 22px;
-    padding-top: 16px;
+    margin-top: 14px;
+    padding-top: 12px;
     border-top: 1px solid var(--line);
   }
   .work-sibling-label {
     display: block;
-    font-size: 11.5px;
-    letter-spacing: 0.08em;
+    font-family: var(--font-sans);
+    font-size: 12px;
+    letter-spacing: 0.04em;
     color: var(--ink-3);
-    margin-bottom: 8px;
+    margin-bottom: 2px;
   }
   .work-sibling-links {
-    display: grid;
-    gap: 4px;
-  }
-  .work-sibling-link {
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 8px 10px;
-    border-radius: 8px;
-    font-size: 13.5px;
-    color: var(--accent);
-    background: rgba(200, 238, 88, 0.04);
-    border: 1px solid rgba(200, 238, 88, 0.16);
-    text-decoration: none;
-    transition: background-color 160ms ease, border-color 160ms ease;
-  }
-  .work-sibling-link:hover {
-    background: rgba(200, 238, 88, 0.1);
-    border-color: rgba(200, 238, 88, 0.4);
+    flex-direction: column;
   }
   .meta-card { background: rgba(20, 23, 27, 0.7); }
   #work-summary,
@@ -566,7 +572,7 @@ const description = `${project.name}｜${project.typeLine}。${project.summary}`
 </style>
 
 <script>
-  const secLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('.work-side-nav a'));
+  const secLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('.work-side-nav a[href^="#"]'));
   const updateSecActive = () => {
     const y = window.scrollY + 150;
     let cur = (secLinks[0]?.getAttribute('href') || '').slice(1);
@@ -576,6 +582,7 @@ const description = `${project.name}｜${project.typeLine}。${project.summary}`
       if (el && el.getBoundingClientRect().top + window.scrollY <= y) cur = id;
     });
     secLinks.forEach((a) => a.classList.toggle('is-current', a.getAttribute('href') === `#${cur}`));
+    document.querySelectorAll<HTMLAnchorElement>('.work-sibling-link').forEach((a) => a.classList.remove('is-current'));
   };
   window.addEventListener('scroll', updateSecActive, { passive: true });
   updateSecActive();

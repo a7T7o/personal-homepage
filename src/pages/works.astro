@@ -82,10 +82,10 @@ import { WORK_ENTRY_SIZES, imageSrcSet } from '../utils/images';
                       href={p.playUrl}
                       target="_blank"
                       rel="noopener"
-                      aria-label={`直接游玩《${p.name}》（新标签打开）`}
+                      aria-label={`立即去玩《${p.name}》（新标签打开）`}
                     >
                       <Icon name="play" size={12} />
-                      <span>直接游玩</span>
+                      <span>立即去玩</span>
                     </a>
                   ) : p.video ? (
                     <a
@@ -106,9 +106,9 @@ import { WORK_ENTRY_SIZES, imageSrcSet } from '../utils/images';
                       <span>观看视频</span>
                     </a>
                   ) : null}
-                  <a class="text-link" href={href(`/work/${p.slug}/`)}>
+                  <a class="btn btn-ghost btn-sm card-action-detail" href={href(`/work/${p.slug}/`)}>
                     <span>查看详情</span>
-                    <span class="tl-circle" aria-hidden="true"><Icon name="arrow-right" size={15} /></span>
+                    <Icon name="arrow-right" size={13} />
                   </a>
                 </div>
               </div>

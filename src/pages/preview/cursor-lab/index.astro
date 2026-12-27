@@ -1,0 +1,232 @@
+---
+import PreviewLayout from '../../../layouts/PreviewLayout.astro';
+import Icon from '../../../components/Icon.astro';
+import { href } from '../../../utils/url';
+---
+
+<PreviewLayout
+  title="光标取景框效果专项演示"
+  description="与正式页完全同一套光标：26px 跟随方框、吸附展开、不可点击贴合、绿白按压语义与松手释放特效。"
+  tab="cursor"
+>
+  <div class="container pv-page">
+    <p class="pv-kicker"><span class="num">Cursor Lab</span> 光标取景框 · 正式同款</p>
+    <h1 class="page-title" style="margin-top:12px;">光标与框选 · 专项效果展示</h1>
+    <p class="page-sub">
+      这个页面用的就是正式页面正在跑的同一套光标脚本和样式（没有第二套实现）。下面把四种典型对象摆在同一屏，方便你一次性试完整手感。
+    </p>
+
+    <div class="pv-note-card">
+      <strong>请依次体验下面 4 个动作：</strong><br />
+      ① <strong>空白处移动与按住</strong>：移到空白处 → 26px 绿色小方框跟随；按住左键 → 收紧并变白（代表空白处点了没反应），松开弹回小绿框。<br />
+      ② <strong>可点击按钮（右侧绿色区）</strong>：滑上去 → 四角框平滑张开包住按钮并弹出深色提示标签；按住 → 保持绿色（代表点击有效）；<strong>松开</strong> → 外扩虚线环 + 四角弹开 + 细小微光粒向外释放（约 0.2 秒），同时<strong>按钮动作立刻执行、零延迟</strong>。<br />
+      ③ <strong>不可点击的段落文字（左侧灰色区）</strong>：滑上去 → 小方框也会贴合文字块，但不弹假预览标签；按住 → 变白色（不可点击），松手没有释放动效、不会跳转。<br />
+      ④ <strong>整张卡片吸附</strong>：把鼠标放在作品卡片的图片上（避开按钮）→ 直接框住整张卡片，标签显示作品名。
+    </div>
+
+    <div class="cl-stage">
+      <!-- 左：不可点击 -->
+      <section class="cl-panel cl-text-panel" aria-labelledby="cl-text-h">
+        <div class="cl-panel-tag is-muted">不可点击对象</div>
+        <h2 id="cl-text-h">纯文本块 · 会贴合、按住变白</h2>
+        <p class="cl-para">
+          生活模拟系统的核心不是“点一下长出一棵菜”，而是把开垦、播种、浇水、收获每一步的目标格预览、操作队列与结果反馈串成一条完整的操作链，让玩家清楚看到自己正在做什么、接下来会发生什么。
+        </p>
+        <p class="cl-para">
+          跨场景存档负责把背包、箱内物品与场景对象的增删完整保存下来，玩家离开再回来时，世界仍然保持离开时的状态。这段文字本身没有链接，鼠标放上来会贴合，按下去会变白表示无效。
+        </p>
+        <h3>章节小标题（不可点击）</h3>
+        <p class="cl-para">试试把鼠标停在这个标题上按住左键，观察四角变白的反馈。</p>
+      </section>
+
+      <!-- 右：可点击 -->
+      <section class="cl-panel cl-act-panel" aria-labelledby="cl-act-h">
+        <div class="cl-panel-tag is-green">可点击对象</div>
+        <h2 id="cl-act-h">按钮与链接 · 按住变绿、松开释放</h2>
+        <div class="cl-btn-row">
+          <button type="button" class="btn btn-primary cl-btn" data-cl-btn="播放演示">
+            <Icon name="play" size={16} /> 播放演示（立即响应）
+          </button>
+          <button type="button" class="btn btn-ghost cl-btn" data-cl-btn="筛选项目">
+            筛选项目（立即响应）
+          </button>
+          <a class="btn btn-ghost cl-btn" href={href('/#work')}>
+            去看精选项目（零延迟跳转） <Icon name="arrow-right" size={15} />
+          </a>
+          <a class="btn btn-ghost cl-btn" href="https://github.com/a7T7o" target="_blank" rel="noopener">
+            打开 GitHub <Icon name="arrow-up-right" size={14} />
+          </a>
+        </div>
+        <p class="cl-tip">点上面任意按钮，右侧状态条会显示「本次点击生效耗时：0ms」。松开时的释放动效只是视觉叠加，不会挡住也不会推迟跳转。</p>
+      </section>
+    </div>
+
+    <!-- 整卡吸附测试 -->
+    <div class="cl-cards">
+      <a class="cl-card-link" href={href('/work/sunset/')}>
+        <div class="cl-card-img">
+          <img src={href('/media/sunset/cover.webp')} alt="Sunset 实机画面" width="1600" height="900" loading="lazy" />
+          <span class="cl-card-badge">点图片框整张卡</span>
+        </div>
+        <div class="cl-card-body">
+          <span class="cl-card-no">01 · Unity 6</span>
+          <h3>Sunset</h3>
+          <p>2D 像素生活模拟 RPG。鼠标放在图片或空白处，取景框会展开包住整张卡片并显示「Sunset」。</p>
+        </div>
+      </a>
+      <a class="cl-card-link" href={href('/work/chalu/')}>
+        <div class="cl-card-img">
+          <img src={href('/media/chalu/cover.webp')} alt="岔路实机画面" width="1440" height="856" loading="lazy" />
+          <span class="cl-card-badge">点图片框整张卡</span>
+        </div>
+        <div class="cl-card-body">
+          <span class="cl-card-no">02 · AIGC 互动影游</span>
+          <h3>最后一帧·岔路</h3>
+          <p>雨夜送药互动影游。点击整卡立即跳详情，松手的释放微粒照常播放。</p>
+        </div>
+      </a>
+    </div>
+
+    <!-- 实时监视器 -->
+    <div class="cl-monitor" aria-live="polite">
+      <div class="cl-mon-head">
+        <strong>光标状态监视器</strong>
+        <span data-mon-live>当前：未进入</span>
+      </div>
+      <div class="cl-mon-log" data-mon-log>等待操作…</div>
+    </div>
+  </div>
+
+  <style>
+    .cl-stage {
+      margin-top: 26px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 28px;
+    }
+    .cl-panel {
+      padding: 28px;
+      border: 1px solid var(--line-2);
+      border-radius: 18px;
+      background: var(--bg-elev);
+    }
+    .cl-text-panel {
+      border-style: dashed;
+    }
+    .cl-panel-tag {
+      display: inline-block;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 6px;
+      letter-spacing: 0.04em;
+    }
+    .cl-panel-tag.is-muted { background: rgba(241, 239, 233, 0.06); color: var(--ink-3); }
+    .cl-panel-tag.is-green { background: rgba(200, 238, 88, 0.12); color: var(--accent); }
+    .cl-panel h2 {
+      margin-top: 14px;
+      font-size: 22px;
+      font-family: 'PvSerif', serif;
+      font-weight: 700;
+    }
+    .cl-panel h3 {
+      margin-top: 22px;
+      font-size: 17px;
+      font-family: 'PvSerif', serif;
+      font-weight: 700;
+    }
+    .cl-para {
+      margin-top: 14px;
+      font-size: 15px;
+      line-height: 1.95;
+      color: var(--ink-2);
+    }
+    .cl-btn-row {
+      margin-top: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .cl-btn { min-height: 50px; padding: 0 22px; font-size: 15px; }
+    .cl-tip { margin-top: 18px; font-size: 13px; color: var(--ink-3); line-height: 1.8; }
+
+    .cl-cards {
+      margin-top: 28px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 28px;
+    }
+    .cl-card-link {
+      display: block;
+      border: 1px solid var(--line-2);
+      border-radius: 18px;
+      overflow: hidden;
+      text-decoration: none;
+      color: var(--ink);
+      background: var(--bg-elev);
+      transition: border-color 200ms ease;
+    }
+    .cl-card-link:hover { border-color: rgba(200, 238, 88, 0.4); }
+    .cl-card-img { position: relative; aspect-ratio: 16 / 9; overflow: hidden; }
+    .cl-card-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .cl-card-badge {
+      position: absolute; left: 12px; bottom: 12px;
+      padding: 4px 10px; border-radius: 6px;
+      background: rgba(10, 11, 13, 0.84); color: var(--ink); font-size: 12px;
+    }
+    .cl-card-body { padding: 20px 22px 24px; }
+    .cl-card-no { font-family: var(--font-mono); font-size: 11.5px; color: var(--accent); }
+    .cl-card-body h3 { margin-top: 8px; font-family: 'PvSerif', serif; font-size: 24px; font-weight: 700; }
+    .cl-card-body p { margin-top: 8px; font-size: 14px; color: var(--ink-2); line-height: 1.8; }
+
+    .cl-monitor {
+      margin-top: 28px;
+      padding: 20px 24px;
+      border-radius: 14px;
+      border: 1px solid rgba(200, 238, 88, 0.26);
+      background: #0c100c;
+      font-size: 13.5px;
+    }
+    .cl-mon-head { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; color: var(--accent); }
+    .cl-mon-log { margin-top: 10px; font-family: var(--font-mono); font-size: 12.5px; color: #cfe4c8; line-height: 1.8; }
+
+    @media (max-width: 900px) {
+      .cl-stage, .cl-cards { grid-template-columns: 1fr; }
+    }
+  </style>
+
+  <script>
+    const logEl = document.querySelector<HTMLElement>('[data-mon-log]');
+    const liveEl = document.querySelector<HTMLElement>('[data-mon-live]');
+    const lines: string[] = [];
+    const push = (s: string) => {
+      const t = new Date().toLocaleTimeString('zh-CN', { hour12: false });
+      lines.unshift(`[${t}] ${s}`);
+      if (lines.length > 6) lines.length = 6;
+      if (logEl) logEl.textContent = lines.join('\n');
+    };
+
+    window.addEventListener('cur-release-burst', (ev) => {
+      const d = (ev as CustomEvent).detail as { label: string };
+      push(`松手释放特效已触发（目标：${d.label || '按钮'}）· 0ms 延迟、不阻塞动作`);
+    });
+
+    document.querySelectorAll<HTMLElement>('[data-cl-btn]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const name = btn.getAttribute('data-cl-btn') || '按钮';
+        push(`「${name}」点击事件立即执行（0ms 延迟）`);
+      });
+    });
+
+    document.addEventListener('pointermove', (e) => {
+      const el = e.target as Element | null;
+      if (!el) return;
+      const isAct = Boolean(el.closest('button, a, [role="button"]'));
+      const isCard = Boolean(el.closest('.cl-card-link'));
+      const isText = !isAct && Boolean(el.closest('p, h2, h3'));
+      if (liveEl) {
+        liveEl.textContent = isCard ? '当前：作品卡片（吸附整卡）' : isAct ? '当前：可点击按钮（绿色有效）' : isText ? '当前：不可点击文字（按住变白）' : '当前：空白区域（26px 小方框）';
+      }
+    }, { passive: true });
+  </script>
+</PreviewLayout>

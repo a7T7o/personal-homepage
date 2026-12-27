@@ -135,7 +135,7 @@ const workHref = (slug: string) => href(`/work/${slug}/`);
 
     <div class="hp-actions">
       <a class="btn btn-primary" href={workHref('sunset')}>
-        项目主页 <Icon name="arrow-right" size={16} />
+        查看详情 <Icon name="arrow-right" size={16} />
       </a>
       <a
         class="btn btn-ghost"
@@ -161,7 +161,7 @@ const workHref = (slug: string) => href(`/work/${slug}/`);
         </span>
         <h3 class="hp-cat-title" id="hp-cat-video-h">演示视频作品</h3>
         <p class="hp-cat-desc">
-          循声者与全员内鬼的完整流程演示。点击「观看视频」即可播放，点击画面或「项目主页」查看项目详情。
+          循声者与全员内鬼的完整流程演示。点击「观看视频」即可播放，点击画面或「查看详情」进入作品详情页。
         </p>
       </div>
     </div>
@@ -230,7 +230,7 @@ const workHref = (slug: string) => href(`/work/${slug}/`);
               </ul>
               <div class="hp-card-actions">
                 <a class="btn btn-primary btn-sm" href={workHref(p.slug)}>
-                  项目主页 <Icon name="arrow-right" size={14} />
+                  查看详情 <Icon name="arrow-right" size={14} />
                 </a>
                 <a
                   class="btn btn-ghost btn-sm"
@@ -316,7 +316,7 @@ const workHref = (slug: string) => href(`/work/${slug}/`);
 </div>
 
 <script>
-  // 1) Sunset 银幕：先图片轮播 -> 视频 canplay 立即切入 -> 视频每次接着上次进度往后播（首次从中段随机起点）
+  // 1) Sunset 银幕：先按顺序看图一→图二→图三→图四，视频加载好后等本轮图片播完再切入；之后视频后台连续播，每次切回都接着往后走
   const screen = document.querySelector<HTMLElement>('[data-hp-screen]');
   if (screen) {
     const video = screen.querySelector<HTMLVideoElement>('[data-hp-video]');
@@ -338,7 +338,7 @@ const workHref = (slug: string) => href(`/work/${slug}/`);
     let lastPos = -1; // 上次视频播放位置，-1 表示尚未播过
     let randomStartSet = false;
     const STEP_DUR = 12000; // 视频段每次展示 12 秒（往后推进 12 秒内容）
-    const IMG_DUR = 4400;
+    const IMG_DUR = 3200;
 
     const captions = [
       '完整实机演示 · 从上次进度接着往后播',
@@ -362,8 +362,8 @@ const workHref = (slug: string) => href(`/work/${slug}/`);
 
       if (statusEl) {
         if (paused) statusEl.textContent = '已手动暂停自动轮播';
-        else if (isVideo) statusEl.textContent = videoReady ? '演示视频续播中 · 鼠标悬停不暂停' : '视频加载中 · 先展示实机画面';
-        else statusEl.textContent = videoReady ? '实机画面轮播中 · 稍候回到视频' : '实机画面轮播中 · 视频加载后自动接入';
+        else if (isVideo) statusEl.textContent = videoReady ? '演示视频播放中 · 鼠标悬停不暂停' : '视频加载中 · 先展示实机画面';
+        else statusEl.textContent = videoReady ? '实机画面轮播中 · 看完四张画面后接入视频' : '实机画面轮播中 · 视频加载完成后自动接入';
       }
       if (idxEl) idxEl.textContent = isVideo ? `视频 · ${video ? formatTime(video.currentTime) : ''}` : `0${imgIdx + 1} / 04`;
       if (capSub) capSub.textContent = isVideo ? `演示视频 · ${sunsetDurationText()}` : '实机画面';
@@ -384,33 +384,18 @@ const workHref = (slug: string) => href(`/work/${slug}/`);
     // 服务器（GitHub Pages）不支持 HTTP 206 Range 分段下载，强行大跨度 seek 容易弹回片头。
     // 正确做法：视频元素一旦就绪就保持静音后台连续播放，切到图片画面时只隐藏不暂停；
     // 这样每次从图片切回视频，它自然就是上次往后又播了十几秒的新位置，绝不用每次看片头。
-    let firstJumpTried = false;
-
     function goStep(nextIdx: number, byAuto = false) {
-      stepIdx = ((nextIdx % order.length) + order.length) % order.length;
+      let finalIdx = ((nextIdx % order.length) + order.length) % order.length;
+      // 视频没加载好时，自动轮播绝不切进视频槽：看完图四直接回到图一继续轮播
+      if (byAuto && order[finalIdx] === 'video' && !videoReady) finalIdx = 1;
+
+      stepIdx = finalIdx;
       stepStart = performance.now();
       if (!byAuto) paused = true;
 
-      const key = order[stepIdx];
-      if (video && videoReady) {
-        if (key === 'video') {
-          // 首次进视频且后台已缓冲过一小段，轻跳一小段随机偏移避免总从第 1 秒看；跳不成就直接当前进度播
-          if (!firstJumpTried) {
-            firstJumpTried = true;
-            const dur = Number.isFinite(video.duration) && video.duration > 10 ? video.duration : 137;
-            const bufEnd = video.buffered.length > 0 ? video.buffered.end(0) : 0;
-            const offset = Math.min(dur * 0.28, Math.max(0, bufEnd - 4));
-            if (offset >= 4) {
-              try { video.currentTime = Math.min(dur - 5, Math.max(4, bufEnd * (0.3 + Math.random() * 0.4))); } catch { /* ignore */ }
-              randomStartSet = true;
-            } else {
-              void offset;
-            }
-          }
-          if (!paused) video.play().catch(() => {});
-        }
-        // 切去图片段：不暂停、只隐藏（静音后台继续往后走，进度天然推进）
-        if (!paused && key !== 'video') video.play().catch(() => {});
+      if (video && videoReady && !paused) {
+        // 视频一旦就绪就在后台静音连续播放：切到图片只隐藏不暂停，每次切回视频自然已经往后走了十几秒
+        video.play().catch(() => {});
         lastPos = video.currentTime;
       }
       paint();
@@ -419,16 +404,10 @@ const workHref = (slug: string) => href(`/work/${slug}/`);
     if (video) {
       video.muted = true;
       video.addEventListener('canplay', () => {
-        const firstReady = !videoReady;
         videoReady = true;
-        // 让视频立即开始在后台静音连续播放
         if (!paused) video.play().catch(() => {});
-        // 视频一加载好，立刻从图片切换到视频画面
-        if (firstReady && !paused && order[stepIdx] !== 'video') {
-          goStep(0, true);
-        } else {
-          paint();
-        }
+        // 不在 canplay 瞬间打断当前图片：先按图一→图二→图三→图四看完整轮，图四播完自动切入视频
+        paint();
       });
       video.addEventListener('timeupdate', () => {
         if (!video.seeking) lastPos = video.currentTime;

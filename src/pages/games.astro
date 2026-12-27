@@ -41,9 +41,8 @@ const hourWidth = (hours?: number) => {
   return '100%';
 };
 const SORTS = [
-  { key: 'default', label: '品类顺序' },
-  { key: 'hours-desc', label: '游玩时间 · 多到少' },
-  { key: 'hours-asc', label: '游玩时间 · 少到多' },
+  { key: 'default', label: '按品类顺序' },
+  { key: 'hours-desc', label: '按游玩时间 · 多到少' },
 ];
 ---
 
@@ -135,7 +134,7 @@ const SORTS = [
         </div>
 
         <div class="gp-sort-top" data-sort-bar="top" role="group" aria-label="排序方式">
-          <span class="gp-sort-caption">排序（按时长）</span>
+          <span class="gp-sort-caption">排序方式</span>
           <div class="gp-sort-options">
             {
               SORTS.map((s) => (
@@ -157,7 +156,7 @@ const SORTS = [
             <div class="gp-sort-side" data-sort-bar="side" role="group" aria-label="排序方式" aria-hidden="true">
               <div class="gp-sort-side-title">排序</div>
               <div class="gp-sort-side-options">
-                    {
+                {
                   SORTS.map((s) => (
                     <button
                       type="button"
@@ -172,20 +171,26 @@ const SORTS = [
                 }
               </div>
             </div>
-            <div class="gp-genre-nav-title">Index · {GAME_GENRE_COUNT} 个品类</div>
-            <nav>
-              {
-                GAME_GENRES.map((g) => (
-                  <a href={`#${g.id}`}>
-                    <span>
-                      <i>{g.no}</i>
-                      {g.name}
-                    </span>
-                    <em>{countOf(g)}</em>
-                  </a>
-                ))
-              }
-            </nav>
+            <div data-nav-mode="genre">
+              <div class="gp-genre-nav-title">Index · {GAME_GENRE_COUNT} 个品类</div>
+              <nav>
+                {
+                  GAME_GENRES.map((g) => (
+                    <a href={`#${g.id}`}>
+                      <span>
+                        <i>{g.no}</i>
+                        {g.name}
+                      </span>
+                      <em>{countOf(g)}</em>
+                    </a>
+                  ))
+                }
+              </nav>
+            </div>
+            <div class="gp-time-nav" data-nav-mode="time" hidden>
+              <div class="gp-genre-nav-title">按单款时长排行</div>
+              <p class="gp-time-nav-note">已跨品类合并全部游戏，按单款游玩时长排序；右侧标签标明所属品类。</p>
+            </div>
           </aside>
 
           <div class="gp-genre-list" data-genre-list>
@@ -275,138 +280,215 @@ const SORTS = [
   </div>
 
   <script>
-    const nav = document.querySelector<HTMLElement>('.gp-genre-nav nav');
-    const navLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('.gp-genre-nav a'));
     const genreList = document.querySelector<HTMLElement>('[data-genre-list]');
+    const navLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('.gp-genre-nav nav a'));
     const allSections = Array.from(document.querySelectorAll<HTMLElement>('[data-genre-section]'));
     const sortButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('.gp-sort-btn[data-sort]'));
     const topBar = document.querySelector<HTMLElement>('[data-sort-bar="top"]');
     const sideBar = document.querySelector<HTMLElement>('[data-sort-bar="side"]');
-
-    const originalOrder = allSections.slice();
-    const originalGames = new Map(
-      allSections.map((section) => [
-        section,
-        Array.from(section.querySelectorAll<HTMLElement>('.gp-game')),
-      ]),
-    );
-    const navById = new Map(
-      navLinks.map((a) => [(a.getAttribute('href') || '').slice(1), a]),
-    );
     const desktopMedia = window.matchMedia('(min-width: 901px)');
-    let order = originalOrder.slice();
-    let activeSort = 'default';
+    const reducedMotionMq = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-    const hoursOf = (el: HTMLElement): number | null => {
-      const raw = el.dataset.hours ?? el.dataset.genreHours;
-      if (raw == null || raw === '') return null;
-      const n = Number(raw);
-      return Number.isFinite(n) ? n : null;
+    const navGenreWrap = document.querySelector<HTMLElement>('[data-nav-mode="genre"]');
+    const navTimeWrap = document.querySelector<HTMLElement>('[data-nav-mode="time"]');
+
+    // 收集所有单款游戏元素，并记录它属于哪个品类、原始序号，方便随时完整还原
+    type GameRec = {
+      el: HTMLElement;
+      genreId: string;
+      genreName: string;
+      hours: number | null;
+      origIdx: number;
+      inGenreOrigIdx: number;
     };
+    const genreNameById = new Map<string, string>();
+    allSections.forEach((sec) => {
+      genreNameById.set(sec.dataset.genreSection || '', sec.querySelector('.gp-genre-head h2')?.textContent?.trim() || '');
+    });
+    const allGames: GameRec[] = [];
+    allSections.forEach((sec, gi) => {
+      const gid = sec.dataset.genreSection || '';
+      Array.from(sec.querySelectorAll<HTMLElement>('.gp-game')).forEach((el, ii) => {
+        const raw = el.dataset.hours || '';
+        const hours = raw === '' ? null : Number(raw);
+        el.dataset.genreName = genreNameById.get(gid) || '';
+        allGames.push({ el, genreId: gid, genreName: genreNameById.get(gid) || '', hours, origIdx: gi * 1000 + ii, inGenreOrigIdx: ii });
+      });
+    });
 
-    const setNavActive = (id: string) => {
-      navLinks.forEach((a) =>
-        a.classList.toggle('is-active', a.getAttribute('href') === `#${id}`),
-      );
+    // 在每条游戏右侧创建一个「所属品类」小标签（默认隐藏，按时间排序时淡入显示）
+    allGames.forEach((g) => {
+      let tag = g.el.querySelector<HTMLElement>('.gp-game-genre-tag');
+      if (!tag) {
+        tag = document.createElement('span');
+        tag.className = 'gp-game-genre-tag';
+        tag.textContent = g.genreName;
+        const metric = g.el.querySelector('.gp-game-metric');
+        if (metric) metric.after(tag);
+        else g.el.appendChild(tag);
+      }
+    });
+
+    // 创建一个按时间平铺用的容器，插在原 genreList 的位置
+    let flatListEl = document.querySelector<HTMLElement>('[data-time-flat-list]');
+    if (!flatListEl && genreList && genreList.parentElement) {
+      flatListEl = document.createElement('div');
+      flatListEl.className = 'gp-time-flat-list';
+      flatListEl.setAttribute('data-time-flat-list', '');
+      flatListEl.hidden = true;
+      genreList.parentElement.appendChild(flatListEl);
+    }
+
+    let activeSort = 'default';
+    let timeDesc = true; // 时间排序第一次点多到少，再点同一个按钮切到少到多
+
+    const setActiveButtonsUI = () => {
+      sortButtons.forEach((btn) => {
+        const key = btn.dataset.sort || '';
+        const isDefaultOn = key === 'default' && activeSort === 'default';
+        const isTimeOn = key === 'hours-desc' && activeSort === 'time';
+        const on = isDefaultOn || isTimeOn;
+        btn.classList.toggle('is-active', on);
+        btn.setAttribute('aria-pressed', String(on));
+        // 时间按钮文字根据当前方向显示「多到少 / 少到多」
+        if (key === 'hours-desc') {
+          btn.textContent = activeSort === 'time'
+            ? (timeDesc ? '按游玩时间 · 多到少' : '按游玩时间 · 少到多')
+            : '按游玩时间 · 多到少';
+        } else {
+          btn.textContent = '按品类顺序';
+        }
+      });
     };
 
     const updateFromScroll = () => {
+      if (activeSort === 'time') {
+        navLinks.forEach((a) => a.classList.remove('is-active'));
+        return;
+      }
       const marker = window.scrollY + window.innerHeight * 0.28;
-      let current = order[0]?.id ?? '';
-      order.forEach((section) => {
-        const top = section.getBoundingClientRect().top + window.scrollY;
-        if (top <= marker) current = section.id;
+      const curOrder = allSections.slice();
+      let current = curOrder[0]?.id || '';
+      curOrder.forEach((sec) => {
+        if (sec.getBoundingClientRect().top <= marker) current = sec.id;
       });
-      setNavActive(current);
+      navLinks.forEach((a) => a.classList.toggle('is-active', a.getAttribute('href') === `#${current}`));
     };
 
     const updateDock = () => {
       if (!sideBar) return;
-      const docked = Boolean(
-        desktopMedia.matches &&
-          topBar &&
-          topBar.getBoundingClientRect().bottom <= 82,
-      );
+      const docked = Boolean(desktopMedia.matches && topBar && topBar.getBoundingClientRect().bottom <= 82);
       sideBar.classList.toggle('is-visible', docked);
       sideBar.setAttribute('aria-hidden', docked ? 'false' : 'true');
-      sideBar.querySelectorAll<HTMLButtonElement>('button').forEach((btn) => {
-        btn.tabIndex = docked ? 0 : -1;
+      sideBar.querySelectorAll<HTMLButtonElement>('button').forEach((b) => { b.tabIndex = docked ? 0 : -1; });
+    };
+
+    // FLIP：记录重排前每个游戏元素的位置
+    const recordPositions = () => {
+      const map = new Map<HTMLElement, DOMRect>();
+      allGames.forEach((g) => {
+        if (g.el.offsetParent !== null) map.set(g.el, g.el.getBoundingClientRect());
+      });
+      return map;
+    };
+
+    const playFlip = (before: Map<HTMLElement, DOMRect>) => {
+      if (reducedMotionMq.matches) return;
+      allGames.forEach((g) => {
+        if (g.el.offsetParent === null) return;
+        const prev = before.get(g.el);
+        const next = g.el.getBoundingClientRect();
+        if (!prev) {
+          // 新进入平铺视图的游戏：从上方轻微淡入滑入
+          g.el.animate(
+            [{ opacity: 0, transform: 'translateY(-18px)' }, { opacity: 1, transform: 'translateY(0)' }],
+            { duration: 460, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' },
+          );
+          return;
+        }
+        const dx = prev.left - next.left;
+        const dy = prev.top - next.top;
+        if (Math.abs(dx) < 1 && Math.abs(dy) < 1) return;
+        g.el.animate(
+          [
+            { transform: `translate(${dx}px, ${dy}px)` },
+            { transform: 'translate(0, 0)' },
+          ],
+          { duration: 520, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' },
+        );
+      });
+      // 品类块本身淡出/淡入过渡
+      allSections.forEach((sec) => {
+        if (sec.offsetParent !== null) {
+          sec.animate(
+            [{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'translateY(0)' }],
+            { duration: 420, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' },
+          );
+        }
       });
     };
 
-    const applySort = (mode: string) => {
-      activeSort = mode === 'hours-desc' || mode === 'hours-asc' ? mode : 'default';
-      sortButtons.forEach((btn) => {
-        const on = btn.dataset.sort === activeSort;
-        btn.classList.toggle('is-active', on);
-        btn.setAttribute('aria-pressed', on ? 'true' : 'false');
-      });
+    const applyMode = (mode: 'default' | 'time', desc: boolean) => {
+      const before = recordPositions();
+      activeSort = mode;
+      timeDesc = desc;
+      setActiveButtonsUI();
 
-      const desc = activeSort === 'hours-desc';
-      const asc = activeSort === 'hours-asc';
-
-      const nextOrder = originalOrder.slice();
-      if (desc || asc) {
-        nextOrder.sort((a, b) => {
-          const av = hoursOf(a);
-          const bv = hoursOf(b);
-          if (av == null && bv == null) return originalOrder.indexOf(a) - originalOrder.indexOf(b);
-          if (av == null) return 1;
-          if (bv == null) return -1;
-          return desc ? bv - av : av - bv;
+      if (mode === 'time' && flatListEl && genreList) {
+        // 1) 按时间混排：品类分组容器隐藏（品类名块随之消失），全部单款游戏移入平铺容器，按单款时长排序
+        const sorted = allGames.slice().sort((a, b) => {
+          if (a.hours == null && b.hours == null) return a.origIdx - b.origIdx;
+          if (a.hours == null) return 1;
+          if (b.hours == null) return -1;
+          return desc ? b.hours - a.hours : a.hours - b.hours;
         });
+        sorted.forEach((g) => flatListEl.appendChild(g.el));
+        flatListEl.hidden = false;
+        genreList.hidden = true;
+        genreList.style.display = 'none';
+        flatListEl.style.display = 'block';
+        genreList.classList.add('is-time-hidden');
+        document.body.classList.add('games-is-time-mode');
+      } else {
+        // 2) 按品类顺序：把每款游戏放回各自原分组原位置
+        document.body.classList.remove('games-is-time-mode');
+        if (flatListEl) { flatListEl.hidden = true; flatListEl.style.display = 'none'; }
+        if (genreList) { genreList.hidden = false; genreList.style.display = ''; genreList.classList.remove('is-time-hidden'); }
+
+        allSections.forEach((sec, gi) => {
+          const list = sec.querySelector('.gp-game-list');
+          if (!list) return;
+          const inSec = allGames.filter((g) => g.genreId === (sec.dataset.genreSection || '')).sort((a, b) => a.inGenreOrigIdx - b.inGenreOrigIdx);
+          inSec.forEach((g) => list.appendChild(g.el));
+          void gi;
+        });
+        // 品类分组顺序恢复原始 01–13
+        if (genreList) allSections.forEach((sec) => genreList.appendChild(sec));
       }
 
-      nextOrder.forEach((section) => {
-        const list = section.querySelector<HTMLElement>('.gp-game-list');
-        if (!list) return;
-        const base = originalGames.get(section) ?? [];
-        const games = base.slice();
-        if (desc || asc) {
-          games.sort((a, b) => {
-            const av = hoursOf(a);
-            const bv = hoursOf(b);
-            if (av == null && bv == null) return base.indexOf(a) - base.indexOf(b);
-            if (av == null) return 1;
-            if (bv == null) return -1;
-            return desc ? bv - av : av - bv;
-          });
-        }
-        games.forEach((game) => list.appendChild(game));
-      });
+      // 左侧目录同步切换：品类模式显示 13 品类锚点，时间模式显示「按单款时长排行」说明（不再残留品类导航）
+      if (navGenreWrap) navGenreWrap.hidden = mode === 'time';
+      if (navTimeWrap) navTimeWrap.hidden = mode !== 'time';
 
-      if (genreList) nextOrder.forEach((section) => genreList.appendChild(section));
-      // 左侧品类目录保持 01–13 固定顺序与编号，只负责跳转与当前位置高亮；排序块显示在上方停靠
-      order = nextOrder;
+      playFlip(before);
+      updateDock();
       updateFromScroll();
     };
 
-    const reducedMotionMq = window.matchMedia('(prefers-reduced-motion: reduce)');
-
-    // 平滑往上滑回列表起点（自定义缓动，避免 CSS scroll-behavior 与滚动锚定打架）
     let slideToken = 0;
     const smoothScrollTo = (targetY: number, duration = 520) =>
       new Promise<boolean>((resolve) => {
         const my = ++slideToken;
-        if (reducedMotionMq.matches) {
-          window.scrollTo(0, targetY);
-          resolve(true);
-          return;
-        }
+        if (reducedMotionMq.matches) { window.scrollTo(0, targetY); resolve(true); return; }
         const startY = window.scrollY;
         const delta = targetY - startY;
-        if (Math.abs(delta) < 3) {
-          window.scrollTo(0, targetY);
-          resolve(true);
-          return;
-        }
+        if (Math.abs(delta) < 3) { window.scrollTo(0, targetY); resolve(true); return; }
         const t0 = performance.now();
         const rootStyle = document.documentElement.style;
         const prevBehavior = rootStyle.scrollBehavior;
         const prevAnchor = rootStyle.overflowAnchor;
         rootStyle.scrollBehavior = 'auto';
         rootStyle.overflowAnchor = 'none';
-
         const step = (now: number) => {
           if (my !== slideToken) {
             rootStyle.scrollBehavior = prevBehavior;
@@ -428,65 +510,43 @@ const SORTS = [
         requestAnimationFrame(step);
       });
 
-    const replayEntrance = (mode: string) => {
-      if (!genreList || reducedMotionMq.matches) return;
-      // 只给当前可见或顶部的分组播放轻入场动画，模拟“重新播放”
-      const visible = order.slice(0, 3);
-      visible.forEach((sec, i) => {
-        sec.classList.remove('gp-entering');
-        void sec.offsetWidth;
-        sec.classList.add('gp-entering');
-        window.setTimeout(() => sec.classList.remove('gp-entering'), 650 + i * 80);
-      });
-      genreList.dataset.lastSortPlayed = mode;
-    };
-
-    // 不依赖 getBoundingClientRect 的吸顶状态，计算元素在文档中的真实绝对 Y
     const absDocTop = (el: HTMLElement) => {
       let y = 0;
       let cur: HTMLElement | null = el;
-      while (cur) {
-        y += cur.offsetTop || 0;
-        cur = cur.offsetParent as HTMLElement | null;
-      }
+      while (cur) { y += cur.offsetTop || 0; cur = cur.offsetParent as HTMLElement | null; }
       return y;
     };
 
-    const handleSortClick = async (mode: string) => {
-      if (!topBar) {
-        applySort(mode);
-        return;
+    const handleSortClick = async (btn: HTMLButtonElement) => {
+      const key = btn.dataset.sort || 'default';
+      let nextMode: 'default' | 'time' = 'default';
+      let nextDesc = true;
+      if (key === 'hours-desc') {
+        nextMode = 'time';
+        nextDesc = activeSort === 'time' ? !timeDesc : true;
       }
-      // 落点：顶部排序条回到顶栏下方约 92px，新排第一的分组紧接在它下面（即用户截图 2 状态）
-      const docTop = absDocTop(topBar);
-      const targetY = Math.max(0, Math.round(docTop - 92));
-      const curY = window.scrollY;
+      // 先切按钮高亮提示状态，再平滑往上滑到列表开头，滑到位后执行重排并播放动效
+      const prevActive = activeSort;
+      if (nextMode === 'time') timeDesc = nextDesc;
+      void prevActive;
+      if (!topBar) { applyMode(nextMode, nextDesc); return; }
 
-      // 若已经在目标位置附近，先轻轻上抬 36px 再落回，形成明确可见的“往上滑再重新播放”动作
-      if (Math.abs(curY - targetY) < 24) {
+      const targetY = Math.max(0, Math.round(absDocTop(topBar) - 92));
+      if (Math.abs(window.scrollY - targetY) < 24) {
         window.scrollTo({ top: Math.max(0, targetY - 36), behavior: 'auto' });
       }
+      const ok = await smoothScrollTo(targetY, 480);
+      if (!ok) return;
 
-      const ok = await smoothScrollTo(targetY, 540);
-      if (!ok) return; // 被新的点击打断
-
-      // 切排序 DOM，并关闭浏览器滚动锚定防止拽回按钮处
       const rootStyle = document.documentElement.style;
       const prevAnchor = rootStyle.overflowAnchor;
       const prevBehavior = rootStyle.scrollBehavior;
       rootStyle.overflowAnchor = 'none';
       rootStyle.scrollBehavior = 'auto';
       window.scrollTo(0, targetY);
-
-      applySort(mode);
-      updateDock();
-      updateFromScroll();
-
+      applyMode(nextMode, nextDesc);
       requestAnimationFrame(() => {
         window.scrollTo(0, targetY);
-        updateDock();
-        updateFromScroll();
-        replayEntrance(mode);
         window.setTimeout(() => {
           rootStyle.overflowAnchor = prevAnchor;
           rootStyle.scrollBehavior = prevBehavior;
@@ -495,45 +555,39 @@ const SORTS = [
       });
     };
 
-    sortButtons.forEach((btn) => {
-      btn.addEventListener('click', () => handleSortClick(btn.dataset.sort || 'default'));
-    });
-
+    sortButtons.forEach((btn) => btn.addEventListener('click', () => handleSortClick(btn)));
 
     navLinks.forEach((link) => {
       link.addEventListener('click', () => {
-        const id = (link.getAttribute('href') || '').replace('#', '');
-        if (id) setNavActive(id);
+        if (activeSort === 'time') applyMode('default', true);
+        const id = (link.getAttribute('href') || '').slice(1);
+        navLinks.forEach((a) => a.classList.toggle('is-active', a === link));
+        void id;
       });
     });
 
     let ticking = false;
-    window.addEventListener(
-      'scroll',
-      () => {
-        if (ticking) return;
-        ticking = true;
-        window.requestAnimationFrame(() => {
-          ticking = false;
-          updateDock();
-          updateFromScroll();
-        });
-      },
-      { passive: true },
-    );
-    window.addEventListener(
-      'resize',
-      () => {
-        updateDock();
-        updateFromScroll();
-      },
-      { passive: true },
-    );
+    window.addEventListener('scroll', () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => { ticking = false; updateDock(); updateFromScroll(); });
+    }, { passive: true });
+    window.addEventListener('resize', () => { updateDock(); updateFromScroll(); }, { passive: true });
     desktopMedia.addEventListener('change', updateDock);
 
-    applySort('default');
+    applyMode('default', true);
     updateDock();
-    updateFromScroll();
+    (window as unknown as { __gpSortState?: unknown }).__gpSortState = {
+      get: () => ({
+        mode: activeSort,
+        timeDesc,
+        flatVisible: Boolean(flatListEl && !flatListEl.hidden && flatListEl.style.display !== 'none'),
+        firstFive: Array.from(flatListEl ? flatListEl.querySelectorAll('.gp-game h3') : []).slice(0, 5).map((n) => n.textContent?.trim()),
+        firstHours: Array.from(flatListEl ? flatListEl.querySelectorAll<HTMLElement>('.gp-game') : []).slice(0, 8).map((n) => n.dataset.hours || ''),
+        visibleGenres: allSections.filter((sec) => sec.offsetParent !== null).length,
+        genreNavHidden: Boolean(navGenreWrap?.hidden),
+      }),
+    };
   </script>
 
 <style is:global>
@@ -546,6 +600,89 @@ const SORTS = [
   }
   @media (prefers-reduced-motion: reduce) {
     .games-page .gp-genre-section.gp-entering { animation: none !important; }
+  }
+</style>
+
+
+<style is:global>
+  .gp-time-flat-list {
+    display: flex;
+    flex-direction: column;
+    border-top: 1px solid var(--line-2);
+  }
+  .gp-time-flat-list .gp-game {
+    display: grid;
+    grid-template-columns: minmax(190px, 0.95fr) minmax(0, 1.6fr) auto 110px;
+    grid-template-areas: none;
+    align-items: center;
+    gap: 14px 22px;
+    border-bottom: 1px solid var(--line);
+    position: relative;
+  }
+  .games-page .gp-time-flat-list .gp-game > * {
+    grid-area: auto !important;
+    grid-column: auto !important;
+    grid-row: auto !important;
+  }
+  .gp-time-flat-list .gp-game .gp-game-title { order: 1; }
+  .gp-time-flat-list .gp-game .gp-game-desc { order: 2; margin: 0; }
+  .gp-time-flat-list .gp-game .gp-game-metric { order: 4; justify-self: end; text-align: right; }
+  .gp-time-flat-list .gp-game .gp-game-metric {
+    order: 4;
+  }
+  .gp-time-flat-list .gp-game .gp-game-genre-tag {
+    order: 3;
+    justify-self: end;
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid rgba(200, 238, 88, 0.26);
+    background: rgba(200, 238, 88, 0.06);
+    color: var(--accent);
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  .gp-game-genre-tag {
+    display: none;
+  }
+  body.games-is-time-mode .gp-game-genre-tag {
+    display: inline-block;
+  }
+  .gp-time-nav-note {
+    margin-top: 8px;
+    font-size: 12.5px;
+    line-height: 1.8;
+    color: var(--ink-3);
+  }
+  .gp-genre-list {
+    transition: opacity 320ms ease;
+  }
+  .gp-genre-list.is-time-hidden {
+    opacity: 0;
+  }
+  @media (max-width: 1080px) {
+    .gp-time-flat-list .gp-game {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+    .gp-time-flat-list .gp-game .gp-game-title { order: 1; grid-column: 1; }
+    .gp-time-flat-list .gp-game .gp-game-metric { order: 2; grid-column: 2; grid-row: 1; }
+    .gp-time-flat-list .gp-game .gp-game-desc { order: 3; grid-column: 1 / -1; }
+    .gp-time-flat-list .gp-game .gp-game-genre-tag {
+      order: 4;
+      grid-column: 1 / -1;
+      justify-self: start;
+    }
+  }
+  @media (max-width: 767px) {
+    .gp-time-flat-list .gp-game {
+      grid-template-columns: 1fr;
+      gap: 8px;
+      padding: 18px 0;
+    }
+    .gp-time-flat-list .gp-game .gp-game-metric,
+    .gp-time-flat-list .gp-game .gp-game-genre-tag {
+      justify-self: start;
+    }
+    .gp-time-flat-list .gp-game .gp-game-metric { text-align: left; }
   }
 </style>
 
