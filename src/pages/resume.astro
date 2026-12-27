@@ -579,6 +579,7 @@ import { href } from '../utils/url';
 
     function setView(pdf: boolean) {
       showingPdf = pdf;
+      if (pdf && typeof preloadPdfPages === 'function') preloadPdfPages();
       if (textWrap) textWrap.hidden = pdf;
       if (pdfWrap) pdfWrap.hidden = !pdf;
       if (toggleText) toggleText.textContent = pdf ? '返回文字版' : '预览简历';
@@ -617,8 +618,17 @@ import { href } from '../utils/url';
         }
       });
     };
-    // 进页面立即启动预取（不用等 requestIdleCallback），悬停按钮时也已就绪或正在快速下载
-    preloadPdfPages();
+    // 低清首屏图已内联秒显：高清原图延后到首屏完全加载 + 空闲后再预取（悬停或点击立即提前）
+    const scheduleHqPreload = () => {
+      const run = () => window.setTimeout(preloadPdfPages, 2200);
+      if (document.readyState === 'complete') {
+        if ('requestIdleCallback' in window) (window as unknown as { requestIdleCallback: (cb: () => void) => void }).requestIdleCallback(run, { timeout: 4000 });
+        else run();
+      } else {
+        window.addEventListener('load', () => run(), { once: true });
+      }
+    };
+    scheduleHqPreload();
     toggleBtn?.addEventListener('pointerenter', () => { preloadPdfPages(); }, { passive: true });
 
     // 左侧 side-nav 当前章节高亮（与全站其它页一致）

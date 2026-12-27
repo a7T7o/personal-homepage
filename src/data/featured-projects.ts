@@ -162,8 +162,8 @@ const catRaw = {
     accent: '#F59E5B',
     tags: ['回合制策略卡牌', '三猫技能分工', 'Boss 意图读招'],
     links: [
-      { kind: 'project', label: '在线试玩页', href: 'https://a7t7o.github.io/cat-hero-demo/' },
-      { kind: 'repo', label: '源码与说明仓库', href: 'https://github.com/a7T7o/cat-hero-demo' },
+      
+      { kind: 'repo', label: '查看仓库', href: 'https://github.com/a7T7o/cat-hero-demo' },
     ],
 } as unknown as FeaturedProject;
 
@@ -292,8 +292,8 @@ const gudaoRaw = {
     accent: '#E0B15C',
     tags: ['四向刀盾与弹反', '班组 AI 与器械争夺', 'Three.js 单文件'],
     links: [
-      { kind: 'repo', label: 'GitHub 仓库', href: 'https://github.com/a7T7o/gudao-play' },
-      { kind: 'project', label: '独立试玩页', href: 'https://a7t7o.github.io/gudao-play/' },
+      { kind: 'repo', label: '查看仓库', href: 'https://github.com/a7T7o/gudao-play' },
+      
     ],
 } as unknown as FeaturedProject;
 
@@ -340,4 +340,8 @@ export const FEATURED_BY_SLUG: Record<string, FeaturedProject> = Object.fromEntr
 export function nextFeaturedProject(slug: string): FeaturedProject {
   const i = FEATURED_PROJECTS.findIndex((p) => p.slug === slug);
   return FEATURED_PROJECTS[(i + 1) % FEATURED_PROJECTS.length];
+}
+
+export function getRepoUrl(p: FeaturedProject): string {
+  return p.links.find((l) => l.kind === 'repo')?.href || 'https://github.com/a7T7o';
 }

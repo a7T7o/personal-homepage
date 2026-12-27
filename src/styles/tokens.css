@@ -22,9 +22,9 @@
   /* 版式令牌 */
   --max: 1320px;
   --gutter: clamp(20px, 4vw, 48px);
-  --font-display: 'Noto Serif SC Variable', 'Songti SC', 'STSong', 'SimSun', serif;
-  --font-serif-semibold: 'Site Serif Static 600', 'Noto Serif SC Variable', 'Songti SC', serif;
-  --font-serif-bold: 'Site Serif Static 700', 'Site Serif Static 600', 'Songti SC', serif;
+  --font-display: 'Site Serif Split', 'Noto Serif SC Variable', 'Songti SC', 'STSong', 'SimSun', serif;
+  --font-serif-semibold: 'Site Serif Split', 'Songti SC', serif;
+  --font-serif-bold: 'Site Serif Split', 'Songti SC', serif;
   --font-sans: 'Space Grotesk Variable', 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC',
     'Microsoft YaHei', system-ui, sans-serif;
   --font-mono: 'Space Grotesk Variable', ui-monospace, 'Cascadia Mono', Consolas, monospace;

@@ -39,13 +39,15 @@ const workHref = (slug: string) => href(`/work/${slug}/`);
           sunset.images.map((img, i) => (
             <div class:list={['hp-screen-slide', { 'is-active': i === 0 }]} data-hp-slide={i}>
               <img
-                src={href(img.file)}
-                srcset={imageSrcSet(img.file, img.width)}
+                src={i === 0 ? href(img.file) : undefined}
+                data-lazy-src={i > 0 ? href(img.file) : undefined}
+                data-lazy-srcset={i > 0 ? imageSrcSet(img.file, img.width) : undefined}
                 sizes="(max-width: 1400px) 92vw, 1240px"
                 alt={img.alt}
                 width={img.width}
                 height={img.height}
                 loading={i === 0 ? 'eager' : 'lazy'}
+                fetchpriority={i === 0 ? 'high' : 'low'}
                 decoding="async"
               />
             </div>
@@ -55,12 +57,12 @@ const workHref = (slug: string) => href(`/work/${slug}/`);
       <video
         class="hp-screen-video"
         data-hp-video
-        src={href(sunset.video!.src)}
+        data-video-src={href(sunset.video!.src)}
         poster={href(sunset.video!.poster)}
         muted
         loop
         playsinline
-        preload="auto"
+        preload="none"
         aria-label="Sunset 演示视频"></video>
       <div class="hp-screen-scrim" aria-hidden="true"></div>
 
@@ -184,7 +186,7 @@ const workHref = (slug: string) => href(`/work/${slug}/`);
                     data-alt={img.alt}
                     width={img.width}
                     height={img.height}
-                    loading={i === 0 ? 'lazy' : 'eager'}
+                    loading="lazy"
                     decoding="async"
                   />
                 ))}
@@ -245,6 +247,11 @@ const workHref = (slug: string) => href(`/work/${slug}/`);
                 >
                   <Icon name="play" size={13} /> 观看视频
                 </a>
+                {p.links.find((l) => l.kind === 'repo') && (
+                  <a class="btn btn-ghost btn-sm" href={p.links.find((l) => l.kind === 'repo')!.href} target="_blank" rel="noopener">
+                    仓库 <Icon name="arrow-up-right" size={13} />
+                  </a>
+                )}
               </div>
             </div>
           </article>
@@ -272,15 +279,13 @@ const workHref = (slug: string) => href(`/work/${slug}/`);
       {
         [gudao, chalu, cat].map((p, i) => {
           const isMid = i === 1;
-          const projHome = p.links.find((l) => l.kind === 'project')?.href || p.links[0].href;
+          const repoUrl = p.links.find((l) => l.kind === 'repo')?.href || '';
           return (
             <article class:list={['hp-pcard', { 'is-lead': isMid }]}>
               <a
                 class="hp-pcard-media"
-                href={projHome}
-                target="_blank"
-                rel="noopener"
-                aria-label={`打开 ${p.name} 项目主页`}
+                href={workHref(p.slug)}
+                aria-label={`查看 ${p.name} 详细说明`}
               >
                 <img
                   src={href(p.images[0].file)}
@@ -298,13 +303,18 @@ const workHref = (slug: string) => href(`/work/${slug}/`);
                 <span class="hp-pcard-meta">{p.typeShort} · {p.periodShort}</span>
                 <h4 class="hp-pcard-name">{p.name}</h4>
                 <p class="hp-pcard-sum">{p.summary}</p>
-                <div class="hp-pcard-actions hp-pcard-two">
-                  <a class="btn btn-ghost btn-sm" href={projHome} target="_blank" rel="noopener">
-                    项目主页 <Icon name="arrow-up-right" size={14} />
-                  </a>
+                <div class="hp-pcard-actions hp-pcard-three">
                   <a class="btn btn-primary btn-sm" href={p.playUrl} target="_blank" rel="noopener">
-                    <Icon name="play" size={14} /> 立即去玩
+                    <Icon name="play" size={13} /> 立即去玩
                   </a>
+                  <a class="btn btn-ghost btn-sm" href={workHref(p.slug)}>
+                    查看说明
+                  </a>
+                  {repoUrl && (
+                    <a class="btn btn-ghost btn-sm hp-repo-link" href={repoUrl} target="_blank" rel="noopener" aria-label={`查看 ${p.name} 仓库`}>
+                      仓库 <Icon name="arrow-up-right" size={13} />
+                    </a>
+                  )}
                 </div>
               </div>
             </article>
@@ -401,6 +411,16 @@ const workHref = (slug: string) => href(`/work/${slug}/`);
       paint();
     }
 
+    let videoLoadStarted = false;
+    const startVideoLoad = () => {
+      if (videoLoadStarted || !video) return;
+      videoLoadStarted = true;
+      try {
+        if (!video.getAttribute('src')) video.setAttribute('src', video.dataset.videoSrc || '');
+        video.load();
+      } catch { /* ignore */ }
+    };
+
     if (video) {
       video.muted = true;
       video.addEventListener('canplay', () => {
@@ -416,16 +436,25 @@ const workHref = (slug: string) => href(`/work/${slug}/`);
         videoReady = false;
         if (order[stepIdx] === 'video') goStep(1, true);
       });
-      window.setTimeout(() => {
-        try { video.load(); } catch { /* ignore */ }
-      }, 60);
+      // 视频排到最后：等首屏字体、图片、常规内容就绪后再由全局队列触发后台静默缓冲
+      const enqueueVideo = (window as unknown as { __enqueueSunsetVideo?: (fn: () => void, immediate?: boolean) => void }).__enqueueSunsetVideo;
+      if (enqueueVideo) enqueueVideo(startVideoLoad);
+      else window.setTimeout(startVideoLoad, 10000);
     }
 
     stepBtns.forEach((b) => {
       b.addEventListener('click', () => {
         const key = b.dataset.hpStep || 'video';
+        if (key === 'video') {
+          startVideoLoad();
+          paused = false;
+        }
         const idx = order.indexOf(key);
         goStep(idx < 0 ? 0 : idx, false);
+        if (key === 'video') {
+          // 视频尚未缓冲完时先回到图片展示，就绪后本轮结束自动接入
+          if (!videoReady) goStep(1, true);
+        }
       });
     });
 
@@ -443,6 +472,7 @@ const workHref = (slug: string) => href(`/work/${slug}/`);
 
     soundBtn?.addEventListener('click', () => {
       if (!video) return;
+      startVideoLoad();
       if (order[stepIdx] !== 'video') goStep(0, false);
       video.muted = !video.muted;
       video.play().catch(() => {});
@@ -483,6 +513,29 @@ const workHref = (slug: string) => href(`/work/${slug}/`);
       }),
     };
   }
+
+  // 1b) 首屏图 1~3 串行低优补齐：绝不在首屏并发下载 4 张大图
+  (() => {
+    const imgs = Array.from(document.querySelectorAll<HTMLImageElement>('[data-hp-slide] img[data-lazy-src]'));
+    let idx = 0;
+    const next = () => {
+      if (idx >= imgs.length) return;
+      const im = imgs[idx++];
+      const src = im.dataset.lazySrc || '';
+      const srcset = im.dataset.lazySrcset || '';
+      im.removeAttribute('data-lazy-src');
+      im.removeAttribute('data-lazy-srcset');
+      if (srcset) im.srcset = srcset;
+      im.src = src;
+      im.addEventListener('load', () => window.setTimeout(next, 650), { once: true });
+      im.addEventListener('error', () => window.setTimeout(next, 650), { once: true });
+    };
+    const firstImg = document.querySelector<HTMLImageElement>('[data-hp-slide="0"] img');
+    const startQueue = () => window.setTimeout(next, 700);
+    if (firstImg && firstImg.complete) startQueue();
+    else if (firstImg) firstImg.addEventListener('load', startQueue, { once: true });
+    else startQueue();
+  })();
 
   // 2) 小类 A：视频卡封面自动轮播（hover 不暂停）
   document.querySelectorAll<HTMLElement>('[data-vcard-gallery]').forEach((box, bi) => {

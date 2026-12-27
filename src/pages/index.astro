@@ -5,7 +5,7 @@ import PageToc from '../components/PageToc.astro';
 import VideoDialog from '../components/VideoDialog.astro';
 import HomeFeatured from '../components/HomeFeatured.astro';
 import { SITE } from '../data/site';
-import { PROJECTS } from '../data/projects';
+import { FEATURED_PROJECTS } from '../data/featured-projects';
 import { INTERNSHIP, SKILLS, EDUCATION } from '../data/resume';
 import {
   GAME_DEEP_GAMES,
@@ -81,7 +81,7 @@ const TOC_ITEMS = [
 
       <div class="hero-side">
         <p class="hero-positioning" data-hero-item>{SITE.positioning}</p>
-        <p class="hero-note" data-hero-item>独立设计与开发 · 6 个项目 · {GAME_GENRE_COUNT} 个游戏品类 · 18 份策划与拆解 · {ARCHIVE_TOTAL_PAGES} 页</p>
+        <p class="hero-note" data-hero-item>独立设计与开发 · 6 个项目 · {GAME_GENRE_COUNT} 个品类 · {ARCHIVE_TOTAL} 份 PDF</p>
         <div class="hero-resume-actions" data-hero-item>
           <button
             type="button"
@@ -103,28 +103,13 @@ const TOC_ITEMS = [
   </section>
 
 
-  <nav class="home-jump-band" aria-label="快速前往主要板块">
-    <div class="container home-jump-grid">
-      <a class="home-jump-item is-resume" href={href('/resume/')}>
-        <span class="hj-kicker">立即查看</span>
-        <span class="hj-title">个人简历 <Icon name="arrow-right" size={18} /></span>
-        <span class="hj-desc">实习经历 · 核心能力 · 一键下载 PDF</span>
-      </a>
-      <a class="home-jump-item" href={href('/works/')}>
-        <span class="hj-kicker">6 个独立项目</span>
-        <span class="hj-title">全部作品 <Icon name="arrow-right" size={18} /></span>
-        <span class="hj-desc">演示视频与网页直接试玩</span>
-      </a>
-      <a class="home-jump-item" href={href('/games/')}>
-        <span class="hj-kicker">13 个品类</span>
-        <span class="hj-title">游戏经历 <Icon name="arrow-right" size={18} /></span>
-        <span class="hj-desc">玩过的游戏、时长与理解</span>
-      </a>
-      <a class="home-jump-item" href={href('/archive/')}>
-        <span class="hj-kicker">{ARCHIVE_TOTAL} 份 PDF</span>
-        <span class="hj-title">设计档案 <Icon name="arrow-right" size={18} /></span>
-        <span class="hj-desc">策划案与游戏拆解在线预览</span>
-      </a>
+  <nav class="home-quick-links" aria-label="快速前往主要板块">
+    <div class="container home-quick-inner">
+      <span class="home-quick-label">快速浏览</span>
+      <a href={href('/works/')}>全部作品 <small>6 个项目</small></a>
+      <a href={href('/games/')}>游戏经历 <small>{GAME_GENRE_COUNT} 个品类</small></a>
+      <a href={href('/archive/')}>设计档案 <small>{ARCHIVE_TOTAL} 份文档</small></a>
+      <a href={href('/resume/')}>个人简历 <small>在线阅读</small></a>
     </div>
   </nav>
 
@@ -135,7 +120,7 @@ const TOC_ITEMS = [
         <div class="section-head-row projects-head-row">
           <h2 id="work-entries-title" class="display projects-title">精选项目</h2>
           <p class="section-desc">
-            六个独立设计与开发的作品，分成「演示视频作品」和「网页直接试玩」两类。Sunset 的演示视频与核心系统放在最上方，其余作品可以点进项目主页或直接在线游玩。
+            六个独立设计与开发的作品，分成「演示视频作品」和「网页直接试玩」两类。Sunset 的实机画面与核心系统放在最上方，其余作品可以查看说明、查看仓库或直接在线游玩。
           </p>
         </div>
       </header>

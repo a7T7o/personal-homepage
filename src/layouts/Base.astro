@@ -11,7 +11,8 @@ import PdfDialog from '../components/PdfDialog.astro';
 import FloatingNav from '../components/FloatingNav.astro';
 import { SITE } from '../data/site';
 import { canonical, href } from '../utils/url';
-import serifFontUrl from '../assets/fonts/site-serif-sc.woff2?url';
+import serifCoreUrl from '../assets/fonts/site-serif-core.woff2?url';
+import serifRestUrl from '../assets/fonts/site-serif-rest.woff2?url';
 
 interface Props {
   title?: string;
@@ -44,7 +45,8 @@ const canonicalUrl = canonical(pathname);
     <meta name="theme-color" content="#0a0b0d" />
     <meta name="color-scheme" content="dark" />
     <link rel="icon" type="image/svg+xml" href={href('/favicon.svg')} />
-    <link rel="preload" href={serifFontUrl} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={serifCoreUrl} as="font" type="font/woff2" crossorigin />
+    <link href={serifRestUrl} data-serif-rest={serifRestUrl} />
     {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonicalUrl} />}
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="zh_CN" />
@@ -80,6 +82,13 @@ const canonicalUrl = canonical(pathname);
     <PdfDialog />
     <script>import '../scripts/cursor.js';</script>
     {motion && <script>import '../scripts/motion.js';</script>}
-    <script>import '../scripts/prefetch.js';</script>
+    <script>import '../scripts/loader-queue.js';</script>
+    <script is:inline>
+      // 无感访问量记录（纯后台异步，不占首屏加载队列；无任何 DOM 组件、失败静默）
+      (function(){try{
+        var run=function(){fetch('https://site-notes-edge.pages.dev/p',{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify({p:location.pathname,r:document.referrer?new URL(document.referrer).hostname:''}),keepalive:true,mode:'cors'}).catch(function(){});};
+        setTimeout(run,4000);
+      }catch(e){}})();
+    </script>
   </body>
 </html>

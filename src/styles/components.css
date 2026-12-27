@@ -5480,8 +5480,8 @@ html.pdf-open {
   border-width: 1.5px;
 }
 .cur-tc.is-down-inert .cur-edge {
-  opacity: 1;
-  border-color: rgba(255, 255, 255, 0.52);
+  opacity: 0.85;
+  border-color: rgba(255, 255, 255, 0.68);
 }
 
 .cur-tc .cur-c {
@@ -5511,9 +5511,9 @@ html.pdf-open {
 /* 按住可点击：保持鲜绿（点击有效） */
 .cur-tc.is-down-active .cur-c {
   border-color: #c8ee58 !important;
-  width: 13px;
-  height: 13px;
-  filter: drop-shadow(0 0 7px rgba(200, 238, 88, 0.65));
+  width: 11px;
+  height: 11px;
+  filter: none !important;
 }
 
 /* 按住不可点击文字 / 空白：变白（点击无效） */
@@ -5521,6 +5521,10 @@ html.pdf-open {
   border-color: #ffffff !important;
   filter: none !important;
 }
+/* 不可点击处按住时角标轻微收白，细实线层呈细白框 */
+.cur-tc.is-frame-hidden .cur-c,
+.cur-tc.is-frame-hidden .cur-edge,
+.cur-tc.is-frame-hidden .cur-edge-solid { opacity: 0 !important; }
 
 /* 松手释放：四角闪一下绿光 */
 .cur-tc.is-releasing .cur-c {
@@ -5568,36 +5572,79 @@ html.pdf-open {
 
 .is-cur-lit { box-shadow: none !important; }
 
-/* 松手释放粒子与虚线环（pointer-events:none，纯视觉不挡鼠标） */
-.cur-burst-ring {
+/* 崩解：4 段 2px 细实线头 + 1 圈极淡细实线环（纯细线审美，无彩色碎屑） */
+.cur-line-shard {
   position: fixed;
   top: 0;
+  background: #c8ee58;
+  border-radius: 1px;
+  z-index: 9999;
+  pointer-events: none;
+}
+.cur-thin-ring {
+  position: fixed;
+  top: 0;
+  border: 1px solid rgba(200, 238, 88, 0.55);
+  border-radius: 6px;
   z-index: 9996;
   pointer-events: none;
-  border: 1.5px dashed rgba(200, 238, 88, 0.88);
-  border-radius: 8px;
 }
-.cur-burst-corner {
+
+/* 虚线层与实线层分离：按住时虚线闭合成细实线绿框 */
+.cur-edge-solid {
   position: fixed;
   top: 0;
   left: 0;
-  width: 12px;
-  height: 12px;
-  border: 0 solid #c8ee58;
-  z-index: 9999;
+  width: 0;
+  height: 0;
+  border: 1.5px solid #c8ee58;
+  border-radius: 5px;
+  background: transparent !important;
+  box-shadow: none !important;
+  opacity: 0;
   pointer-events: none;
+  will-change: transform, width, height;
+  transition: opacity 110ms ease;
 }
-.cur-burst-bit {
+.cur-tc.is-down-active .cur-edge-solid { opacity: 0.92; }
+.cur-tc.is-down-inert .cur-edge-solid {
+  opacity: 0 !important;
+}
+
+/* 左上角从角标沿框线长出的 2px 细线勾 */
+.cur-line-check {
   position: fixed;
   top: 0;
   left: 0;
-  width: 5px;
-  height: 5px;
-  border-radius: 1px;
-  background: #d8fa7a;
-  z-index: 9999;
+  width: 18px;
+  height: 18px;
+  margin-left: -3px;
+  margin-top: -6px;
+  color: #c8ee58;
   pointer-events: none;
+  z-index: 9999;
+  opacity: 0;
+  scale: 0.5;
+  transition: opacity 90ms ease, scale 130ms cubic-bezier(0.2, 0.9, 0.3, 1.2);
 }
+.cur-line-check svg {
+  display: block;
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.65));
+}
+.cur-line-check .ck-main {
+  stroke-dasharray: 26;
+  stroke-dashoffset: 26;
+  transition: stroke-dashoffset 130ms ease-out 15ms;
+}
+.cur-line-check .ck-under {
+  opacity: 0.7;
+}
+.cur-tc.is-down-active .cur-line-check {
+  opacity: 1;
+  scale: 1;
+}
+.cur-tc.is-down-active .cur-line-check .ck-main { stroke-dashoffset: 0; }
+.cur-tc.is-frame-hidden .cur-line-check { opacity: 0 !important; }
 
 @media (hover: none), (pointer: coarse) {
   .cur-tc {
@@ -6169,39 +6216,17 @@ html.pdf-open {
   .page-toc { display: none !important; }
 }
 
-/* 光标实验页专用：独立前置勾与图片大图查看器 */
-.cur-inline-check {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 22px;
-  height: 22px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 6px;
-  background: #c8ee58;
-  color: #0a0b0d;
-  font-family: var(--font-sans);
-  font-size: 14px;
-  font-weight: 800;
-  line-height: 1;
-  box-shadow: 0 4px 14px rgba(200, 238, 88, 0.35);
-  pointer-events: none;
-  z-index: 10000;
-}
-.cur-inline-check[hidden] { display: none; }
-
+/* 图片大图查看器（正式与实验共用） */
 .cur-img-viewer {
   width: min(1100px, 92vw);
   max-width: 92vw;
-  border: 1px solid rgba(200, 238, 88, 0.35);
+  border: 1px solid rgba(200, 238, 88, 0.32);
   border-radius: 14px;
   background: rgba(12, 14, 17, 0.97);
   padding: 18px;
   color: var(--ink);
 }
-.cur-img-viewer::backdrop { background: rgba(5, 6, 8, 0.78); }
+.cur-img-viewer::backdrop { background: rgba(5, 6, 8, 0.8); }
 .cur-img-viewer img {
   display: block;
   width: 100%;
@@ -6210,3 +6235,8 @@ html.pdf-open {
   border-radius: 8px;
 }
 .cur-img-viewer button { margin-top: 14px; display: flex; margin-left: auto; }
+
+
+/* 侧边栏激活态语言统一：绿色文字 + 左侧 2px 绿竖线 */
+.side-nav a.is-current,
+.side-nav button.is-current { color: var(--accent) !important; }

@@ -3,7 +3,7 @@ import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
 import ReturnHome from '../components/ReturnHome.astro';
 import VideoDialog from '../components/VideoDialog.astro';
-import { FEATURED_PROJECTS } from '../data/featured-projects';
+import { FEATURED_PROJECTS, getRepoUrl } from '../data/featured-projects';
 import { href } from '../utils/url';
 import { WORK_ENTRY_SIZES, imageSrcSet } from '../utils/images';
 ---
@@ -22,20 +22,18 @@ import { WORK_ENTRY_SIZES, imageSrcSet } from '../utils/images';
       </div>
       <h1 class="page-title">作品</h1>
       <p class="page-sub">
-        六个项目均由我独立设计与开发，覆盖 Unity 生活模拟 RPG、UE5 战斗解谜与潜入解谜、AIGC 互动影游、Three.js 3D 班组护送与回合制策略卡牌。可先看演示视频，也可直接在网页里试玩。
+        六个项目均由我独立设计与开发。点击卡片任意位置或「查看详情」进入完整项目说明；也可直接「查看仓库」阅读源码与 README，或在线试玩、观看实机演示。
       </p>
     </div>
 
     <div class="container">
       <div class="works-list">
         {
-          FEATURED_PROJECTS.map((p, i) => (
-            <article class:list={['work-entry', { 'is-flip': i % 2 === 1 }]} style={`--proj:${p.accent}`} data-reveal>
-              <a
-                class="work-entry-media"
-                href={href(`/work/${p.slug}/`)}
-                aria-label={`查看项目：${p.name}`}
-              >
+          FEATURED_PROJECTS.map((p, i) => {
+            const detailUrl = href(`/work/${p.slug}/`);
+            const repoUrl = getRepoUrl(p);
+            return (
+              <article class:list={['work-entry', { 'is-flip': i % 2 === 1 }]} style={`--proj:${p.accent}`} data-reveal>
                 <figure class="work-entry-main">
                   <img
                     src={href(p.images[0].file)}
@@ -44,7 +42,8 @@ import { WORK_ENTRY_SIZES, imageSrcSet } from '../utils/images';
                     alt={p.images[0].alt}
                     width={p.images[0].width}
                     height={p.images[0].height}
-                    loading="lazy"
+                    loading={i === 0 ? 'eager' : 'lazy'}
+                    fetchpriority={i === 0 ? 'high' : undefined}
                     decoding="async"
                   />
                   {p.video && (
@@ -56,64 +55,69 @@ import { WORK_ENTRY_SIZES, imageSrcSet } from '../utils/images';
                   {p.playUrl && (
                     <span class="media-badge">
                       <Icon name="play" size={11} />
-                      可玩
+                      可试玩
                     </span>
                   )}
                 </figure>
-              </a>
 
-              <div class="work-entry-body">
-                <div class="work-entry-meta">
-                  <span class="work-entry-index">{p.index}</span>
-                  <span>{p.period}</span>
-                </div>
-                <h2 class="work-entry-title">
-                  <a href={href(`/work/${p.slug}/`)}>{p.name}</a>
-                </h2>
-                <span class="work-entry-type">{p.typeLine}</span>
-                <p class="work-entry-summary">{p.summary}</p>
-                <ul class="work-entry-tags">
-                  {p.tags.map((t) => <li class="tag">{t}</li>)}
-                </ul>
-                <div class="work-entry-actions">
-                  {p.playUrl ? (
-                    <a
-                      class="btn btn-primary btn-sm"
-                      href={p.playUrl}
-                      target="_blank"
-                      rel="noopener"
-                      aria-label={`立即去玩《${p.name}》（新标签打开）`}
-                    >
-                      <Icon name="play" size={12} />
-                      <span>立即去玩</span>
+                <div class="work-entry-body">
+                  <div class="work-entry-meta">
+                    <span class="work-entry-index">{p.index}</span>
+                    <span>{p.period}</span>
+                  </div>
+                  <h2 class="work-entry-title">{p.name}</h2>
+                  <span class="work-entry-type">{p.typeLine}</span>
+                  <p class="work-entry-summary">{p.summary}</p>
+                  <ul class="work-entry-tags">
+                    {p.tags.map((t) => <li class="tag">{t}</li>)}
+                  </ul>
+                  <div class="work-entry-actions">
+                    <a class="btn btn-primary btn-sm card-action-detail" href={detailUrl}>
+                      <span>查看详情</span>
+                      <Icon name="arrow-right" size={13} />
                     </a>
-                  ) : p.video ? (
-                    <a
-                      class="btn btn-primary btn-sm"
-                      href={href(p.video.src)}
-                      data-video-open
-                      data-video-src={href(p.video.src)}
-                      data-video-poster={href(p.video.poster)}
-                      data-video-title={p.name}
-                      data-video-meta={`${p.video.label} · ${p.video.note} · ${p.video.duration}`}
-                      data-video-full={href(`/work/${p.slug}/#demo-video`)}
-                      data-video-source-rate={p.video.sourceRate}
-                      data-video-external={p.video.externalUrl}
-                      data-video-external-label={p.video.externalLabel}
-                      aria-label={`观看《${p.name}》演示视频，时长 ${p.video.duration}`}
-                    >
-                      <Icon name="play" size={12} />
-                      <span>观看视频</span>
+                    {p.playUrl ? (
+                      <a
+                        class="btn btn-ghost btn-sm"
+                        href={p.playUrl}
+                        target="_blank"
+                        rel="noopener"
+                        aria-label={`立即去玩《${p.name}》（新标签打开）`}
+                      >
+                        <Icon name="play" size={12} />
+                        <span>立即去玩</span>
+                      </a>
+                    ) : p.video ? (
+                      <a
+                        class="btn btn-ghost btn-sm"
+                        href={href(p.video.src)}
+                        data-video-open
+                        data-video-src={href(p.video.src)}
+                        data-video-poster={href(p.video.poster)}
+                        data-video-title={p.name}
+                        data-video-meta={`${p.video.label} · ${p.video.note} · ${p.video.duration}`}
+                        data-video-full={detailUrl + '#demo-video'}
+                        data-video-source-rate={p.video.sourceRate}
+                        data-video-external={p.video.externalUrl}
+                        data-video-external-label={p.video.externalLabel}
+                        aria-label={`观看《${p.name}》演示视频，时长 ${p.video.duration}`}
+                      >
+                        <Icon name="play" size={12} />
+                        <span>观看视频</span>
+                      </a>
+                    ) : null}
+                    <a class="btn btn-ghost btn-sm card-repo-btn" href={repoUrl} target="_blank" rel="noopener">
+                      <Icon name="github" size={13} />
+                      <span>查看仓库</span>
                     </a>
-                  ) : null}
-                  <a class="btn btn-ghost btn-sm card-action-detail" href={href(`/work/${p.slug}/`)}>
-                    <span>查看详情</span>
-                    <Icon name="arrow-right" size={13} />
-                  </a>
+                  </div>
                 </div>
-              </div>
-            </article>
-          ))
+
+                {/* 整卡点击热区：铺满整张卡片的大链接，使封面图、标题与卡片空白区域点击均进入详情；内部按钮层级更高互不干扰 */}
+                <a class="work-entry-cover-link" href={detailUrl} aria-label={`查看详情：${p.name}`}></a>
+              </article>
+            );
+          })
         }
       </div>
     </div>
@@ -121,3 +125,99 @@ import { WORK_ENTRY_SIZES, imageSrcSet } from '../utils/images';
 
   <VideoDialog />
 </Base>
+
+<style is:global>
+  /* /works/ 卡片：无嵌套链接冲突的 stretched-link 结构 */
+  .work-entry {
+    position: relative;
+    align-items: center;
+    padding-left: 14px;
+    padding-right: 14px;
+    margin-left: -14px;
+    margin-right: -14px;
+    border-radius: 20px;
+    border-top: 1px solid transparent !important;
+    outline: 1px solid var(--line);
+    outline-offset: -1px;
+    transition: outline-color 220ms ease, background-color 220ms ease;
+    margin-top: 20px;
+    margin-bottom: 20px;
+  }
+  .works-list { padding-top: 6px; padding-bottom: 40px; }
+  .work-entry:hover {
+    outline-color: rgba(200, 238, 88, 0.42);
+    background: rgba(200, 238, 88, 0.022);
+  }
+  .work-entry > .work-entry-main {
+    grid-column: 1 / span 7;
+    margin: 0;
+    height: auto;
+  }
+  .work-entry.is-flip > .work-entry-main {
+    grid-column: 6 / span 7;
+    grid-row: 1;
+  }
+  .work-entry.is-flip > .work-entry-body {
+    grid-column: 1 / span 4;
+    grid-row: 1;
+  }
+  @media (max-width: 1280px) and (min-width: 961px) {
+    .work-entry > .work-entry-main { grid-column: 1 / span 7; }
+    .work-entry.is-flip > .work-entry-main { grid-column: 6 / span 7; }
+    .work-entry-body { grid-column: 8 / span 5; }
+    .work-entry.is-flip > .work-entry-body { grid-column: 1 / span 5; }
+  }
+  @media (max-width: 960px) {
+    .work-entry > .work-entry-main,
+    .work-entry.is-flip > .work-entry-main { order: 1; width: 100%; }
+    .work-entry > .work-entry-body,
+    .work-entry.is-flip > .work-entry-body { order: 2; width: 100%; }
+    .work-entry-actions { flex-wrap: wrap; }
+  }
+  .work-entry-cover-link {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: 18px;
+    text-decoration: none;
+  }
+  .work-entry-cover-link:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 4px;
+  }
+  .work-entry-main,
+  .work-entry-title,
+  .work-entry-meta,
+  .work-entry-type,
+  .work-entry-summary,
+  .work-entry-tags {
+    pointer-events: none;
+  }
+  .work-entry-actions {
+    position: relative;
+    z-index: 3;
+  }
+  .work-entry-actions .btn {
+    position: relative;
+    z-index: 3;
+  }
+  .work-entry:hover .work-entry-main {
+    border-color: rgba(200, 238, 88, 0.34);
+  }
+  .work-entry:hover .work-entry-title {
+    color: var(--accent);
+  }
+  .work-entry-actions .card-action-detail.btn-primary {
+    background: #c8ee58 !important;
+    color: #0c0e08 !important;
+  }
+  .work-entry-actions .card-action-detail.btn-primary:hover {
+    background: #d8fa7a !important;
+  }
+  .work-entry-actions .btn {
+    min-height: 38px;
+    padding: 0 13px !important;
+    font-size: 13.5px;
+    white-space: nowrap;
+  }
+</style>

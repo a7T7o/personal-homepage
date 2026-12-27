@@ -173,26 +173,18 @@ import Icon from './Icon.astro';
       const src = trigger.dataset.pdfSrc || trigger.getAttribute('href') || '';
       return trigger.dataset.pdfPreview || (src ? previewBaseFrom(src) : '');
     };
-    const prefetchFirst = (trigger: HTMLElement) => {
+    const prefetchFirst = (trigger: HTMLElement, includeHq = false) => {
       const base = previewBaseOf(trigger);
       if (!base || prefetched.has(base)) return;
       prefetched.add(base);
       const rev = `?v=${PREVIEW_REVISION}`;
-      // 先取 2–30KB 的低清首图，等它到了再预取高清首图；避免慢网下两张图抢带宽。
-      const main = new Image();
-      main.decoding = 'async';
-      let started = false;
-      const startMain = () => {
-        if (started) return;
-        started = true;
-        main.src = `${base}01.webp${rev}`;
-      };
+      // 未点击前只拉 40KB 的低清首图；高清原图等真正打开弹窗后再拉，不抢首屏带宽
       const lq = new Image();
       lq.decoding = 'async';
-      lq.onload = startMain;
-      lq.onerror = startMain;
+      if (includeHq) {
+        lq.onload = () => { new Image().src = `${base}01.webp${rev}`; };
+      }
       lq.src = `${base}01-lq.webp${rev}`;
-      window.setTimeout(startMain, 1400);
     };
 
     const hoverTimers = new WeakMap<Element, number>();
@@ -233,36 +225,15 @@ import Icon from './Icon.astro';
       if (trigger) prefetchFirst(trigger);
     });
 
-    if ('IntersectionObserver' in window) {
-      // 视口预取只认「停在画面里 220ms 的那个按钮」，滚过去的一串按钮不批量预取，
-      // 免得慢网下好几个 PDF 同时抢带宽，把真正点开的那个拖慢。
-      let viewportTimer = 0;
-      let viewportTrigger: HTMLElement | null = null;
-      const io = new IntersectionObserver(
-        (entries) => {
-          entries.forEach((entry) => {
-            const trigger = entry.target as HTMLElement;
-            if (!entry.isIntersecting) {
-              if (trigger === viewportTrigger) {
-                window.clearTimeout(viewportTimer);
-                viewportTrigger = null;
-              }
-              return;
-            }
-            if (entry.intersectionRatio < 0.55 || trigger === viewportTrigger) return;
-            window.clearTimeout(viewportTimer);
-            viewportTrigger = trigger;
-            viewportTimer = window.setTimeout(() => {
-              if (viewportTrigger === trigger) viewportTrigger = null;
-              io.unobserve(trigger);
-              prefetchFirst(trigger);
-            }, 220);
-          });
-        },
-        { threshold: [0, 0.55, 1] },
-      );
-      document.querySelectorAll<HTMLElement>('[data-pdf-open]').forEach((el) => io.observe(el));
-    }
+    // 首屏稳定且空闲后，仅拉取页面上首个 PDF 入口的 40KB 低清首图（不做视口连环预取、不拉高清图）
+    const idlePrefetchLq = () => {
+      const firstTrigger = document.querySelector<HTMLElement>('[data-pdf-open]');
+      if (firstTrigger) prefetchFirst(firstTrigger, false);
+    };
+    window.setTimeout(() => {
+      if ('requestIdleCallback' in window) (window as unknown as { requestIdleCallback: (cb: () => void) => void }).requestIdleCallback(idlePrefetchLq);
+      else idlePrefetchLq();
+    }, 6500);
 
     closeBtn?.addEventListener('click', () => dialog.close());
     dialog.addEventListener('click', (event) => {

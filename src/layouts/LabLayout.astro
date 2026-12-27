@@ -1,0 +1,56 @@
+---
+import '@fontsource-variable/space-grotesk';
+import '../styles/fonts.css';
+import '../styles/tokens.css';
+import '../styles/base.css';
+import '../styles/components.css';
+import '../styles/games.css';
+import SiteHeader from '../components/SiteHeader.astro';
+import PdfDialog from '../components/PdfDialog.astro';
+import { SITE } from '../data/site';
+import { href } from '../utils/url';
+import serifCoreUrl from '../assets/fonts/site-serif-core.woff2?url';
+import serifRestUrl from '../assets/fonts/site-serif-rest.woff2?url';
+
+interface Props {
+  title?: string;
+}
+
+const { title = '设计实验室' } = Astro.props;
+---
+
+<!doctype html>
+<html lang="zh-CN" class="no-js" data-base={href('/')}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}｜{SITE.name}</title>
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#0a0b0d" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" type="image/svg+xml" href={href('/favicon.svg')} />
+    <link rel="preload" href={serifCoreUrl} as="font" type="font/woff2" crossorigin />
+    <link href={serifRestUrl} data-serif-rest={serifRestUrl} />
+    <script is:inline>
+      document.documentElement.classList.replace('no-js', 'js');
+    </script>
+  </head>
+  <body id="top" class="lab-scope">
+    <a class="skip-link" href="#main">跳到正文</a>
+    <div class="cur-tc" data-cur-tc aria-hidden="true">
+      <div class="cur-edge" data-cur-edge></div>
+      <i class="cur-c cur-0"></i>
+      <i class="cur-c cur-1"></i>
+      <i class="cur-c cur-2"></i>
+      <i class="cur-c cur-3"></i>
+      <span class="cur-label" data-cur-label hidden></span>
+    </div>
+    <SiteHeader current="home" />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <PdfDialog />
+    <script>import '../scripts/cursor.js';</script>
+    <script>import '../scripts/loader-queue.js';</script>
+  </body>
+</html>

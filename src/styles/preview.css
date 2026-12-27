@@ -12,7 +12,7 @@
 
 .pv-scope {
   /* 预览页标题统一走静态实例字体，保证 600 / 700 真加粗 */
-  --font-display: 'PvSerif', 'Noto Serif SC Variable', 'Songti SC', 'STSong', serif;
+  --font-display: 'Site Serif Split', 'Noto Serif SC Variable', 'Songti SC', 'STSong', serif;
   background: var(--bg);
 }
 
@@ -23,7 +23,7 @@
 
 .pv-scope strong,
 .pv-scope b {
-  font-family: 'PvSerif', 'Noto Serif SC Variable', 'Songti SC', serif;
+  font-family: 'Site Serif Split', 'Noto Serif SC Variable', 'Songti SC', serif;
   font-weight: 700;
 }
 
@@ -31,17 +31,17 @@
 .pv-scope h2,
 .pv-scope h3,
 .pv-scope .pv-serif {
-  font-family: 'PvSerif', 'Noto Serif SC Variable', serif;
+  font-family: 'Site Serif Split', 'Noto Serif SC Variable', serif;
 }
 
 .pv-scope strong.pv-serif,
 .pv-scope .pv-b700 {
-  font-family: 'PvSerif', serif;
+  font-family: 'Site Serif Split', serif;
   font-weight: 700;
 }
 
 .pv-b600 {
-  font-family: 'PvSerif', serif;
+  font-family: 'Site Serif Split', serif;
   font-weight: 600;
 }
 
@@ -311,7 +311,7 @@
 
 .pv-hero-title {
   margin-top: 14px;
-  font-family: 'PvSerif', serif;
+  font-family: 'Site Serif Split', serif;
   font-weight: 700;
   font-size: clamp(34px, 4.6vw, 62px);
   line-height: 1.14;
@@ -387,7 +387,7 @@
 }
 
 .pv-sunset-name {
-  font-family: 'PvSerif', serif;
+  font-family: 'Site Serif Split', serif;
   font-weight: 700;
   font-size: clamp(54px, 8.2vw, 118px);
   line-height: 0.98;
@@ -401,7 +401,7 @@
 
 .pv-sunset-tagline {
   margin-top: 12px;
-  font-family: 'PvSerif', serif;
+  font-family: 'Site Serif Split', serif;
   font-weight: 600;
   font-size: clamp(17px, 1.8vw, 23px);
   color: #e8dcc6;
@@ -607,7 +607,7 @@
 
 .pv-belt-cell b {
   display: block;
-  font-family: 'PvSerif', serif;
+  font-family: 'Site Serif Split', serif;
   font-size: 19px;
   font-weight: 700;
   color: var(--ink);
@@ -709,7 +709,7 @@
 
 .pv-cat-title {
   margin-top: 10px;
-  font-family: 'PvSerif', serif;
+  font-family: 'Site Serif Split', serif;
   font-size: clamp(28px, 3.4vw, 42px);
   font-weight: 700;
   line-height: 1.18;
@@ -845,7 +845,7 @@
 
 .pv-vcard-title {
   margin-top: 10px;
-  font-family: 'PvSerif', serif;
+  font-family: 'Site Serif Split', serif;
   font-size: 28px;
   font-weight: 700;
   line-height: 1.25;
@@ -1007,7 +1007,7 @@
 
 .pv-pcard-name {
   margin-top: 8px;
-  font-family: 'PvSerif', serif;
+  font-family: 'Site Serif Split', serif;
   font-weight: 700;
   font-size: 21px;
   line-height: 1.3;
@@ -1161,7 +1161,7 @@
 }
 
 .pv-text-sample h4 {
-  font-family: 'PvSerif', serif;
+  font-family: 'Site Serif Split', serif;
   font-size: 17px;
   font-weight: 600;
 }
@@ -1419,7 +1419,7 @@ html.pv-cursor-in .pv-cur-layer {
 
 .pv-dl-box h3 {
   margin-top: 8px;
-  font-family: 'PvSerif', serif;
+  font-family: 'Site Serif Split', serif;
   font-size: 22px;
   font-weight: 700;
 }
@@ -1618,7 +1618,7 @@ html.pv-cursor-in .pv-cur-layer {
   padding: 10px 12px;
   border-radius: 8px;
   background: rgba(241, 239, 233, 0.04);
-  font-family: 'PvSerif', serif;
+  font-family: 'Site Serif Split', serif;
   font-weight: 600;
   font-size: 15px;
   color: var(--ink);
@@ -1643,7 +1643,7 @@ html.pv-cursor-in .pv-cur-layer {
 }
 
 .pv-resume-name {
-  font-family: 'PvSerif', serif;
+  font-family: 'Site Serif Split', serif;
   font-size: clamp(38px, 5vw, 62px);
   font-weight: 700;
   line-height: 1.1;
@@ -1694,7 +1694,7 @@ html.pv-cursor-in .pv-cur-layer {
 
 .pv-resume-cta-copy b {
   display: block;
-  font-family: 'PvSerif', serif;
+  font-family: 'Site Serif Split', serif;
   font-size: 22px;
   font-weight: 700;
   color: var(--ink);
@@ -1801,7 +1801,7 @@ html.pv-cursor-in .pv-cur-layer {
 }
 
 .pv-doc-sec > h2 {
-  font-family: 'PvSerif', serif;
+  font-family: 'Site Serif Split', serif;
   font-size: 23px;
   font-weight: 700;
   letter-spacing: 0.02em;
@@ -1827,7 +1827,7 @@ html.pv-cursor-in .pv-cur-layer {
 }
 
 .pv-exp-head h3 {
-  font-family: 'PvSerif', serif;
+  font-family: 'Site Serif Split', serif;
   font-size: 19px;
   font-weight: 700;
 }
@@ -1848,7 +1848,7 @@ html.pv-cursor-in .pv-cur-layer {
 
 .pv-doc-sub {
   margin-top: 16px;
-  font-family: 'PvSerif', serif;
+  font-family: 'Site Serif Split', serif;
   font-size: 16px;
   font-weight: 700;
   color: #e5e8dc;
@@ -1909,7 +1909,7 @@ html.pv-cursor-in .pv-cur-layer {
 }
 
 .pv-proj-top h3 {
-  font-family: 'PvSerif', serif;
+  font-family: 'Site Serif Split', serif;
   font-size: 19px;
   font-weight: 700;
 }
@@ -1990,7 +1990,7 @@ html.pv-cursor-in .pv-cur-layer {
 
 .pv-detail-title {
   margin-top: 20px;
-  font-family: 'PvSerif', serif;
+  font-family: 'Site Serif Split', serif;
   font-weight: 700;
   font-size: clamp(40px, 6.2vw, 84px);
   line-height: 1.06;
@@ -1999,7 +1999,7 @@ html.pv-cursor-in .pv-cur-layer {
 
 .pv-detail-type {
   margin-top: 12px;
-  font-family: 'PvSerif', serif;
+  font-family: 'Site Serif Split', serif;
   font-size: clamp(17px, 1.8vw, 22px);
   font-weight: 600;
   color: var(--ink-2);
@@ -2090,7 +2090,7 @@ html.pv-cursor-in .pv-cur-layer {
 .pv-loop-step b {
   display: block;
   margin-top: 8px;
-  font-family: 'PvSerif', serif;
+  font-family: 'Site Serif Split', serif;
   font-size: 16px;
   font-weight: 700;
   line-height: 1.45;
@@ -2111,7 +2111,7 @@ html.pv-cursor-in .pv-cur-layer {
 }
 
 .pv-group-head h2 {
-  font-family: 'PvSerif', serif;
+  font-family: 'Site Serif Split', serif;
   font-size: 26px;
   font-weight: 700;
 }
@@ -2138,7 +2138,7 @@ html.pv-cursor-in .pv-cur-layer {
 
 .pv-design-card h3 {
   margin-top: 8px;
-  font-family: 'PvSerif', serif;
+  font-family: 'Site Serif Split', serif;
   font-size: 20px;
   font-weight: 700;
 }
@@ -2218,7 +2218,7 @@ html.pv-cursor-in .pv-cur-layer {
 
 .pv-dir-card h2 {
   margin-top: 10px;
-  font-family: 'PvSerif', serif;
+  font-family: 'Site Serif Split', serif;
   font-size: 26px;
   font-weight: 700;
 }

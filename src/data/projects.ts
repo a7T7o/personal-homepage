@@ -1,5 +1,5 @@
 export type ProjectLink = {
-  kind: 'project' | 'repo' | 'release' | 'video';
+  kind: 'repo' | 'release' | 'video' | 'doc';
   label: string;
   href: string;
 };
@@ -154,11 +154,10 @@ export const PROJECTS: Project[] = [
     accent: '#8FD6B4',
     tags: ['战斗解谜', '传波路线', '跨区机关'],
     links: [
-      { kind: 'project', label: '独立项目主页', href: 'https://a7t7o.github.io/xunshengzhe/' },
-      { kind: 'repo', label: 'GitHub 仓库', href: 'https://github.com/a7T7o/xunshengzhe' },
+      { kind: 'repo', label: '查看仓库', href: 'https://github.com/a7T7o/xunshengzhe' },
       {
         kind: 'release',
-        label: 'Release · showcase-20261220',
+        label: '试玩包与版本下载',
         href: 'https://github.com/a7T7o/xunshengzhe/releases/tag/showcase-20261220',
       },
     ],
@@ -265,11 +264,10 @@ export const PROJECTS: Project[] = [
     accent: '#FF9270',
     tags: ['潜入解谜', '目击质问', '日程编排'],
     links: [
-      { kind: 'project', label: '独立项目主页', href: 'https://a7t7o.github.io/quanyuanneigui/' },
-      { kind: 'repo', label: 'GitHub 仓库', href: 'https://github.com/a7T7o/quanyuanneigui' },
+      { kind: 'repo', label: '查看仓库', href: 'https://github.com/a7T7o/quanyuanneigui' },
       {
         kind: 'release',
-        label: 'Release · showcase-20261220',
+        label: '试玩包与版本下载',
         href: 'https://github.com/a7T7o/quanyuanneigui/releases/tag/showcase-20261220',
       },
     ],
@@ -367,11 +365,10 @@ export const PROJECTS: Project[] = [
     accent: '#7FA8FF',
     tags: ['限时选择', '分支后果', 'AIGC 管线'],
     links: [
-      { kind: 'project', label: '独立项目主页', href: 'https://a7t7o.github.io/chalu/' },
-      { kind: 'repo', label: 'GitHub 仓库', href: 'https://github.com/a7T7o/chalu' },
+      { kind: 'repo', label: '查看仓库', href: 'https://github.com/a7T7o/chalu' },
       {
         kind: 'release',
-        label: 'Release · showcase-20261220',
+        label: '试玩包与版本下载',
         href: 'https://github.com/a7T7o/chalu/releases/tag/showcase-20261220',
       },
     ],
@@ -483,7 +480,7 @@ export const PROJECTS: Project[] = [
     accent: '#FFC46B',
     tags: ['生活模拟', '跨场景存档', '多 Agent 协作'],
     links: [
-      { kind: 'repo', label: 'GitHub 仓库', href: 'https://github.com/a7T7o/Sunset' },
+      { kind: 'repo', label: '查看仓库', href: 'https://github.com/a7T7o/Sunset' },
       {
         kind: 'release',
         label: '下载 Windows 试玩包',

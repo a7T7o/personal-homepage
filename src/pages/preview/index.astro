@@ -1,103 +1,1214 @@
 ---
-import PreviewLayout from '../../layouts/PreviewLayout.astro';
+import LabLayout from '../../layouts/LabLayout.astro';
 import Icon from '../../components/Icon.astro';
+import { FEATURED_PROJECTS, getRepoUrl } from '../../data/featured-projects';
+import {
+  GAME_GENRE_COUNT,
+  GAME_READINGS,
+  GAME_TOTAL_HOURS,
+  GAME_TOTAL_TITLES,
+} from '../../data/games';
+import { ARCHIVE_GROUPS, ARCHIVE_TOTAL, ARCHIVE_TOTAL_PAGES } from '../../data/archive';
 import { href } from '../../utils/url';
+import { imageSrcSet } from '../../utils/images';
 
-const pages = [
-  {
-    key: 'cursor',
-    path: '/preview/cursor-lab/',
-    title: '光标取景框专项展示',
-    summary: '和正式站用的是同一套光标脚本：26px 绿色小方框跟随、滑上去张开并带提示标签、按住绿/白区分有效无效、松手播放外扩释放特效。',
-    points: [
-      '同屏对比可点击按钮、不可点击正文、整卡吸附三种目标。',
-      '按住可点击目标保持绿色、松手出现虚线环 + 四角飞散 + 微光碎粒，动作立即响应不延迟。',
-      '按住不可点击文字或空白变白色，松手没有释放特效，不会误触跳转。',
-    ],
-  },
-  {
-    key: 'home-story',
-    path: '/preview/home-story/',
-    title: '完整介绍主页 · 产品介绍式叙事',
-    summary: '第一屏是一整屏完整的个人介绍主页；往下滚动或点「向下查看」再依次进入精选项目与游戏经历，不同板块有不同的入场动效。',
-    points: [
-      '首屏包含个人定位介绍、代表数据与简历入口，一眼看清“我是谁、做过什么”。',
-      '往下进入的精选项目保留正式首页现在的排版，入场时带柔和的展开动效。',
-      '游戏经历与档案入口各有独立的滑入方式，滚回上方再往下可以重新看动效。',
-    ],
-  },
-  {
-    key: 'archive',
-    path: '/preview/archive/',
-    title: '设计档案换序与左侧悬浮',
-    summary: '「策划案 / 游戏拆解」只调整上下顺序、不隐藏另一组；往下滚动后按钮组悬浮到左侧留白位置，和排序标签做视觉隔离。',
-    points: [
-      '点「游戏拆解」看两组只换上下位置，两组 PDF 都在页面上。',
-      '往下滚动看左侧悬浮按钮的位置是否与正文互不遮挡。',
-      '同页底部附游戏经历排序的早期对照演示（正式页已改为两个按钮按单款时长排序）。',
-    ],
-  },
-  {
-    key: 'resume',
-    path: '/preview/resume/',
-    title: '简历排版对照',
-    summary: '用来和正式简历页对比阅读密度：真粗体重点、预览 PDF 原图切换、下载原件按钮对照。',
-    points: [
-      '对比正文行距、字重和作品跳转按钮的位置差异。',
-      '点「预览简历」整块显示两页高清原图，可一键切回文字全文。',
-      '绿色「下载简历 PDF」下载两页简历原件。',
-    ],
-  },
+const designGroup = ARCHIVE_GROUPS.find((g) => g.key === 'design')!;
+const analysisGroup = ARCHIVE_GROUPS.find((g) => g.key === 'analysis')!;
+const demoDocs = [
+  ...designGroup.sections.flatMap((s) => s.items).slice(0, 3).map((it) => ({ ...it, group: '策划案' })),
+  ...analysisGroup.sections.flatMap((s) => s.items).slice(0, 3).map((it) => ({ ...it, group: '游戏拆解' })),
 ];
 ---
 
-<PreviewLayout
-  title="效果实验与预览总目录"
-  description="光标效果与主页叙事实验集中在这里展示；已确认的改动同步更新在正式页面。"
-  tab="index"
->
-  <div class="container pv-page">
-    <p class="pv-kicker"><span class="num">Preview</span> 效果实验与方案对照</p>
-    <h1 class="pv-hero-title">新效果先在实验页看，<br />确认合适再同步到正式页面。</h1>
-    <p class="pv-hero-sub">
-      光标取景框的效果实验、以及「第一屏是完整介绍主页、往下再展开精选项目与游戏经历」的主页叙事方案，都放在这里。正式站已经同步了光标、排序和目录修复，你可以两边对照着看。
-    </p>
-
-    <div class="pv-note-card" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:16px;">
-      <div>
-        <strong>建议打开方式：</strong>每个实验页都可以单独在新标签页打开并排对比；页面顶部也有同样的切换入口。
-      </div>
-      <div class="pv-btn-cloud" style="margin-top:0;">
-        <a class="btn btn-primary btn-sm" href={href('/preview/cursor-lab/')} target="_blank" rel="noopener">打开光标专项实验 <Icon name="arrow-up-right" size={14} /></a>
-        <a class="btn btn-ghost btn-sm" href={href('/')}>去看正式主页 <Icon name="arrow-right" size={14} /></a>
+<LabLayout title="设计实验室">
+  <div class="lab-shell" data-lab>
+    <!-- 唯一 Lab 顶部导航条：本页切换页签，不另开新页面 -->
+    <div class="lab-topbar">
+      <div class="container lab-topbar-inner">
+        <div class="lab-brand">
+          <span class="lab-dot" aria-hidden="true"></span>
+          <span class="lab-brand-name">设计实验室</span>
+          <span class="lab-brand-sub">Lab</span>
+        </div>
+        <nav class="lab-tabs" role="tablist" aria-label="实验室页签">
+          <button type="button" role="tab" class="lab-tab is-active" data-lab-tab="cursor" aria-selected="true">光标取景框</button>
+          <button type="button" role="tab" class="lab-tab" data-lab-tab="game" aria-selected="false">交互小游戏</button>
+          <button type="button" role="tab" class="lab-tab" data-lab-tab="home" aria-selected="false">完整主页叙事</button>
+          <button type="button" role="tab" class="lab-tab" data-lab-tab="compare" aria-selected="false">排版与换序对照</button>
+        </nav>
+        <a class="lab-back" href={href('/')}>返回正式主页 <Icon name="arrow-up-right" size={13} /></a>
       </div>
     </div>
 
-    <div class="pv-dir-grid">
-      {
-        pages.map((p, i) => (
-          <article class="pv-dir-card">
-            <span class="no">0{i + 1} · EXPERIMENT</span>
-            <h2>{p.title}</h2>
-            <p>{p.summary}</p>
-            <ul>
-              {p.points.map((pt) => <li>{pt}</li>)}
-            </ul>
-            <div class="actions">
-              <a class="btn btn-primary" href={href(p.path)} target="_blank" rel="noopener" data-cur-action={`新标签打开：${p.title}`}>
-                新标签打开 <Icon name="arrow-up-right" size={15} />
-              </a>
-              <a class="btn btn-ghost" href={href(p.path)}>
-                当前页打开
-              </a>
+    <!-- 页签 1：光标取景框 -->
+    <section class="lab-pane is-active" data-lab-pane="cursor" role="tabpanel" aria-label="光标取景框">
+      <div class="container lab-page">
+        <p class="kicker"><span class="kicker-num">01</span> Viewfinder Cursor</p>
+        <h1 class="page-title lab-title">光标取景框 · 全站实时同款</h1>
+        <p class="page-sub lab-sub">
+          你在正式页面看到的已经是这套光标（不是只在实验里能玩）。本页把三类对象并排摆好，方便你对比手感差异。
+        </p>
+
+        <div class="lab-rules">
+          <div class="lab-rule is-a">
+            <span class="lr-tag">A 类 · 真可执行</span>
+            <strong>按钮 / 详情跳转 / 可点大图</strong>
+            <p>悬停轻虚线；按住虚线闭合成细实线绿框，左上角沿角标长出同线宽细勾；原地松手崩解为 4 段细线头飞散再收回绿框，随后跳转。</p>
+          </div>
+          <div class="lab-rule is-b">
+            <span class="lr-tag">B 类 · 目录锚点</span>
+            <strong>左侧目录 / 页内跳转</strong>
+            <p>只给细虚线与轻微收拢。绝不出勾、绝不播崩解，点击立即原生滚动，不拖慢阅读节奏。</p>
+          </div>
+          <div class="lab-rule is-c">
+            <span class="lr-tag">C 类 · 纯展示</span>
+            <strong>文本 / 01–04 展示卡 / 数据块</strong>
+            <p>不弹行动标签。按住直接变白，松开恢复原样，绝不出勾也不放粒子。</p>
+          </div>
+        </div>
+
+        <div class="lab-cursor-grid">
+          <div class="lc-col">
+            <h2 class="lc-h">A · 可执行行动（试一试）</h2>
+            <div class="lc-box" data-fast-click="off">
+              <div class="lc-row">
+                <a class="btn btn-primary" href={href('/works/')}>查看全部作品 <Icon name="arrow-right" size={14} /></a>
+                <button type="button" class="btn btn-ghost" data-lab-toast="原地按钮已触发（动作立即执行）">原地交互按钮</button>
+              </div>
+              <div class="lc-row">
+                <a class="btn btn-ghost" href={href('/work/sunset/')}>站内跳转 · 细线勾 + 崩解后进入详情</a>
+                <a class="btn btn-ghost" href="https://github.com/a7T7o" target="_blank" rel="noopener">新标签外链 · 立即打开</a>
+              </div>
+              <p class="lc-hint" data-cur-action="提示标签">鼠标放在这段文字上：带显式动作标签的可交互演示区。</p>
             </div>
-          </article>
-        ))
-      }
-    </div>
 
-    <div class="pv-note-card" style="margin-top:26px;">
-      <strong>取景框通用规则：</strong>鼠标在网页内移动时会出现绿色小方框，<strong>系统鼠标一直在、不会消失</strong>；鼠标移出浏览器窗口后取景框立即收起，恢复纯原生鼠标。
-    </div>
+            <h2 class="lc-h" style="margin-top:22px;">B · 目录锚点（不出勾、立即滚动）</h2>
+            <nav class="side-nav lc-nav" aria-label="演示目录">
+              <a href="#lc-sec-a">项目概览目录项 01</a>
+              <a href="#lc-sec-b">核心设计目录项 02</a>
+              <a href="#lc-sec-c">验证与落地目录项 03</a>
+            </nav>
+            <div class="lc-anchor-targets">
+              <h3 id="lc-sec-a">目录锚点段落 01</h3>
+              <p>点上方目录链接观察：取景框只呈细虚线轻收，不出勾也不延迟滚动。</p>
+              <h3 id="lc-sec-b">目录锚点段落 02</h3>
+              <p>长按不跳、原地松手跳只对普通链接生效；锚点目录保持原生即时跳转。</p>
+              <h3 id="lc-sec-c">目录锚点段落 03</h3>
+              <p>按住链接后拖动鼠标超过 8px 再松手：按压态取消，松手绝不跳转。</p>
+            </div>
+          </div>
+
+          <div class="lc-col">
+            <h2 class="lc-h">C · 不可点击内容（按住变白）</h2>
+            <div class="lc-inert-cards">
+              <div class="home-games-line" style="margin:0;">
+                <span class="home-games-line-num">01</span>
+                <strong>长期留在同一套系统里</strong>
+                <p>首页 01–04 这类展示线索卡属于纯展示：悬停不弹行动标签，按住角标直接变白，绝对没有勾。</p>
+              </div>
+              <div class="lc-fact">
+                <b>3 点火籽 / 回合</b>
+                <span>数据展示块同样属于 C 类，按住变白无勾</span>
+              </div>
+              <p class="lc-p">这是一段普通正文。鼠标放上来细框贴合文字段落，按住左键四角与框线变白表示“点它不会跳转”。</p>
+            </div>
+
+            <h2 class="lc-h" style="margin-top:22px;">可点大图（点击直接放大）</h2>
+            <div class="lc-imgs">
+              <figure class="lc-fig">
+                <img src={href('/media/cat-hero/01.webp')} alt="猫咪英雄备战画面" loading="lazy" width="1280" height="800" />
+                <figcaption>单击图片直接弹出大图预览</figcaption>
+              </figure>
+              <figure class="lc-fig">
+                <img src={href('/media/sunset/cover.webp')} alt="Sunset 实机画面" loading="lazy" width="1600" height="900" />
+                <figcaption>支持 Esc 关闭与点击空白关闭</figcaption>
+              </figure>
+            </div>
+          </div>
+        </div>
+
+        <div class="lab-live" aria-live="polite">
+          <span class="lab-live-dot"></span>
+          <span data-lab-log>就绪 · 在上方任意目标上按住鼠标，观察「勾 / 白 / 虚线」三态差异</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 页签 2：交互小游戏 -->
+    <section class="lab-pane" data-lab-pane="game" role="tabpanel" aria-label="交互小游戏" hidden>
+      <div class="container lab-page">
+        <p class="kicker"><span class="kicker-num">02</span> Mini Interaction</p>
+        <h1 class="page-title lab-title">开垦一日 · 30 秒农场循环挑战</h1>
+        <p class="page-sub lab-sub">
+          把《Sunset》「开垦 → 播种 → 浇水 → 收获」四拍循环浓缩成一局 30 秒的节奏小游戏。可以鼠标点工具再点地块，也可以按键盘 1–4 后直接点地。
+        </p>
+
+        <div class="farm-wrap" data-farm>
+          <div class="farm-top">
+            <div class="farm-stats">
+              <div class="farm-stat"><span>剩余时间</span><b data-farm-time>30.0s</b></div>
+              <div class="farm-stat"><span>收获得分</span><b data-farm-score>0</b></div>
+              <div class="farm-stat"><span>连击</span><b data-farm-combo>0</b></div>
+              <div class="farm-stat"><span>已收获</span><b data-farm-count>0</b></div>
+            </div>
+            <div class="farm-controls-top">
+              <button type="button" class="btn btn-ghost btn-sm" data-farm-sound aria-pressed="true">音效：开</button>
+              <button type="button" class="btn btn-ghost btn-sm" data-farm-restart>重新开始</button>
+            </div>
+          </div>
+
+          <div class="farm-timebar"><i data-farm-bar></i></div>
+
+          <div class="farm-tools" role="group" aria-label="选择农具">
+            <button type="button" class="farm-tool is-active" data-farm-tool="till">
+              <kbd>1</kbd>
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M14 4l6 6-4 4-6-6zM10 10L4 16l4 4 6-6"/></svg>
+              <span>开垦</span><small>荒地 → 耕地</small>
+            </button>
+            <button type="button" class="farm-tool" data-farm-tool="seed">
+              <kbd>2</kbd>
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6"><ellipse cx="12" cy="12" rx="4" ry="7" transform="rotate(30 12 12)"/><path d="M10 8l4 8"/></svg>
+              <span>播种</span><small>耕地 → 种子</small>
+            </button>
+            <button type="button" class="farm-tool" data-farm-tool="water">
+              <kbd>3</kbd>
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3c4 5.5 6 8.5 6 11a6 6 0 0 1-12 0c0-2.5 2-5.5 6-11z"/></svg>
+              <span>浇水</span><small>浇水后 2.4s 成熟</small>
+            </button>
+            <button type="button" class="farm-tool" data-farm-tool="harvest">
+              <kbd>4</kbd>
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 21V4M12 12c-4 0-6-3-6-6 4 0 6 3 6 6zm0 4c4 0 6-3 6-6-4 0-6 3-6 6z"/></svg>
+              <span>收获</span><small>成熟麦穗 +10 起</small>
+            </button>
+          </div>
+
+          <div class="farm-board-box">
+            <div class="farm-grid" data-farm-grid aria-label="农田地块（共 24 格）"></div>
+
+            <!-- 开局 / 结算覆盖卡 -->
+            <div class="farm-overlay" data-farm-overlay>
+              <div class="farm-card">
+                <span class="farm-card-kicker">SUNSET LOOP · 30 SECONDS</span>
+                <h2 data-farm-title>开垦 → 播种 → 浇水 → 收获</h2>
+                <p data-farm-desc>
+                  每格荒地依次完成「开垦、播种、浇水」三步后，2.4 秒自然成熟。及时收获得分；连续完成有效操作累积连击加成，点错格子连击归零。
+                </p>
+                <div class="farm-best" data-farm-best hidden></div>
+                <button type="button" class="btn btn-primary farm-start-btn" data-farm-start>开始 30 秒挑战</button>
+                <a class="farm-link" href={href('/work/sunset/')}>查看《Sunset》完整农场系统设计说明 →</a>
+              </div>
+            </div>
+          </div>
+
+          <p class="farm-tip">提示：不浇水只播种不会生长；作物成熟后再点收获，成熟前点收获会被判定为无效操作。鼠标移入地块时也会用细线框提示「当前农具在这一格能不能用」。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 页签 3：完整主页叙事 -->
+    <section class="lab-pane" data-lab-pane="home" role="tabpanel" aria-label="完整主页叙事" hidden>
+      <div class="hs-page">
+        <section class="hs-cover" aria-labelledby="hs-title">
+          <div class="container hs-cover-inner">
+            <div class="hs-cover-grid">
+              <div class="hs-cover-main">
+                <p class="hs-eyebrow">李京涛 · 游戏策划 / 系统与交互设计</p>
+                <h1 id="hs-title" class="hs-title">把想法拆成规则，<br />再做成能走进去的地方。</h1>
+                <p class="hs-lead">
+                  我是李京涛，计算机科学与技术专业在读，曾在腾讯光子工作室群参与在研 AI 原生 RPG 的 NPC 记忆、动态日程与场景交互设计。业余独立做了六个游戏项目——从 Unity 生活模拟 RPG 到 UE5 战斗解谜，再到打开网页就能玩的策略卡牌与 3D 班组护送。
+                </p>
+                <div class="hs-cover-actions">
+                  <button type="button" class="btn btn-primary hs-btn-lg" data-hs-next>
+                    向下查看精选项目 <Icon name="arrow-down" size={17} />
+                  </button>
+                  <a class="btn btn-ghost hs-btn-lg" href={href('/resume/')}>
+                    查看个人简历 <Icon name="arrow-right" size={16} />
+                  </a>
+                </div>
+              </div>
+              <aside class="hs-cover-card" aria-label="个人概览数据">
+                <div class="hs-metric-row">
+                  <div><b>6</b><span>独立游戏项目</span></div>
+                  <div><b>3</b><span>网页直接试玩项目</span></div>
+                </div>
+                <div class="hs-metric-row">
+                  <div><b>{GAME_GENRE_COUNT}</b><span>游戏品类经历</span></div>
+                  <div><b>{ARCHIVE_TOTAL}</b><span>策划案与拆解 PDF</span></div>
+                </div>
+                <p class="hs-card-note">约 {GAME_TOTAL_HOURS.toLocaleString('en-US')} 小时有记录游玩 · {ARCHIVE_TOTAL_PAGES} 页设计文档</p>
+              </aside>
+            </div>
+
+            <button type="button" class="hs-scroll-cue" data-hs-next aria-label="向下滚动进入精选项目">
+              <span class="hs-mouse-icon"><i></i></span>
+              <span>往下滚动，以产品介绍式展开作品与游戏经历</span>
+            </button>
+          </div>
+        </section>
+
+        <section class="hs-act hs-act-work" id="hs-work" aria-labelledby="hs-work-title">
+          <div class="container">
+            <div class="hs-act-head" data-hs-reveal="curtain">
+              <p class="kicker"><span class="kicker-num">01</span> Selected Projects</p>
+              <h2 id="hs-work-title" class="hs-act-title">精选项目</h2>
+              <p class="hs-act-desc">六个独立设计与开发的项目。每张卡片都可以「查看详情（说明）」「查看仓库」或直接试玩、观看视频。</p>
+            </div>
+            <div class="hs-proj-grid" data-hs-reveal="rise">
+              {FEATURED_PROJECTS.map((p) => (
+                <article class="hs-proj-card">
+                  <a class="hs-proj-media" href={href(`/work/${p.slug}/`)}>
+                    <img src={href(p.images[0].file)} srcset={imageSrcSet(p.images[0].file, p.images[0].width)} alt={p.images[0].alt} width={p.images[0].width} height={p.images[0].height} loading="lazy" decoding="async" />
+                  </a>
+                  <div class="hs-proj-body">
+                    <span class="hs-proj-meta">{p.typeShort} · {p.periodShort}</span>
+                    <h3>{p.name}</h3>
+                    <p>{p.summary}</p>
+                    <div class="hs-proj-actions">
+                      <a class="btn btn-primary btn-sm" href={href(`/work/${p.slug}/`)}>查看详情</a>
+                      <a class="btn btn-ghost btn-sm" href={getRepoUrl(p)} target="_blank" rel="noopener">查看仓库</a>
+                      {p.playUrl && <a class="btn btn-ghost btn-sm" href={p.playUrl} target="_blank" rel="noopener">立即去玩</a>}
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section class="hs-act hs-act-games" id="hs-games" aria-labelledby="hs-games-title">
+          <div class="container">
+            <div class="hs-act-head" data-hs-reveal="slide-left">
+              <p class="kicker"><span class="kicker-num">02</span> Play Log</p>
+              <h2 id="hs-games-title" class="hs-act-title">游戏经历</h2>
+              <p class="hs-act-desc">详细记录了 {GAME_TOTAL_TITLES} 款游戏，按 {GAME_GENRE_COUNT} 个品类整理，覆盖时长、段位与长期玩法线索。</p>
+            </div>
+            <div class="hs-games-lines" data-hs-reveal="slide-left">
+              {GAME_READINGS.map((r) => (
+                <article class="hs-game-card">
+                  <span class="hs-g-no">{r.no}</span>
+                  <h3>{r.title}</h3>
+                  <p>{r.text}</p>
+                </article>
+              ))}
+            </div>
+            <div style="margin-top:24px;" data-hs-reveal="rise">
+              <a class="btn btn-ghost" href={href('/games/')}>查看完整游戏经历 <Icon name="arrow-up-right" size={15} /></a>
+            </div>
+          </div>
+        </section>
+
+        <section class="hs-act hs-act-end" id="hs-archive" aria-labelledby="hs-archive-title">
+          <div class="container">
+            <div class="hs-end-box" data-hs-reveal="zoom-soft">
+              <h2 id="hs-archive-title" class="hs-act-title">设计与档案</h2>
+              <p class="hs-act-desc">{ARCHIVE_TOTAL} 份 PDF、{ARCHIVE_TOTAL_PAGES} 页，全部支持站内预览；简历与联系方式也可以直接查看。</p>
+              <div class="hs-cover-actions" style="margin-top:24px;">
+                <a class="btn btn-primary hs-btn-lg" href={href('/archive/')}>浏览全部设计档案 <Icon name="arrow-up-right" size={15} /></a>
+                <a class="btn btn-ghost hs-btn-lg" href={href('/resume/')}>查看简历 <Icon name="arrow-right" size={15} /></a>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- 页签 4：设计与排版对照（设计档案换序 + 简历阅读版） -->
+    <section class="lab-pane" data-lab-pane="compare" role="tabpanel" aria-label="设计与排版对照" hidden>
+      <div class="container lab-page">
+        <p class="kicker"><span class="kicker-num">04</span> Layout & Order</p>
+        <h1 class="page-title lab-title">设计档案换序 · 简历阅读版对照</h1>
+        <p class="page-sub lab-sub">
+          之前这两个实验已经落到正式页面。这里保留一套可现场操作的对照演示，方便你核对换序手感和排版规则。
+        </p>
+
+        <div class="cmp-block">
+          <div class="cmp-head">
+            <div>
+              <h2>设计档案 · 上下换序演示</h2>
+              <p>点右侧「策划案 / 游戏拆解」按钮只换顺序、不删内容，条目往上顶、往下挤并滚回列表顶部；点整行打开在线 PDF 预览。</p>
+            </div>
+            <a class="btn btn-ghost btn-sm" href={href('/archive/')}>去正式设计档案页 <Icon name="arrow-up-right" size={13} /></a>
+          </div>
+
+          <div class="cmp-archive-grid">
+            <nav class="side-nav cmp-side-nav" aria-label="演示排序切换">
+              <span class="ar-side-label">排序（上下换序）</span>
+              <button type="button" class="ar-side-btn is-current" data-cmp-order="策划案" aria-pressed="true">策划案</button>
+              <button type="button" class="ar-side-btn" data-cmp-order="游戏拆解" aria-pressed="false">游戏拆解</button>
+            </nav>
+            <div class="cmp-doc-list" data-cmp-docs>
+              {demoDocs.map((doc) => (
+                <button
+                  type="button"
+                  class="cmp-doc-row"
+                  data-cmp-group={doc.group}
+                  data-pdf-open
+                  data-pdf-title={doc.title}
+                  data-pdf-src={href(doc.file)}
+                  data-pdf-preview={href('/files/previews/' + doc.file.replace(/^files\//, '').replace(/\.pdf$/i, '') + '/')}
+                  data-pdf-pages="2"
+                >
+                  <span class="cmp-doc-badge">{doc.group}</span>
+                  <span class="cmp-doc-title">{doc.title}</span>
+                  <span class="cmp-doc-act">在线预览 <Icon name="arrow-up-right" size={13} /></span>
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <div class="cmp-block" style="margin-top:28px;">
+          <div class="cmp-head">
+            <div>
+              <h2>简历阅读版 · 排版规则核对</h2>
+              <p>正式简历已还原 PDF 原稿全部母标题与子项、彻底去掉 GitHub 裸链接；「查看详情」统一放在每个项目标题行的中间位置；预览 PDF 点下立即显示低清占位，高清原图空闲预取无感替换。</p>
+            </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <a class="btn btn-primary btn-sm" href={href('/resume/')}>打开正式简历页 <Icon name="arrow-right" size={14} /></a>
+              <button type="button" class="btn btn-ghost btn-sm" data-pdf-open data-pdf-title="李京涛 · 简历" data-pdf-src={href('files/resume/li-jingtao-resume.pdf')} data-pdf-preview={href('/files/previews/resume/li-jingtao-resume/')} data-pdf-pages="2">弹窗预览简历 PDF</button>
+            </div>
+          </div>
+          <div class="cmp-resume-rules">
+            <div><b>无裸链接</b><span>所有作品入口一律为按钮，不直接铺网址文本</span></div>
+            <div><b>标题行中置跳转</b><span>「查看详情」在标题右侧、日期左侧的居中空白位</span></div>
+            <div><b>PDF 原稿全量层级</b><span>4 个项目与实习经历的母标题与子项逐字对齐 PDF</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
   </div>
-</PreviewLayout>
+</LabLayout>
+
+<style is:global>
+  /* ================= Lab 全局页签与骨架 ================= */
+  .lab-topbar {
+    position: sticky;
+    top: 68px;
+    z-index: 45;
+    background: rgba(12, 14, 17, 0.94);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line);
+  }
+  .lab-topbar-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-height: 56px;
+  }
+  .lab-brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    white-space: nowrap;
+  }
+  .lab-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+  .lab-brand-name { font-size: 14px; font-weight: 600; color: var(--ink); }
+  .lab-brand-sub { font-family: var(--font-mono); font-size: 11.5px; color: var(--ink-3); }
+  .lab-tabs {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px;
+    border-radius: 11px;
+    background: rgba(255, 255, 255, 0.035);
+    border: 1px solid var(--line);
+    overflow-x: auto;
+  }
+  .lab-tab {
+    padding: 7px 14px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--ink-3);
+    font-size: 13.5px;
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: color 160ms ease, background-color 160ms ease;
+  }
+  .lab-tab:hover { color: var(--ink); }
+  .lab-tab.is-active { background: var(--accent); color: #0c0e08; }
+  .lab-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 13px;
+    color: var(--ink-3);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .lab-back:hover { color: var(--accent); }
+  .lab-pane[hidden] { display: none !important; }
+  .lab-page { padding-top: 36px; padding-bottom: 72px; }
+  .lab-title { margin-top: 12px; font-size: clamp(28px, 3.2vw, 42px); }
+  .lab-sub { margin-top: 12px; max-width: 78ch; font-size: 15px; line-height: 1.85; }
+
+  /* 页签 1：光标 */
+  .lab-rules {
+    margin-top: 24px;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .lab-rule {
+    padding: 18px 20px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: rgba(20, 23, 27, 0.6);
+  }
+  .lab-rule.is-a { border-color: rgba(200, 238, 88, 0.32); }
+  .lr-tag { font-family: var(--font-mono); font-size: 11.5px; color: var(--accent); }
+  .lab-rule.is-c .lr-tag { color: var(--ink-3); }
+  .lab-rule strong { display: block; margin-top: 8px; font-size: 16px; color: var(--ink); }
+  .lab-rule p { margin-top: 8px; font-size: 13.5px; line-height: 1.75; color: var(--ink-3); }
+
+  .lab-cursor-grid {
+    margin-top: 26px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 28px;
+  }
+  .lc-h { font-size: 17px; color: var(--ink); margin-bottom: 12px; }
+  .lc-box {
+    padding: 20px;
+    border: 1px solid var(--line-2);
+    border-radius: 14px;
+    background: rgba(20, 23, 27, 0.55);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .lc-row { display: flex; flex-wrap: wrap; gap: 10px; }
+  .lc-hint { font-size: 13px; color: var(--accent); }
+  .lc-nav {
+    display: flex;
+    flex-direction: column;
+    padding-left: 16px;
+    border-left: 1px solid var(--line);
+  }
+  .lc-nav a {
+    position: relative;
+    padding: 8px 0;
+    font-size: 14.5px;
+    color: var(--ink-3);
+    text-decoration: none;
+  }
+  .lc-nav a:hover, .lc-nav a.is-current { color: var(--accent); }
+  .lc-anchor-targets { margin-top: 14px; }
+  .lc-anchor-targets h3 { margin-top: 16px; font-size: 15px; color: var(--ink-2); scroll-margin-top: 160px; }
+  .lc-anchor-targets p { margin-top: 4px; font-size: 13.5px; color: var(--ink-3); line-height: 1.8; }
+  .lc-inert-cards { display: flex; flex-direction: column; gap: 14px; }
+  .lc-fact {
+    padding: 14px 18px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.02);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .lc-fact b { font-size: 15px; color: var(--ink); }
+  .lc-fact span, .lc-p { font-size: 13.5px; color: var(--ink-3); line-height: 1.8; }
+  .lc-imgs { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .lc-fig {
+    margin: 0;
+    border: 1px solid var(--line-2);
+    border-radius: 12px;
+    overflow: hidden;
+    background: var(--bg-elev, #12151a);
+  }
+  .lc-fig img { display: block; width: 100%; height: 130px; object-fit: cover; cursor: pointer; }
+  .lc-fig figcaption { padding: 8px 10px; font-size: 12px; color: var(--ink-3); }
+  .lab-live {
+    margin-top: 26px;
+    padding: 13px 16px;
+    border-radius: 10px;
+    border: 1px solid rgba(200, 238, 88, 0.25);
+    background: rgba(14, 18, 12, 0.85);
+    font-size: 13px;
+    color: var(--accent);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .lab-live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); flex: none; }
+
+  /* 页签 2：农场小游戏 */
+  .farm-wrap {
+    margin-top: 24px;
+    max-width: 880px;
+    border: 1px solid var(--line-2);
+    border-radius: 18px;
+    background: #0e1115;
+    padding: 22px;
+  }
+  .farm-top { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .farm-stats { display: flex; flex-wrap: wrap; gap: 24px; }
+  .farm-stat { display: flex; flex-direction: column; gap: 4px; }
+  .farm-stat span { font-size: 11.5px; color: var(--ink-3); }
+  .farm-stat b { font-family: var(--font-mono); font-size: 24px; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .farm-controls-top { display: flex; gap: 8px; }
+  .farm-timebar { margin-top: 16px; height: 3px; border-radius: 3px; background: rgba(255, 255, 255, 0.07); overflow: hidden; }
+  .farm-timebar i { display: block; height: 100%; width: 100%; background: var(--accent); transition: width 90ms linear; }
+
+  .farm-tools {
+    margin-top: 18px;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .farm-tool {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    padding: 12px 14px;
+    border-radius: 11px;
+    border: 1px solid var(--line-2);
+    background: rgba(255, 255, 255, 0.02);
+    color: var(--ink-2);
+    cursor: pointer;
+    text-align: left;
+    transition: border-color 150ms ease, background-color 150ms ease, color 150ms ease;
+  }
+  .farm-tool:hover { border-color: rgba(200, 238, 88, 0.4); color: var(--ink); }
+  .farm-tool.is-active {
+    border-color: var(--accent);
+    background: rgba(200, 238, 88, 0.1);
+    color: var(--accent);
+  }
+  .farm-tool kbd {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .farm-tool span { font-size: 14.5px; font-weight: 600; margin-top: 2px; }
+  .farm-tool small { font-size: 11.5px; color: var(--ink-3); }
+
+  .farm-board-box { position: relative; margin-top: 18px; }
+  .farm-grid {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 10px;
+    padding: 16px;
+    border-radius: 14px;
+    background: #090b0e;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+  }
+  .farm-cell {
+    position: relative;
+    aspect-ratio: 1 / 1;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: #15120f;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background-color 180ms ease, border-color 180ms ease, transform 120ms ease;
+  }
+  .farm-cell:active { transform: scale(0.96); }
+  .farm-cell[data-state="tilled"] {
+    background: #2a2018;
+    border-color: rgba(176, 130, 86, 0.38);
+    background-image: repeating-linear-gradient(0deg, transparent, transparent 7px, rgba(0,0,0,0.22) 7px, rgba(0,0,0,0.22) 9px);
+  }
+  .farm-cell[data-state="seeded"] { background: #2f2419; border-color: rgba(196, 155, 96, 0.5); }
+  .farm-cell[data-state="growing"] { background: #172b22; border-color: rgba(110, 196, 150, 0.4); }
+  .farm-cell[data-state="ripe"] {
+    background: #2d2b14;
+    border-color: rgba(232, 198, 78, 0.78);
+    box-shadow: inset 0 0 0 1px rgba(232, 198, 78, 0.25);
+  }
+  .farm-cell svg { width: 52%; height: 52%; pointer-events: none; }
+  .farm-cell .cell-grow-ring {
+    position: absolute;
+    left: 8px;
+    right: 8px;
+    bottom: 6px;
+    height: 2px;
+    background: rgba(255, 255, 255, 0.12);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .farm-cell .cell-grow-ring i { display: block; height: 100%; background: #7fd89f; width: 0%; }
+  /* 悬停地块：当前农具可用显绿虚线，不可用显白虚线 */
+  .farm-cell.is-ok-hover { outline: 1.5px dashed rgba(200, 238, 88, 0.75); outline-offset: 2px; }
+  .farm-cell.is-no-hover { outline: 1.5px dashed rgba(255, 255, 255, 0.5); outline-offset: 2px; }
+  .farm-pop {
+    position: absolute;
+    left: 50%;
+    top: 30%;
+    transform: translate(-50%, 0);
+    font-family: var(--font-mono);
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--accent);
+    pointer-events: none;
+    animation: farm-pop-up 620ms ease-out forwards;
+  }
+  @keyframes farm-pop-up {
+    0% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+    100% { opacity: 0; transform: translate(-50%, -32px) scale(1.15); }
+  }
+
+  .farm-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    border-radius: 14px;
+    background: rgba(9, 11, 14, 0.88);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+  }
+  .farm-overlay[hidden] { display: none; }
+  .farm-card { max-width: 460px; text-align: center; }
+  .farm-card-kicker { font-family: var(--font-mono); font-size: 11.5px; letter-spacing: 0.1em; color: var(--accent); }
+  .farm-card h2 { margin-top: 12px; font-size: 24px; color: var(--ink); }
+  .farm-card p { margin-top: 12px; font-size: 14px; line-height: 1.85; color: var(--ink-2); }
+  .farm-best { margin-top: 12px; font-family: var(--font-mono); font-size: 13px; color: var(--accent); }
+  .farm-start-btn { margin-top: 20px; min-height: 46px; padding: 0 28px; }
+  .farm-link { display: block; margin-top: 16px; font-size: 12.5px; color: var(--ink-3); text-decoration: none; }
+  .farm-link:hover { color: var(--accent); }
+  .farm-tip { margin-top: 14px; font-size: 12.5px; color: var(--ink-3); line-height: 1.8; }
+
+  /* 页签 3：主页叙事动效 */
+  .hs-cover {
+    min-height: calc(100vh - 124px);
+    display: flex;
+    align-items: center;
+    padding: 48px 0 64px;
+    border-bottom: 1px solid var(--line);
+    background: #0b0d10;
+  }
+  .hs-cover-inner { display: flex; flex-direction: column; justify-content: center; min-height: calc(100vh - 220px); }
+  .hs-cover-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(280px, 0.8fr); gap: 48px; align-items: center; }
+  .hs-eyebrow { font-family: var(--font-mono); font-size: 13px; color: var(--accent); letter-spacing: 0.06em; }
+  .hs-title { margin-top: 20px; font-family: var(--font-display); font-weight: 700; font-size: clamp(34px, 4.4vw, 62px); line-height: 1.24; }
+  .hs-lead { margin-top: 22px; max-width: 64ch; font-size: 16px; line-height: 1.95; color: var(--ink-2); }
+  .hs-cover-actions { margin-top: 30px; display: flex; flex-wrap: wrap; gap: 12px; }
+  .hs-btn-lg { min-height: 48px; padding: 0 22px; font-size: 15px; }
+  .hs-cover-card { padding: 26px; border: 1px solid rgba(200, 238, 88, 0.24); border-radius: 20px; background: linear-gradient(180deg, rgba(200, 238, 88, 0.05), rgba(17, 20, 15, 0.6)); }
+  .hs-metric-row { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; padding-bottom: 18px; margin-bottom: 18px; border-bottom: 1px solid rgba(241, 239, 233, 0.1); }
+  .hs-metric-row:last-of-type { margin-bottom: 0; }
+  .hs-metric-row b { display: block; font-size: 38px; font-weight: 600; color: var(--ink); line-height: 1; }
+  .hs-metric-row span { display: block; margin-top: 8px; font-size: 12.5px; color: var(--ink-3); }
+  .hs-card-note { margin-top: 14px; font-size: 12.5px; color: var(--ink-3); }
+  .hs-scroll-cue {
+    margin-top: auto;
+    padding: 36px 0 0;
+    background: transparent;
+    border: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--ink-3);
+    font-size: 13px;
+    cursor: pointer;
+    align-self: flex-start;
+  }
+  .hs-scroll-cue:hover { color: var(--accent); }
+  .hs-mouse-icon { width: 20px; height: 30px; border: 1.5px solid currentColor; border-radius: 11px; display: inline-flex; justify-content: center; padding-top: 5px; }
+  .hs-mouse-icon i { width: 3px; height: 6px; border-radius: 2px; background: currentColor; animation: hs-wheel 1.8s ease-in-out infinite; }
+  @keyframes hs-wheel { 0%, 100% { transform: translateY(0); opacity: 1; } 60% { transform: translateY(8px); opacity: 0.3; } }
+
+  .hs-act { padding: 76px 0; border-bottom: 1px solid var(--line); overflow: hidden; }
+  .hs-act-title { margin-top: 12px; font-family: var(--font-display); font-size: clamp(30px, 3.6vw, 48px); font-weight: 700; }
+  .hs-act-desc { margin-top: 12px; max-width: 64ch; font-size: 15px; color: var(--ink-2); line-height: 1.85; }
+  .hs-act-head { margin-bottom: 26px; }
+  .hs-proj-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+  .hs-proj-card { border: 1px solid var(--line-2); border-radius: 16px; overflow: hidden; background: #101216; }
+  .hs-proj-media { display: block; aspect-ratio: 16/9; overflow: hidden; }
+  .hs-proj-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .hs-proj-body { padding: 18px 20px 22px; }
+  .hs-proj-meta { font-size: 12px; color: var(--ink-3); font-family: var(--font-mono); }
+  .hs-proj-body h3 { margin-top: 8px; font-family: var(--font-display); font-size: 22px; font-weight: 700; }
+  .hs-proj-body p { margin-top: 8px; font-size: 14px; color: var(--ink-2); line-height: 1.8; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .hs-proj-actions { margin-top: 16px; display: flex; flex-wrap: wrap; gap: 8px; }
+  .hs-games-lines { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+  .hs-game-card { padding: 22px 24px; border: 1px solid var(--line-2); border-radius: 16px; background: #101216; }
+  .hs-g-no { font-family: var(--font-mono); font-size: 12px; color: var(--accent); }
+  .hs-game-card h3 { margin-top: 8px; font-family: var(--font-display); font-size: 20px; font-weight: 700; }
+  .hs-game-card p { margin-top: 8px; font-size: 14px; color: var(--ink-2); line-height: 1.85; }
+  .hs-end-box { padding: 40px 32px; border: 1px solid var(--line-2); border-radius: 22px; text-align: center; background: #101311; }
+  .hs-end-box .hs-act-desc { margin-left: auto; margin-right: auto; }
+  .hs-end-box .hs-cover-actions { justify-content: center; }
+
+  [data-hs-reveal] {
+    opacity: 0;
+    transition: opacity 850ms cubic-bezier(0.16, 1, 0.3, 1), transform 950ms cubic-bezier(0.16, 1, 0.3, 1), filter 850ms ease;
+  }
+  [data-hs-reveal='curtain'] { transform: translateY(36px) scale(0.985); filter: blur(6px); }
+  [data-hs-reveal='rise'] { transform: translateY(48px); }
+  [data-hs-reveal='slide-left'] { transform: translateX(56px); }
+  [data-hs-reveal='zoom-soft'] { transform: scale(0.95); filter: blur(4px); }
+  [data-hs-reveal].is-in { opacity: 1; transform: none; filter: blur(0); }
+
+  /* 页签 4：对照 */
+  .cmp-block { margin-top: 24px; padding: 24px; border: 1px solid var(--line-2); border-radius: 16px; background: rgba(20, 23, 27, 0.55); }
+  .cmp-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 18px; flex-wrap: wrap; margin-bottom: 20px; }
+  .cmp-head h2 { font-size: 19px; color: var(--ink); }
+  .cmp-head p { margin-top: 6px; font-size: 13.5px; color: var(--ink-3); max-width: 68ch; line-height: 1.8; }
+  .cmp-archive-grid { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 24px; align-items: start; }
+  .cmp-side-nav { display: flex; flex-direction: column; padding-left: 16px; border-left: 1px solid var(--line); }
+  .ar-side-label { font-size: 11.5px; color: var(--ink-3); margin: 10px 0 6px; display: block; }
+  .ar-side-btn {
+    position: relative;
+    text-align: left;
+    background: transparent;
+    border: 0;
+    padding: 8px 0;
+    color: var(--ink-3);
+    font-size: 15px;
+    cursor: pointer;
+  }
+  .ar-side-btn.is-current { color: var(--accent); }
+  .ar-side-btn.is-current::before { content: ''; position: absolute; left: -17px; top: 50%; transform: translateY(-50%); width: 2px; height: 18px; background: var(--accent); }
+  .cmp-doc-list { display: flex; flex-direction: column; gap: 8px; position: relative; }
+  .cmp-doc-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 13px 16px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: rgba(12, 14, 17, 0.7);
+    color: var(--ink);
+    text-align: left;
+    cursor: pointer;
+    transition: border-color 180ms ease, background-color 180ms ease;
+  }
+  .cmp-doc-row:hover { border-color: rgba(200, 238, 88, 0.42); background: rgba(200, 238, 88, 0.04); }
+  .cmp-doc-badge { font-size: 11.5px; color: var(--accent); font-family: var(--font-mono); white-space: nowrap; }
+  .cmp-doc-title { flex: 1; font-size: 14px; }
+  .cmp-doc-act { font-size: 12px; color: var(--ink-3); display: inline-flex; align-items: center; gap: 4px; }
+  .cmp-resume-rules { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .cmp-resume-rules > div { padding: 14px 16px; border: 1px solid var(--line); border-radius: 10px; }
+  .cmp-resume-rules b { display: block; font-size: 14.5px; color: var(--accent); }
+  .cmp-resume-rules span { display: block; margin-top: 6px; font-size: 12.5px; color: var(--ink-3); line-height: 1.7; }
+
+  @media (max-width: 1080px) {
+    .lab-brand-sub, .lab-brand-name { display: none; }
+  }
+  @media (max-width: 860px) {
+    .lab-topbar { top: 58px; }
+    .lab-topbar-inner { flex-wrap: wrap; padding: 8px 0; gap: 8px; }
+    .lab-tabs { order: 3; width: 100%; }
+    .lab-rules, .lab-cursor-grid, .hs-proj-grid, .hs-games-lines, .cmp-resume-rules { grid-template-columns: 1fr; }
+    .hs-cover-grid { grid-template-columns: 1fr; gap: 26px; }
+    .cmp-archive-grid { grid-template-columns: 1fr; }
+    .farm-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; padding: 10px; }
+    .farm-tools { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+</style>
+
+<script>
+  // ================= Lab 页签管理（唯一活跃页内切换，不新开页面） =================
+  const VALID_TABS = ['cursor', 'game', 'home', 'compare'] as const;
+  type LabTab = (typeof VALID_TABS)[number];
+  const labRoot = document.querySelector<HTMLElement>('[data-lab]');
+  const tabBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-lab-tab]'));
+  const panes = Array.from(document.querySelectorAll<HTMLElement>('[data-lab-pane]'));
+
+  function switchLabTab(key: LabTab, pushHistory = true) {
+    if (!VALID_TABS.includes(key)) key = 'cursor';
+    tabBtns.forEach((b) => {
+      const active = b.dataset.labTab === key;
+      b.classList.toggle('is-active', active);
+      b.setAttribute('aria-selected', String(active));
+    });
+    panes.forEach((p) => {
+      const active = p.dataset.labPane === key;
+      p.hidden = !active;
+      p.classList.toggle('is-active', active);
+    });
+    document.body.dataset.labActiveTab = key;
+    if (pushHistory) {
+      const u = new URL(location.href);
+      u.searchParams.set('tab', key);
+      history.replaceState(null, '', u.toString());
+    }
+    if (key === 'home') {
+      window.scrollTo({ top: 0, behavior: 'auto' });
+      requestAnimationFrame(() => window.dispatchEvent(new Event('lab-home-visible')));
+    } else {
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
+    // 通知小游戏切走暂停/继续
+    window.dispatchEvent(new CustomEvent('lab-tab-change', { detail: { tab: key } }));
+  }
+
+  tabBtns.forEach((b) => b.addEventListener('click', () => switchLabTab((b.dataset.labTab || 'cursor') as LabTab)));
+  const initialTab = new URL(location.href).searchParams.get('tab') as LabTab | null;
+  if (initialTab && VALID_TABS.includes(initialTab)) switchLabTab(initialTab, false);
+  window.addEventListener('popstate', () => {
+    const t = new URL(location.href).searchParams.get('tab') as LabTab | null;
+    switchLabTab(t && VALID_TABS.includes(t) ? t : 'cursor', false);
+  });
+  (window as unknown as { __labSwitch?: (t: string) => void }).__labSwitch = (t: string) => switchLabTab(t as LabTab);
+
+  // ================= 页签 1：光标日志与目录演示 =================
+  const logEl = document.querySelector<HTMLElement>('[data-lab-log]');
+  const logLines: string[] = [];
+  const pushLog = (s: string) => {
+    logLines.unshift(s);
+    if (logLines.length > 3) logLines.length = 3;
+    if (logEl) logEl.textContent = logLines.join('　·　');
+  };
+  window.addEventListener('cur-release-burst', (ev) => {
+    const label = (ev as CustomEvent).detail?.label || '行动';
+    pushLog(`崩解反馈：「${label}」细线锁定 + 细线勾 → 4 段线头飞散`);
+  });
+  document.querySelectorAll<HTMLElement>('[data-lab-toast]').forEach((b) => {
+    b.addEventListener('click', () => pushLog(b.getAttribute('data-lab-toast') || '已执行'));
+  });
+  const lcNavLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('.lc-nav a'));
+  lcNavLinks.forEach((a) => a.addEventListener('click', () => {
+    lcNavLinks.forEach((x) => x.classList.toggle('is-current', x === a));
+    pushLog('B 类目录点击：仅细虚线轻收，不出勾、立即滚动');
+  }));
+  const lcNavContainer = document.querySelector<HTMLElement>('.lab-pane[data-lab-pane="cursor"]');
+  if (lcNavContainer) {
+    lcNavContainer.addEventListener('pointerover', (e) => {
+      const t = e.target as Element | null;
+      if (!t) return;
+      if (t.closest('.lc-nav a')) pushLog('B 类目录悬停：轻虚线，无勾');
+      else if (t.closest('a.btn, button, [data-cur-action]')) pushLog('A 类行动悬停：虚线吸附，按住出细勾');
+      else if (t.closest('.lc-fact, .home-games-line, .lc-p')) pushLog('C 类展示内容：按住变白，绝无勾');
+    }, { passive: true });
+  }
+
+  // ================= 页签 3：主页叙事入场动效 =================
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const hsItems = Array.from(document.querySelectorAll<HTMLElement>('[data-hs-reveal]'));
+  const hsObserver = new IntersectionObserver((entries) => {
+    if (document.body.dataset.labActiveTab !== 'home') return;
+    entries.forEach((entry) => {
+      const el = entry.target as HTMLElement;
+      if (entry.isIntersecting) el.classList.add('is-in');
+      else if (entry.boundingClientRect.top > window.innerHeight * 0.85) el.classList.remove('is-in');
+    });
+  }, { threshold: 0.1 });
+  hsItems.forEach((el) => {
+    if (reduceMotion) el.classList.add('is-in');
+    else hsObserver.observe(el);
+  });
+  document.querySelectorAll<HTMLElement>('[data-hs-next]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const t = document.getElementById('hs-work');
+      if (!t) return;
+      const y = t.getBoundingClientRect().top + window.scrollY - 130;
+      window.scrollTo({ top: Math.max(0, y), behavior: reduceMotion ? 'auto' : 'smooth' });
+    });
+  });
+
+  // ================= 页签 4：档案换序演示（FLIP 过渡） =================
+  const cmpBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-cmp-order]'));
+  const cmpList = document.querySelector<HTMLElement>('[data-cmp-docs]');
+  cmpBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const order = btn.dataset.cmpOrder;
+      cmpBtns.forEach((b) => {
+        const on = b === btn;
+        b.classList.toggle('is-current', on);
+        b.setAttribute('aria-pressed', String(on));
+      });
+      if (!cmpList) return;
+      const rows = Array.from(cmpList.querySelectorAll<HTMLElement>('.cmp-doc-row'));
+      const first = new Map<Element, DOMRect>();
+      rows.forEach((r) => first.set(r, r.getBoundingClientRect()));
+      const sorted = [...rows].sort((a, b) => (a.dataset.cmpGroup === order ? 0 : 1) - (b.dataset.cmpGroup === order ? 0 : 1));
+      sorted.forEach((r) => cmpList.appendChild(r));
+      sorted.forEach((r) => {
+        const f = first.get(r)!;
+        const l = r.getBoundingClientRect();
+        const dy = f.top - l.top;
+        if (Math.abs(dy) < 1) return;
+        r.animate(
+          [{ transform: `translateY(${dy}px)` }, { transform: 'translateY(0px)' }],
+          { duration: 420, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' },
+        );
+      });
+    });
+  });
+
+  // ================= 页签 2：开垦一日 · 30 秒四拍农场小游戏 =================
+  (() => {
+    const root = document.querySelector<HTMLElement>('[data-farm]');
+    if (!root) return;
+    const grid = root.querySelector<HTMLElement>('[data-farm-grid]')!;
+    const timeEl = root.querySelector<HTMLElement>('[data-farm-time]')!;
+    const scoreEl = root.querySelector<HTMLElement>('[data-farm-score]')!;
+    const comboEl = root.querySelector<HTMLElement>('[data-farm-combo]')!;
+    const countEl = root.querySelector<HTMLElement>('[data-farm-count]')!;
+    const barEl = root.querySelector<HTMLElement>('[data-farm-bar]')!;
+    const overlay = root.querySelector<HTMLElement>('[data-farm-overlay]')!;
+    const titleEl = root.querySelector<HTMLElement>('[data-farm-title]')!;
+    const descEl = root.querySelector<HTMLElement>('[data-farm-desc]')!;
+    const bestEl = root.querySelector<HTMLElement>('[data-farm-best]')!;
+    const startBtn = root.querySelector<HTMLButtonElement>('[data-farm-start]')!;
+    const restartBtn = root.querySelector<HTMLButtonElement>('[data-farm-restart]')!;
+    const soundBtn = root.querySelector<HTMLButtonElement>('[data-farm-sound]')!;
+    const toolBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-farm-tool]'));
+
+    type CellState = 'wild' | 'tilled' | 'seeded' | 'growing' | 'ripe';
+    interface Cell { state: CellState; waterAt: number }
+    const DURATION = 30000;
+    const GROW_MS = 2400;
+
+    let cells: Cell[] = [];
+    let tool = 'till';
+    let running = false;
+    let pausedByTab = false;
+    let startTime = 0;
+    let pauseStart = 0;
+    let pausedAccum = 0;
+    let score = 0;
+    let combo = 0;
+    let maxCombo = 0;
+    let harvested = 0;
+    let rafId = 0;
+    let soundOn = true;
+    let audioCtx: AudioContext | null = null;
+    let bestScore = 0;
+    try { bestScore = Number(localStorage.getItem('lab-farm-best') || '0') || 0; } catch { bestScore = 0; }
+
+    const SVG = {
+      wild: '<svg viewBox="0 0 40 40" fill="none" stroke="#7c7064" stroke-width="1.4"><rect x="7" y="10" width="26" height="22" rx="3" stroke-dasharray="3 3"/><path d="M14 21h12M20 15v12" opacity="0.5"/></svg>',
+      tilled: '<svg viewBox="0 0 40 40" fill="none" stroke="#b9936a" stroke-width="1.6"><path d="M8 14h24M8 21h24M8 28h24" stroke-linecap="round"/><path d="M12 11v18M28 11v18" opacity="0.35"/></svg>',
+      seeded: '<svg viewBox="0 0 40 40" fill="none"><ellipse cx="15" cy="20" rx="3" ry="5" transform="rotate(-20 15 20)" fill="#d7b57d"/><ellipse cx="25" cy="22" rx="3" ry="5" transform="rotate(18 25 22)" fill="#c49b60"/></svg>',
+      growing: '<svg viewBox="0 0 40 40" fill="none" stroke="#7fd89f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 31V15"/><path d="M20 23c-6 0-9-4-9-9 6 0 9 4 9 9z" fill="rgba(127,216,159,0.22)"/><path d="M20 19c6 0 9-4 9-9-6 0-9 4-9 9z" fill="rgba(127,216,159,0.22)"/></svg>',
+      ripe: '<svg viewBox="0 0 40 40" fill="none" stroke="#f0ce52" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 34V7"/><path d="M20 14c-5 0-8-3-8-7 5 0 8 3 8 7zm0 7c-5 0-8-3-8-7 5 0 8 3 8 7zm0-7c5 0 8-3 8-7-5 0-8 3-8 7zm0 7c5 0 8-3 8-7-5 0-8 3-8 7z" fill="rgba(240,206,82,0.24)"/></svg>',
+    };
+
+    function tone(kind: 'ok' | 'good' | 'bad') {
+      if (!soundOn) return;
+      try {
+        audioCtx = audioCtx || new (window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext)();
+        const now = audioCtx.currentTime;
+        const notes = kind === 'bad' ? [170] : kind === 'good' ? [523.25, 659.25, 783.99] : [330];
+        notes.forEach((freq, i) => {
+          const osc = audioCtx!.createOscillator();
+          const gain = audioCtx!.createGain();
+          osc.type = kind === 'bad' ? 'triangle' : 'sine';
+          osc.frequency.value = freq;
+          const t0 = now + i * 0.055;
+          gain.gain.setValueAtTime(0.0001, t0);
+          gain.gain.exponentialRampToValueAtTime(kind === 'bad' ? 0.05 : 0.06, t0 + 0.012);
+          gain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.14);
+          osc.connect(gain).connect(audioCtx!.destination);
+          osc.start(t0);
+          osc.stop(t0 + 0.16);
+        });
+      } catch { /* ignore */ }
+    }
+
+    function canApply(toolKey: string, state: CellState): boolean {
+      if (toolKey === 'till') return state === 'wild';
+      if (toolKey === 'seed') return state === 'tilled';
+      if (toolKey === 'water') return state === 'seeded';
+      if (toolKey === 'harvest') return state === 'ripe';
+      return false;
+    }
+
+    function buildGrid() {
+      cells = Array.from({ length: 24 }, () => ({ state: 'wild', waterAt: 0 }));
+      grid.innerHTML = '';
+      cells.forEach((c, i) => {
+        const cellEl = document.createElement('div');
+        cellEl.className = 'farm-cell';
+        cellEl.dataset.cellIdx = String(i);
+        cellEl.dataset.state = 'wild';
+        cellEl.dataset.fastClick = '';
+        cellEl.setAttribute('role', 'button');
+        cellEl.setAttribute('aria-label', `地块 ${i + 1}，未开垦荒地`);
+        cellEl.innerHTML = SVG.wild;
+        cellEl.addEventListener('click', () => actOnCell(i, cellEl));
+        cellEl.addEventListener('pointerenter', () => {
+          if (!running || pausedByTab) return;
+          const ok = canApply(tool, cells[i].state);
+          cellEl.classList.toggle('is-ok-hover', ok);
+          cellEl.classList.toggle('is-no-hover', !ok);
+        });
+        cellEl.addEventListener('pointerleave', () => {
+          cellEl.classList.remove('is-ok-hover', 'is-no-hover');
+        });
+        grid.appendChild(cellEl);
+      });
+    }
+
+    const LABELS: Record<CellState, string> = {
+      wild: '未开垦荒地',
+      tilled: '已开垦耕地',
+      seeded: '已播种（待浇水）',
+      growing: '生长中',
+      ripe: '已成熟可收获',
+    };
+
+    function refreshCell(i: number) {
+      const el = grid.children[i] as HTMLElement | undefined;
+      if (!el) return;
+      const c = cells[i];
+      el.dataset.state = c.state;
+      el.innerHTML = c.state === 'growing'
+        ? `${SVG.growing}<span class="cell-grow-ring"><i></i></span>`
+        : SVG[c.state];
+      el.setAttribute('aria-label', `地块 ${i + 1}，${LABELS[c.state]}`);
+    }
+
+    function popAt(el: HTMLElement, text: string) {
+      const p = document.createElement('span');
+      p.className = 'farm-pop';
+      p.textContent = text;
+      if (text.startsWith('+0') || text.startsWith('需')) p.style.color = '#f1efe9';
+      el.appendChild(p);
+      setTimeout(() => p.remove(), 640);
+    }
+
+    function setTool(nextTool: string) {
+      tool = nextTool;
+      toolBtns.forEach((b) => b.classList.toggle('is-active', b.dataset.farmTool === tool));
+    }
+    toolBtns.forEach((b) => b.addEventListener('click', () => setTool(b.dataset.farmTool || 'till')));
+    window.addEventListener('keydown', (e) => {
+      if (document.body.dataset.labActiveTab !== 'game') return;
+      if (e.key === '1') setTool('till');
+      if (e.key === '2') setTool('seed');
+      if (e.key === '3') setTool('water');
+      if (e.key === '4') setTool('harvest');
+    });
+
+    function actOnCell(i: number, el: HTMLElement) {
+      if (!running || pausedByTab) return;
+      const c = cells[i];
+      if (!canApply(tool, c.state)) {
+        combo = 0;
+        comboEl.textContent = '0';
+        popAt(el, tool === 'harvest' ? '未成熟' : '顺序不对');
+        tone('bad');
+        return;
+      }
+      if (tool === 'till') c.state = 'tilled';
+      else if (tool === 'seed') c.state = 'seeded';
+      else if (tool === 'water') {
+        c.state = 'growing';
+        c.waterAt = performance.now();
+      } else if (tool === 'harvest') {
+        c.state = 'wild';
+        harvested += 1;
+        combo += 1;
+        if (combo > maxCombo) maxCombo = combo;
+        const gain = 10 + Math.min(combo - 1, 10) * 2;
+        score += gain;
+        scoreEl.textContent = String(score);
+        countEl.textContent = String(harvested);
+        comboEl.textContent = String(combo);
+        popAt(el, `+${gain}`);
+        refreshCell(i);
+        tone('good');
+        return;
+      }
+      // 非收获有效操作也给小节奏分并累计连击，鼓励快速铺田
+      combo += 1;
+      if (combo > maxCombo) maxCombo = combo;
+      comboEl.textContent = String(combo);
+      popAt(el, tool === 'till' ? '开垦' : tool === 'seed' ? '播种' : '浇水');
+      tone('ok');
+      refreshCell(i);
+    }
+
+    function resetStats() {
+      score = 0; combo = 0; maxCombo = 0; harvested = 0;
+      scoreEl.textContent = '0';
+      comboEl.textContent = '0';
+      countEl.textContent = '0';
+      timeEl.textContent = '30.0s';
+      barEl.style.width = '100%';
+    }
+
+    function startGame() {
+      resetStats();
+      buildGrid();
+      setTool('till');
+      running = true;
+      pausedByTab = false;
+      pausedAccum = 0;
+      startTime = performance.now();
+      overlay.hidden = true;
+      cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(tick);
+    }
+
+    function endGame() {
+      running = false;
+      cancelAnimationFrame(rafId);
+      timeEl.textContent = '0.0s';
+      barEl.style.width = '0%';
+      const rank = score >= 320 ? 'S' : score >= 220 ? 'A' : score >= 130 ? 'B' : 'C';
+      const isNewBest = score > bestScore;
+      if (isNewBest) {
+        bestScore = score;
+        try { localStorage.setItem('lab-farm-best', String(bestScore)); } catch { /* ignore */ }
+      }
+      titleEl.textContent = `时间到 · ${rank} 级农场主（${score} 分）`;
+      descEl.textContent = `本局共收获 ${harvested} 次，最高连击 ${maxCombo}。${rank === 'S' ? '开垦到收获的节拍已经很顺了！' : '小诀窍：开局先连片「开垦→播种→浇水」铺出 12 块田，等第一批金黄后统一收割冲连击。'}`;
+      bestEl.hidden = false;
+      bestEl.textContent = `${isNewBest ? '★ 新纪录 · ' : '历史最高：'}${bestScore} 分`;
+      startBtn.textContent = '再来一局（30 秒）';
+      overlay.hidden = false;
+    }
+
+    function tick(now: number) {
+      if (!running) return;
+      const elapsed = now - startTime - pausedAccum;
+      const remain = Math.max(0, DURATION - elapsed);
+      timeEl.textContent = `${(remain / 1000).toFixed(1)}s`;
+      barEl.style.width = `${(remain / DURATION) * 100}%`;
+      if (remain <= 0) { endGame(); return; }
+
+      for (let i = 0; i < cells.length; i++) {
+        const c = cells[i];
+        if (c.state === 'growing') {
+          const realP = Math.min(1, Math.max(0, (now - c.waterAt - pausedAccum) / GROW_MS));
+          const ring = grid.children[i]?.querySelector<HTMLElement>('.cell-grow-ring i');
+          if (ring) ring.style.width = `${Math.round(realP * 100)}%`;
+          if (realP >= 1) {
+            c.state = 'ripe';
+            refreshCell(i);
+          }
+        }
+      }
+      rafId = requestAnimationFrame(tick);
+    }
+
+    startBtn.addEventListener('click', startGame);
+    restartBtn.addEventListener('click', startGame);
+    soundBtn.addEventListener('click', () => {
+      soundOn = !soundOn;
+      soundBtn.setAttribute('aria-pressed', String(soundOn));
+      soundBtn.textContent = `音效：${soundOn ? '开' : '关'}`;
+    });
+
+    window.addEventListener('lab-tab-change', (e) => {
+      const tab = (e as CustomEvent).detail?.tab;
+      if (tab !== 'game' && running && !pausedByTab) {
+        pausedByTab = true;
+        pauseStart = performance.now();
+      } else if (tab === 'game' && running && pausedByTab) {
+        pausedAccum += performance.now() - pauseStart;
+
+        pausedByTab = false;
+      }
+    });
+
+    buildGrid();
+    (window as unknown as { __farmDebug?: () => unknown }).__farmDebug = () => ({
+      running, pausedByTab, score, combo, harvested, states: cells.map((c) => c.state),
+    });
+  })();
+</script>
