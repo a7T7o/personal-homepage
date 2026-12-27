@@ -28,33 +28,30 @@ import { href } from '../utils/url';
       <span class="rl-avail">可尽快到岗提前实习 · 每周出勤 5 天 · 可实习三个月及以上</span>
     </div>
 
-    <!-- 醒目简历行动区（不在右上角缩成小按钮） -->
+    <!-- 醒目主按钮区 -->
     <div class="rl-cta-band">
       <div class="rl-cta-text">
         <b>简历 PDF 原件 · 共 2 页</b>
-        <span>与下方网页内容完全同步。点「预览简历」在页内查看原版两页大图，或下载 PDF 投递使用。</span>
+        <span>默认下方为完整文字版（作品可直接点进详情）。点「预览简历」可将下方整块切换为 PDF 原版两页大图。</span>
       </div>
       <div class="rl-cta-btns">
         <button
           type="button"
           class="btn btn-ghost rl-btn-lg"
-          data-pdf-open
-          data-pdf-title="李京涛 · 简历"
-          data-pdf-src={href(SITE.resumePdf)}
-          data-pdf-preview={href('/files/previews/resume/li-jingtao-resume/')}
-          data-pdf-pages="2"
+          data-resume-view-toggle
+          aria-pressed="false"
         >
-          <Icon name="file-text" size={19} /> 预览简历
+          <Icon name="file-text" size={20} /> <span data-resume-toggle-text>预览简历</span>
         </button>
         <a class="btn btn-primary rl-btn-lg rl-btn-dl" href={href(SITE.resumePdf)} download={SITE.resumeFileName}>
-          <Icon name="download" size={20} /> 下载简历 PDF
+          <Icon name="download" size={21} /> 下载简历 PDF
         </a>
       </div>
     </div>
   </div>
 
-  <div class="container about-layout rl-layout">
-    <nav class="side-nav" aria-label="简历目录">
+  <div class="container about-layout rl-layout" data-resume-text-view>
+    <nav class="side-nav rl-sidenav" aria-label="简历目录">
       <a href="#education">教育经历</a>
       <a href="#internship">实习经历</a>
       <a href="#games">游戏经历</a>
@@ -62,7 +59,7 @@ import { href } from '../utils/url';
       <a href="#skills">核心能力</a>
     </nav>
 
-    <article class="rl-body">
+    <article class="resume-main rl-body">
       <!-- 教育经历 -->
       <section class="rl-section" id="education">
         <h2 class="rl-h2">教育经历</h2>
@@ -158,11 +155,9 @@ import { href } from '../utils/url';
             </h3>
             <span class="rl-date">2026.11 – 2026.12</span>
           </div>
-          <p class="rl-proj-links">
-            <a href={href('/work/xunshengzhe/')}>站内作品详情</a>
-            <span>·</span>
-            <a href="https://github.com/a7T7o/xunshengzhe" target="_blank" rel="noopener">github.com/a7T7o/xunshengzhe</a>
-          </p>
+          <div class="rl-proj-btns">
+            <a class="btn btn-primary btn-sm" href={href('/work/xunshengzhe/')}>项目主页 <Icon name="arrow-right" size={14} /></a>
+          </div>
           <p class="rl-p"><strong>项目简介：</strong>参考《最后生还者》系列，学习其怪物设计、关卡动线等内容，加入新的战斗与解密手段并完成 Demo。</p>
           <ul class="rl-ul">
             <li><strong>核心玩法：</strong>玩家观察场景，规划波的发射、转接与命中路线，借场景道具或怪物来接力，解开机关、打通前路。</li>
@@ -187,11 +182,9 @@ import { href } from '../utils/url';
             </h3>
             <span class="rl-date">2026.11 – 2026.12</span>
           </div>
-          <p class="rl-proj-links">
-            <a href={href('/work/quanyuanneigui/')}>站内作品详情</a>
-            <span>·</span>
-            <a href="https://github.com/a7T7o/quanyuanneigui" target="_blank" rel="noopener">github.com/a7T7o/quanyuanneigui</a>
-          </p>
+          <div class="rl-proj-btns">
+            <a class="btn btn-primary btn-sm" href={href('/work/quanyuanneigui/')}>项目主页 <Icon name="arrow-right" size={14} /></a>
+          </div>
           <p class="rl-p"><strong>项目简介：</strong>借鉴《天国拯救》的自由与剧情穿插节奏、目击质问设计，结合办公室工作与秘密委托构建可玩 Demo。</p>
           <ul class="rl-ul">
             <li><strong>核心玩法：</strong>玩家以策划工作掩护秘密委托，通过聊天与企微通讯，引导或利用同事完成任务、应对目击与质问。</li>
@@ -211,13 +204,10 @@ import { href } from '../utils/url';
             </h3>
             <span class="rl-date">2026.10</span>
           </div>
-          <p class="rl-proj-links">
-            <a href={href('/work/chalu/')}>站内作品详情</a>
-            <span>·</span>
-            <a href="https://a7t7o.github.io/chalu-play/" target="_blank" rel="noopener">网页直接试玩 ↗</a>
-            <span>·</span>
-            <a href="https://github.com/a7T7o/chalu" target="_blank" rel="noopener">github.com/a7T7o/chalu</a>
-          </p>
+          <div class="rl-proj-btns">
+            <a class="btn btn-primary btn-sm" href={href('/work/chalu/')}>项目主页 <Icon name="arrow-right" size={14} /></a>
+            <a class="btn btn-ghost btn-sm" href="https://a7t7o.github.io/chalu-play/" target="_blank" rel="noopener">立即去玩 <Icon name="play" size={13} /></a>
+          </div>
           <p class="rl-p"><strong>项目简介：</strong>借鉴《底特律：变人》的限时选择与《暴雨》的动作交互，设计雨夜送药互动影游。</p>
           <ul class="rl-ul">
             <li><strong>核心玩法：</strong>雨夜送药途中作限时选择，以组合操作完成扶车，且先前行为会改变后续选项与镜头。</li>
@@ -237,11 +227,9 @@ import { href } from '../utils/url';
             </h3>
             <span class="rl-date">2025.11 – 2026.04</span>
           </div>
-          <p class="rl-proj-links">
-            <a href={href('/work/sunset/')}>站内作品详情</a>
-            <span>·</span>
-            <a href="https://github.com/a7T7o/Sunset" target="_blank" rel="noopener">github.com/a7T7o/Sunset</a>
-          </p>
+          <div class="rl-proj-btns">
+            <a class="btn btn-primary btn-sm" href={href('/work/sunset/')}>项目主页 <Icon name="arrow-right" size={14} /></a>
+          </div>
           <p class="rl-p"><strong>项目简介：</strong>学习与复刻《星露谷物语》的核心系统与部分玩法构建，主导复杂系统设计、开发整合、完整流程落地。</p>
           <ul class="rl-ul">
             <li><strong>核心玩法：</strong>以采集、耕种与制作为核心，配合剧情教学与任务引导，让玩家在轻松节奏中探索聚落与养成。</li>
@@ -292,12 +280,27 @@ import { href } from '../utils/url';
         </div>
       </section>
     </article>
+
+    <!-- 点击「预览简历」：下方整块切换为 PDF 原版两页大图 -->
+    <section class="rl-pdf-view" data-resume-pdf-view hidden aria-label="简历 PDF 原版预览">
+      <div class="rl-pdf-head">
+        <b>简历原版预览（共 2 页）</b>
+        <button type="button" class="btn btn-ghost btn-sm" data-resume-view-back>返回文字版</button>
+      </div>
+      <figure class="rl-pdf-page">
+        <img src={href('/files/previews/resume/li-jingtao-resume/01.webp')} alt="李京涛简历第 1 页" width="1100" height="1554" loading="eager" />
+        <figcaption>第 1 页 / 共 2 页</figcaption>
+      </figure>
+      <figure class="rl-pdf-page">
+        <img src={href('/files/previews/resume/li-jingtao-resume/02.webp')} alt="李京涛简历第 2 页" width="1100" height="1554" loading="eager" />
+        <figcaption>第 2 页 / 共 2 页</figcaption>
+      </figure>
+    </section>
   </div>
 
   <style is:global>
-    /* 正式简历 · 去外框版（无卡片边框，靠排版层级、分隔线与留白建立秩序） */
     .rl-name-row {
-      margin-top: 16px;
+      margin-top: 14px;
       display: flex;
       flex-wrap: wrap;
       align-items: baseline;
@@ -305,7 +308,9 @@ import { href } from '../utils/url';
       gap: 12px 24px;
     }
     .rl-name {
-      font-size: clamp(44px, 5.4vw, 72px);
+      font-size: clamp(42px, 5vw, 66px);
+      font-family: var(--font-serif-bold), var(--font-display);
+      font-weight: 700;
     }
     .rl-intent {
       font-size: 17px;
@@ -329,35 +334,33 @@ import { href } from '../utils/url';
       color: var(--ink);
       text-decoration: none;
     }
-    .rl-contact-line a:hover {
-      color: var(--accent);
-    }
-    .rl-avail {
-      color: #c9dda1;
-    }
+    .rl-contact-line a:hover { color: var(--accent); }
+    .rl-avail { color: #c9dda1; }
+
     .rl-cta-band {
-      margin-top: 26px;
-      padding: 22px 0;
-      border-top: 1px solid var(--line-2);
-      border-bottom: 1px solid var(--line-2);
+      margin-top: 24px;
+      padding: 22px 24px;
+      border-radius: 16px;
+      border: 1px solid rgba(200, 238, 88, 0.3);
+      background: linear-gradient(180deg, rgba(200, 238, 88, 0.08) 0%, rgba(16, 20, 14, 0.6) 100%);
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 18px 28px;
+      gap: 18px 26px;
     }
     .rl-cta-text b {
       display: block;
       font-family: var(--font-serif-bold), var(--font-display);
-      font-size: 20px;
+      font-size: 21px;
       font-weight: 700;
       color: var(--ink);
     }
     .rl-cta-text span {
       display: block;
-      margin-top: 5px;
+      margin-top: 6px;
       font-size: 13.5px;
-      color: var(--ink-3);
+      color: var(--ink-2);
     }
     .rl-cta-btns {
       display: flex;
@@ -365,66 +368,50 @@ import { href } from '../utils/url';
       gap: 14px;
     }
     .rl-btn-lg {
-      min-height: 56px;
-      padding: 0 28px;
+      min-height: 58px;
+      padding: 0 26px;
       font-size: 16.5px;
       font-weight: 600;
       border-radius: 12px;
     }
-    .rl-btn-dl {
-      box-shadow: 0 10px 28px rgba(200, 238, 88, 0.2);
-    }
 
-    /* 正文区域：无外边卡片，纯排版 */
     .rl-layout {
-      margin-top: 40px;
-      padding-bottom: 64px;
-      display: grid;
-      grid-template-columns: 190px minmax(0, 1fr);
-      gap: 56px;
-      align-items: start;
+      padding-top: 32px;
+      padding-bottom: 56px;
+      gap: clamp(32px, 4.5vw, 56px);
     }
-    .rl-body {
-      max-width: 960px;
-    }
+    .rl-body { max-width: 100%; }
+    .rl-sidenav { top: 110px; }
+    .rl-sidenav a { font-size: 14px; }
+
     .rl-section {
-      padding-top: 34px;
-      margin-top: 34px;
+      padding-top: 32px;
+      margin-top: 32px;
       border-top: 1px solid var(--line-2);
-      scroll-margin-top: 92px;
+      scroll-margin-top: 88px;
     }
-    .rl-section:first-child {
-      margin-top: 0;
-      padding-top: 0;
-      border-top: 0;
-    }
+    .rl-section:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
     .rl-h2 {
       display: flex;
       align-items: center;
-      gap: 18px;
+      gap: 16px;
       font-family: var(--font-serif-bold), var(--font-display);
       font-weight: 700;
-      font-size: 28px;
+      font-size: 26px;
       color: #f5f4ee;
-      letter-spacing: 0.02em;
     }
-    .rl-h2::after {
-      content: '';
-      flex: 1;
-      height: 1px;
-      background: var(--line-2);
-    }
+    .rl-h2::after { content: ''; flex: 1; height: 1px; background: var(--line-2); }
     .rl-head-line {
-      margin-top: 20px;
+      margin-top: 18px;
       display: flex;
       flex-wrap: wrap;
       align-items: baseline;
       justify-content: space-between;
-      gap: 8px 20px;
+      gap: 8px 18px;
     }
     .rl-h3 {
       font-family: var(--font-serif-bold), var(--font-display);
-      font-size: 21px;
+      font-size: 20px;
       font-weight: 700;
       color: #f3f2ec;
       line-height: 1.4;
@@ -449,42 +436,21 @@ import { href } from '../utils/url';
       font-weight: 500;
       vertical-align: 2px;
     }
-    .rl-date {
-      font-family: var(--font-mono);
-      font-size: 13px;
-      color: var(--ink-3);
-    }
-    .rl-p {
-      margin-top: 10px;
-      font-size: 15px;
-      line-height: 1.9;
-      color: #d6d5ce;
-    }
+    .rl-date { font-family: var(--font-mono); font-size: 13px; color: var(--ink-3); }
+    .rl-p { margin-top: 10px; font-size: 15px; line-height: 1.9; color: #d6d5ce; }
     .rl-h4 {
-      margin-top: 18px;
+      margin-top: 16px;
       font-family: var(--font-serif-bold), var(--font-display);
-      font-size: 17px;
+      font-size: 16.5px;
       font-weight: 700;
       color: #e9eedf;
     }
-    .rl-h4::before {
-      content: '【';
-      color: var(--accent);
-      margin-right: 2px;
-    }
-    .rl-h4::after {
-      content: '】';
-      color: var(--accent);
-      margin-left: 2px;
-    }
-    .rl-ul {
-      margin-top: 8px;
-      display: grid;
-      gap: 8px;
-    }
+    .rl-h4::before { content: '【'; color: var(--accent); margin-right: 2px; }
+    .rl-h4::after { content: '】'; color: var(--accent); margin-left: 2px; }
+    .rl-ul { margin-top: 8px; display: grid; gap: 7px; }
     .rl-ul > li {
       position: relative;
-      padding-left: 18px;
+      padding-left: 16px;
       font-size: 14.5px;
       line-height: 1.88;
       color: #d3d2cb;
@@ -502,9 +468,9 @@ import { href } from '../utils/url';
     }
     .rl-sub-ul {
       margin-top: 8px;
-      padding-left: 14px;
+      padding-left: 12px;
       display: grid;
-      gap: 7px;
+      gap: 6px;
       border-left: 1px solid var(--line-2);
     }
     .rl-sub-ul li {
@@ -524,62 +490,95 @@ import { href } from '../utils/url';
       border-radius: 1px;
       background: var(--ink-3);
     }
-    .rl-more-link {
-      margin-top: 14px;
-    }
+    .rl-more-link { margin-top: 14px; }
     .rl-proj {
-      margin-top: 28px;
-      padding-top: 22px;
-      border-top: 1px dashed rgba(241, 239, 233, 0.12);
+      margin-top: 24px;
+      padding-top: 18px;
+      border-top: 1px solid rgba(241, 239, 233, 0.08);
     }
-    .rl-proj .rl-head-line {
-      margin-top: 0;
-    }
-    .rl-proj-link {
-      color: var(--accent);
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .rl-proj-link:hover {
-      text-decoration: underline;
-    }
-    .rl-proj-links {
-      margin-top: 4px;
+    .rl-proj .rl-head-line { margin-top: 0; }
+    .rl-proj-btns {
+      margin-top: 10px;
       display: flex;
       flex-wrap: wrap;
       gap: 10px;
-      font-family: var(--font-mono);
-      font-size: 12.5px;
+    }
+
+    .rl-pdf-view {
+      grid-column: 2;
+      margin-top: 24px;
+    }
+    .rl-pdf-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+      font-family: var(--font-serif-bold), var(--font-display);
+      font-size: 18px;
+    }
+    .rl-pdf-page {
+      margin: 0 0 26px;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--line-2);
+      background: #fff;
+      max-width: 900px;
+    }
+    .rl-pdf-page img { display: block; width: 100%; height: auto; }
+    .rl-pdf-page figcaption {
+      padding: 8px 12px;
+      background: #111418;
       color: var(--ink-3);
-    }
-    .rl-proj-links a {
-      color: var(--ink-2);
-      text-decoration: none;
-    }
-    .rl-proj-links a:hover {
-      color: var(--accent);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      text-align: center;
     }
 
     @media (max-width: 900px) {
-      .rl-layout {
-        grid-template-columns: 1fr;
-        gap: 24px;
-      }
-      .rl-cta-btns {
-        width: 100%;
-      }
-      .rl-btn-lg {
-        flex: 1;
-        padding: 0 16px;
-        font-size: 15px;
-      }
-      .rl-sub-inline {
-        display: block;
-        margin-left: 0;
-        margin-top: 2px;
-      }
+      .rl-cta-btns { width: 100%; }
+      .rl-btn-lg { flex: 1; padding: 0 14px; font-size: 15px; }
+      .rl-sub-inline { display: block; margin-left: 0; margin-top: 2px; }
+      .rl-pdf-view { grid-column: 1; }
     }
   </style>
+
+  <script>
+    const toggleBtn = document.querySelector<HTMLButtonElement>('[data-resume-view-toggle]');
+    const toggleText = document.querySelector<HTMLElement>('[data-resume-toggle-text]');
+    const backBtn = document.querySelector<HTMLButtonElement>('[data-resume-view-back]');
+    const textWrap = document.querySelector<HTMLElement>('[data-resume-text-view]');
+    const pdfWrap = document.querySelector<HTMLElement>('[data-resume-pdf-view]');
+    let showingPdf = false;
+
+    function setView(pdf: boolean) {
+      showingPdf = pdf;
+      if (textWrap) textWrap.hidden = pdf;
+      if (pdfWrap) pdfWrap.hidden = !pdf;
+      if (toggleText) toggleText.textContent = pdf ? '返回文字版' : '预览简历';
+      if (toggleBtn) toggleBtn.setAttribute('aria-pressed', String(pdf));
+      const anchor = document.querySelector('.rl-cta-band');
+      if (anchor) {
+        const y = anchor.getBoundingClientRect().top + window.scrollY - 96;
+        window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+      }
+    }
+    toggleBtn?.addEventListener('click', () => setView(!showingPdf));
+    backBtn?.addEventListener('click', () => setView(false));
+
+    // 左侧 side-nav 当前章节高亮（与全站其它页一致）
+    const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('.rl-sidenav a'));
+    const updateNav = () => {
+      const y = window.scrollY + 140;
+      let cur = links[0]?.getAttribute('href') || '';
+      links.forEach((a) => {
+        const el = document.getElementById((a.getAttribute('href') || '').slice(1));
+        if (el && el.getBoundingClientRect().top + window.scrollY <= y) cur = a.getAttribute('href') || '';
+      });
+      links.forEach((a) => a.classList.toggle('is-current', a.getAttribute('href') === cur));
+    };
+    window.addEventListener('scroll', updateNav, { passive: true });
+    updateNav();
+  </script>
 </Base>

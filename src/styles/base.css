@@ -87,8 +87,8 @@ a {
 }
 
 ::selection {
-  background: var(--accent);
-  color: var(--accent-ink);
+  background: rgba(46, 110, 62, 0.55);
+  color: #f4f8ef;
 }
 
 .icon {
@@ -113,8 +113,8 @@ main:focus {
   top: -90px;
   z-index: 200;
   padding: 12px 18px;
-  background: var(--paper);
-  color: var(--paper-ink);
+  background: #c8ee58;
+  color: var(--accent-ink);
   text-decoration: none;
   font-size: 14px;
   font-weight: 600;
@@ -218,9 +218,9 @@ main:focus {
 }
 
 .btn-primary {
-  background: var(--paper);
-  color: var(--paper-ink);
-  border-color: var(--paper);
+  background: #c8ee58;
+  color: var(--accent-ink);
+  border-color: #c8ee58;
 }
 
 .btn-primary:hover {
@@ -314,9 +314,9 @@ main:focus {
 }
 
 .text-link:hover .tl-circle {
-  background: var(--paper);
-  border-color: var(--paper);
-  color: var(--paper-ink);
+  background: #c8ee58;
+  border-color: #c8ee58;
+  color: #0c0e08;
   transform: translateX(3px);
 }
 
@@ -904,4 +904,9 @@ html.js-motion [data-reveal].is-in {
     padding: 0 15px;
     font-size: 14px;
   }
+}
+/* 键盘焦点环统一使用品牌绿，不出现白/灰框 */
+:focus-visible {
+  outline: 2px solid rgba(200, 238, 88, 0.78) !important;
+  outline-offset: 3px;
 }

@@ -49,18 +49,42 @@ import { href } from '../utils/url';
             {SITE.githubLabel}
             <Icon name="github" size={20} />
           </span>
-          <span class="contact-card-note">四个项目的源码、Release 与独立项目页都挂在这里。</span>
+          <span class="contact-card-note">个人作品集项目的源码、试玩包与演示视频都挂在这里。</span>
         </a>
 
-        <a class="contact-card is-wide" href={href('/works/')}>
-          <span class="contact-card-label">先看看作品</span>
-          <span class="contact-card-value">
-            四个项目总览
-            <Icon name="arrow-right" size={22} />
-          </span>
-          <span class="contact-card-note">循声者、全员内鬼、最后一帧·岔路、Sunset，包含演示视频、真实画面与设计摘要。</span>
-        </a>
+        <div class="contact-portfolio is-wide">
+          <span class="contact-card-label">个人作品集与项目内容</span>
+          <p class="contact-portfolio-desc">六个独立设计与开发的项目，包含实机演示视频、网页直接试玩、真实画面与设计说明。</p>
+          <div class="contact-quick-links">
+            <a class="btn btn-primary" href={href('/works/')}>作品 <Icon name="arrow-right" size={15} /></a>
+            <a class="btn btn-ghost" href={href('/games/')}>游戏经历 <Icon name="arrow-right" size={15} /></a>
+            <a class="btn btn-ghost" href={href('/archive/')}>设计档案 <Icon name="arrow-right" size={15} /></a>
+            <a class="btn btn-ghost" href={href('/resume/')}>简历 <Icon name="arrow-right" size={15} /></a>
+          </div>
+        </div>
       </div>
     </div>
   </div>
+<style is:global>
+  .contact-portfolio {
+    padding: 26px 28px;
+    border: 1px solid var(--line-2);
+    border-radius: var(--r-md);
+    background: rgba(241, 239, 233, 0.02);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .contact-portfolio-desc {
+    font-size: 15px;
+    color: var(--ink-2);
+    line-height: 1.8;
+  }
+  .contact-quick-links {
+    margin-top: 6px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+</style>
 </Base>

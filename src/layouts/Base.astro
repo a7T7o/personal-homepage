@@ -8,6 +8,7 @@ import '../styles/games.css';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import PdfDialog from '../components/PdfDialog.astro';
+import FloatingNav from '../components/FloatingNav.astro';
 import { SITE } from '../data/site';
 import { canonical, href } from '../utils/url';
 import serifFontUrl from '../assets/fonts/site-serif-sc.woff2?url';
@@ -62,7 +63,6 @@ const canonicalUrl = canonical(pathname);
   <body id="top">
     <a class="skip-link" href="#main">跳到正文</a>
     <div class="scroll-progress" aria-hidden="true" data-scroll-progress></div>
-    <canvas class="cur-trace" data-cur-trace aria-hidden="true"></canvas>
     <div class="cur-tc" data-cur-tc aria-hidden="true">
       <i class="cur-c cur-0"></i>
       <i class="cur-c cur-1"></i>
@@ -74,6 +74,7 @@ const canonicalUrl = canonical(pathname);
     <main id="main" tabindex="-1">
       <slot />
     </main>
+    <FloatingNav />
     <SiteFooter />
     <PdfDialog />
     <script>import '../scripts/cursor.js';</script>

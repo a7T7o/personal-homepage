@@ -16,21 +16,10 @@ const workHref = (slug: string) => href(`/work/${slug}/`);
 ---
 
 <div class="hp-feat" data-hp-feat>
-  <!-- 液态玻璃分段切换条（可点击、可拖动滑块，平滑滚到对应小类） -->
-  <div class="hp-lg-bar">
-    <span class="hp-lg-caption">作品分区</span>
-    <div class="hp-lg-track" data-hp-lg-track role="tablist" aria-label="精选项目分区切换">
-      <span class="hp-lg-pill" data-hp-lg-pill aria-hidden="true"></span>
-      <button type="button" role="tab" aria-selected="true" class="is-on" data-hp-lg-go="all">全部展示</button>
-      <button type="button" role="tab" aria-selected="false" data-hp-lg-go="video">演示视频作品</button>
-      <button type="button" role="tab" aria-selected="false" data-hp-lg-go="play">网页直接试玩</button>
-    </div>
-    <span class="hp-lg-hint">液态玻璃选框 · 可点可拖</span>
-  </div>
   <!-- 主打舞台：Sunset（全幅纵向影院，不做左右分栏） -->
   <div class="hp-stage" aria-labelledby="hp-sunset-title">
     <div class="hp-stage-top">
-      <span class="hp-stage-chip"><i></i>主打作品 · 旗舰 Demo</span>
+      <span class="hp-stage-chip"><i></i>Unity 6 · 生活模拟 RPG</span>
       <span class="hp-stage-meta">{sunset.engine} · {sunset.periodShort}</span>
     </div>
 
@@ -146,7 +135,7 @@ const workHref = (slug: string) => href(`/work/${slug}/`);
 
     <div class="hp-actions">
       <a class="btn btn-primary" href={workHref('sunset')}>
-        查看 Sunset 完整设计 <Icon name="arrow-right" size={16} />
+        项目主页 <Icon name="arrow-right" size={16} />
       </a>
       <a
         class="btn btn-ghost"
@@ -167,12 +156,12 @@ const workHref = (slug: string) => href(`/work/${slug}/`);
     <div class="hp-cat-head">
       <div>
         <span class="hp-cat-label">
-          <span class="hp-cat-badge is-video">小类 A · 演示视频作品</span>
+          <span class="hp-cat-badge is-video">演示视频作品</span>
           <span>先看完整实机流程</span>
         </span>
-        <h3 class="hp-cat-title" id="hp-cat-video-h">体量完整的作品，先看实机演示。</h3>
+        <h3 class="hp-cat-title" id="hp-cat-video-h">演示视频作品</h3>
         <p class="hp-cat-desc">
-          两部 UE5 完整流程作品版式统一。封面自动切换画面，鼠标放上去也不停；点封面或「观看视频」可在原位弹窗完整播放。
+          循声者与全员内鬼的完整流程演示。点击「观看视频」即可播放，点击画面或「项目主页」查看项目详情。
         </p>
       </div>
     </div>
@@ -214,7 +203,7 @@ const workHref = (slug: string) => href(`/work/${slug}/`);
                   data-video-full={workHref(p.slug) + '#demo-video'}
                   data-video-source-rate={p.video!.sourceRate}
                 >
-                  <Icon name="play" size={14} /> 观看演示
+                  <Icon name="play" size={14} /> 观看视频
                 </a>
                 <div class="hp-dots" role="group" aria-label={`${p.name} 画面切换`}>
                   {p.images.map((_, i) => (
@@ -241,10 +230,20 @@ const workHref = (slug: string) => href(`/work/${slug}/`);
               </ul>
               <div class="hp-card-actions">
                 <a class="btn btn-primary btn-sm" href={workHref(p.slug)}>
-                  查看作品详情 <Icon name="arrow-right" size={14} />
+                  项目主页 <Icon name="arrow-right" size={14} />
                 </a>
-                <a class="btn btn-ghost btn-sm" href={p.links[0].href} target="_blank" rel="noopener">
-                  项目主页 <Icon name="arrow-up-right" size={14} />
+                <a
+                  class="btn btn-ghost btn-sm"
+                  href={href(p.video!.src)}
+                  data-video-open
+                  data-video-src={href(p.video!.src)}
+                  data-video-poster={href(p.video!.poster)}
+                  data-video-title={p.name}
+                  data-video-meta={`${p.video!.label} · ${p.video!.note} · ${p.video!.duration}`}
+                  data-video-full={workHref(p.slug) + '#demo-video'}
+                  data-video-source-rate={p.video!.sourceRate}
+                >
+                  <Icon name="play" size={13} /> 观看视频
                 </a>
               </div>
             </div>
@@ -259,65 +258,58 @@ const workHref = (slug: string) => href(`/work/${slug}/`);
     <div class="hp-cat-head">
       <div>
         <span class="hp-cat-label">
-          <span class="hp-cat-badge is-play">小类 B · 网页直接试玩</span>
+          <span class="hp-cat-badge is-play">网页直接试玩</span>
           <span>不用下载 · 打开浏览器即玩</span>
         </span>
-        <h3 class="hp-cat-title" id="hp-cat-play-h">不用下载，打开网页就能玩。</h3>
+        <h3 class="hp-cat-title" id="hp-cat-play-h">网页直接试玩</h3>
         <p class="hp-cat-desc">
-          三张卡固定陈列、不自动轮播。<strong>《岔路》居中最大</strong>，默认左谷道、右猫咪；点「换到中间」可把任意一款换到中间主推位。
+          岔路、夺械·谷道与猫咪英雄都可以直接在浏览器里游玩，无需下载安装。
         </p>
-      </div>
-      <div class="hp-order-ctrl">
-        <span class="hp-order-label">顺序</span>
-        <div class="hp-seg" role="group" aria-label="试玩三卡默认顺序切换">
-          <button type="button" aria-pressed="true" data-hp-preset="gudao,chalu,cat-hero">谷道 · 岔路 · 猫咪</button>
-          <button type="button" aria-pressed="false" data-hp-preset="cat-hero,chalu,gudao">猫咪 · 岔路 · 谷道</button>
-        </div>
       </div>
     </div>
 
-    <div class="hp-trio" data-hp-trio data-order="gudao,chalu,cat-hero">
+    <div class="hp-trio" data-hp-trio>
       {
-        [
-          { p: gudao, slot: 'left' },
-          { p: chalu, slot: 'center' },
-          { p: cat, slot: 'right' },
-        ].map(({ p, slot }) => (
-          <article class="hp-pcard" data-slot={slot} data-hp-pcard={p.slug} style={`--hp-accent:${p.accent}`}>
-            <a class="hp-pcard-media" href={workHref(p.slug)} aria-label={`查看 ${p.name} 详情`}>
-              <img
-                src={href(p.images[0].file)}
-                srcset={imageSrcSet(p.images[0].file, p.images[0].width)}
-                sizes={slot === 'center' ? '(max-width: 900px) 92vw, 540px' : '(max-width: 900px) 92vw, 380px'}
-                alt={p.images[0].alt}
-                width={p.images[0].width}
-                height={p.images[0].height}
-                loading="lazy"
-                decoding="async"
-              />
-              <span class="hp-pcard-badge">{p.playBadge || '网页即玩'}</span>
-              <span class="hp-slot-tag" data-slot-tag>
-                {slot === 'center' ? '当前居中主推' : '可换到中间'}
-              </span>
-            </a>
-            <div class="hp-pcard-body">
-              <span class="hp-pcard-meta">{p.typeShort} · {p.periodShort}</span>
-              <h4 class="hp-pcard-name">{p.name}</h4>
-              <p class="hp-pcard-sum">{p.summary}</p>
-              <div class="hp-pcard-actions">
-                <a class="btn btn-primary hp-play-btn" href={p.playUrl} target="_blank" rel="noopener">
-                  <Icon name="play" size={15} /> 立即在线试玩
-                </a>
-                <div class="hp-pcard-subrow">
-                  <button type="button" class="btn btn-ghost btn-sm" data-hp-move={p.slug}>
-                    {slot === 'center' ? '换相邻款居中' : '换到中间'}
-                  </button>
-                  <a class="btn btn-ghost btn-sm" href={workHref(p.slug)}>详情</a>
+        [gudao, chalu, cat].map((p, i) => {
+          const isMid = i === 1;
+          const projHome = p.links.find((l) => l.kind === 'project')?.href || p.links[0].href;
+          return (
+            <article class:list={['hp-pcard', { 'is-lead': isMid }]}>
+              <a
+                class="hp-pcard-media"
+                href={projHome}
+                target="_blank"
+                rel="noopener"
+                aria-label={`打开 ${p.name} 项目主页`}
+              >
+                <img
+                  src={href(p.images[0].file)}
+                  srcset={imageSrcSet(p.images[0].file, p.images[0].width)}
+                  sizes={isMid ? '(max-width: 900px) 92vw, 540px' : '(max-width: 900px) 92vw, 380px'}
+                  alt={p.images[0].alt}
+                  width={p.images[0].width}
+                  height={p.images[0].height}
+                  loading="lazy"
+                  decoding="async"
+                />
+                <span class="hp-pcard-badge">{p.playNote || '网页直接试玩'}</span>
+              </a>
+              <div class="hp-pcard-body">
+                <span class="hp-pcard-meta">{p.typeShort} · {p.periodShort}</span>
+                <h4 class="hp-pcard-name">{p.name}</h4>
+                <p class="hp-pcard-sum">{p.summary}</p>
+                <div class="hp-pcard-actions hp-pcard-two">
+                  <a class="btn btn-ghost btn-sm" href={projHome} target="_blank" rel="noopener">
+                    项目主页 <Icon name="arrow-up-right" size={14} />
+                  </a>
+                  <a class="btn btn-primary btn-sm" href={p.playUrl} target="_blank" rel="noopener">
+                    <Icon name="play" size={14} /> 立即去玩
+                  </a>
                 </div>
               </div>
-            </div>
-          </article>
-        ))
+            </article>
+          );
+        })
       }
     </div>
   </section>
@@ -534,156 +526,5 @@ const workHref = (slug: string) => href(`/work/${slug}/`);
     }, 4200 + bi * 500);
     dots.forEach((d, i) => d.addEventListener('click', () => paint(i)));
   });
-
-  // 3) 小类 B：手动换中位，不自动轮播
-  const trio = document.querySelector<HTMLElement>('[data-hp-trio]');
-  if (trio) {
-    let orderT = ['gudao', 'chalu', 'cat-hero'];
-    const slots = ['left', 'center', 'right'];
-    const presetBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-hp-preset]'));
-
-    const renderTrio = () => {
-      orderT.forEach((slug, i) => {
-        const card = trio.querySelector<HTMLElement>(`[data-hp-pcard="${slug}"]`);
-        if (!card) return;
-        card.dataset.slot = slots[i];
-        trio.appendChild(card);
-        const tag = card.querySelector<HTMLElement>('[data-slot-tag]');
-        if (tag) tag.textContent = i === 1 ? '当前居中主推' : '可换到中间';
-        const mv = card.querySelector<HTMLButtonElement>('[data-hp-move]');
-        if (mv) mv.textContent = i === 1 ? '换相邻款居中' : '换到中间';
-      });
-      trio.dataset.order = orderT.join(',');
-      presetBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.hpPreset === orderT.join(','))));
-    };
-
-    presetBtns.forEach((b) => {
-      b.addEventListener('click', () => {
-        const raw = b.dataset.hpPreset || '';
-        const arr = raw.split(',');
-        if (arr.length === 3) {
-          orderT = arr;
-          renderTrio();
-        }
-      });
-    });
-
-    trio.querySelectorAll<HTMLButtonElement>('[data-hp-move]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const slug = btn.dataset.hpMove || '';
-        const i = orderT.indexOf(slug);
-        if (i === 0) orderT = [orderT[1], orderT[0], orderT[2]];
-        else if (i === 2) orderT = [orderT[0], orderT[2], orderT[1]];
-        else orderT = [orderT[2], orderT[1], orderT[0]];
-        renderTrio();
-      });
-    });
-    renderTrio();
-  }
-
-  // 4) 液态玻璃分段切换（iOS 16 风格：弹性滑动 + 拖动跟手 + 松手吸附）
-  const lgTrack = document.querySelector<HTMLElement>('[data-hp-lg-track]');
-  if (lgTrack) {
-    const pill = lgTrack.querySelector<HTMLElement>('[data-hp-lg-pill]');
-    const tabs = Array.from(lgTrack.querySelectorAll<HTMLButtonElement>('[data-hp-lg-go]'));
-    let activeIdx = 0;
-
-    const movePill = (idx: number, immediate = false) => {
-      if (!pill || !tabs[idx]) return;
-      const t = tabs[idx];
-      if (immediate) pill.style.transition = 'none';
-      else pill.style.transition = '';
-      pill.style.width = `${t.offsetWidth}px`;
-      pill.style.height = `${t.offsetHeight}px`;
-      pill.style.transform = `translate3d(${t.offsetLeft}px, ${t.offsetTop}px, 0)`;
-      if (immediate) {
-        void pill.offsetWidth;
-        pill.style.transition = '';
-      }
-    };
-
-    const setActive = (idx: number) => {
-      activeIdx = idx;
-      tabs.forEach((b, i) => {
-        b.classList.toggle('is-on', i === idx);
-        b.setAttribute('aria-selected', String(i === idx));
-      });
-      movePill(idx);
-    };
-
-    const scrollToSection = (key: string) => {
-      if (key === 'all') {
-        const el = document.querySelector('[data-hp-feat]');
-        if (el) {
-          const y = el.getBoundingClientRect().top + window.scrollY - 86;
-          window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
-        }
-        return;
-      }
-      const target = key === 'video'
-        ? document.getElementById('feat-cat-video')
-        : document.getElementById('feat-cat-play');
-      if (target) {
-        const y = target.getBoundingClientRect().top + window.scrollY - 84;
-        window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
-      }
-    };
-
-    tabs.forEach((b, i) => {
-      b.addEventListener('click', (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        setActive(i);
-        scrollToSection(b.dataset.hpLgGo || 'all');
-      });
-    });
-
-    // 横向拖动支持（鼠标拖动在按钮间跟手，松手落到最近项）
-    let dragging = false;
-    let startClientX = 0;
-    let startOffset = 0;
-    let moved = false;
-    let curOffset = 0;
-
-    lgTrack.addEventListener('pointerdown', (e) => {
-      if (e.pointerType === 'touch') return;
-      const target = e.target as HTMLElement;
-      if (target.closest('button')) return; // 点在按钮文字上走正常 click
-      dragging = true;
-      moved = false;
-      startClientX = e.clientX;
-      startOffset = pill ? pill.offsetLeft : 0;
-      curOffset = startOffset;
-      lgTrack.setPointerCapture(e.pointerId);
-    });
-    lgTrack.addEventListener('pointermove', (e) => {
-      if (!dragging || !pill) return;
-      const dx = e.clientX - startClientX;
-      if (Math.abs(dx) > 4) moved = true;
-      const maxX = lgTrack.clientWidth - pill.offsetWidth - 6;
-      curOffset = Math.max(6, Math.min(maxX, startOffset + dx));
-      pill.style.transition = 'none';
-      pill.style.transform = `translate3d(${curOffset}px, ${pill.offsetTop}px, 0)`;
-    });
-    const endDrag = (e: PointerEvent) => {
-      if (!dragging || !pill) return;
-      dragging = false;
-      if (lgTrack.hasPointerCapture(e.pointerId)) lgTrack.releasePointerCapture(e.pointerId);
-      pill.style.transition = '';
-      let nearest = 0;
-      let best = Infinity;
-      tabs.forEach((b, i) => {
-        const d = Math.abs(b.offsetLeft - curOffset);
-        if (d < best) { best = d; nearest = i; }
-      });
-      setActive(nearest);
-      if (moved) scrollToSection(tabs[nearest]?.dataset.hpLgGo || 'all');
-    };
-    lgTrack.addEventListener('pointerup', endDrag);
-    lgTrack.addEventListener('pointercancel', endDrag);
-    window.addEventListener('resize', () => movePill(activeIdx, true), { passive: true });
-    requestAnimationFrame(() => movePill(0, true));
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => movePill(activeIdx, true));
-  }
 
 </script>

@@ -1,0 +1,102 @@
+---
+import Icon from './Icon.astro';
+import { href } from '../utils/url';
+
+const path = Astro.url.pathname.replace(/^\/personal-homepage/, '') || '/';
+const isHome = path === '/';
+---
+
+<div class="float-nav" role="navigation" aria-label="页面快捷导航">
+  {
+    !isHome && (
+      <a class="float-nav-btn float-nav-home" href={href('/')} aria-label="回到主页">
+        <Icon name="arrow-left" size={14} />
+        <span>回到主页</span>
+      </a>
+    )
+  }
+  <button type="button" class="float-nav-btn float-nav-top" data-float-top aria-label="回到最上面">
+    <Icon name="arrow-up" size={14} />
+    <span>回到顶部</span>
+  </button>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-float-top]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  });
+</script>
+
+<style is:global>
+  .float-nav {
+    position: fixed;
+    z-index: 58;
+    /* 相对位置对齐用户截图右侧红框：宽屏落在内容右缘外侧留白、纵向约 80%–90% 处 */
+    right: clamp(20px, 14.5vw, 290px);
+    bottom: 11vh;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    pointer-events: auto;
+  }
+
+  .float-nav-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 40px;
+    padding: 0 15px;
+    border: 1px solid rgba(200, 238, 88, 0.34);
+    border-radius: 10px;
+    background: rgba(16, 20, 14, 0.9);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    color: var(--accent);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+  }
+
+  .float-nav-btn:hover {
+    background: rgba(200, 238, 88, 0.14);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .float-nav-btn:active {
+    background: rgba(200, 238, 88, 0.24);
+    color: #ffffff;
+  }
+
+  @media (max-width: 900px) {
+    .float-nav {
+      right: 14px;
+      bottom: 18px;
+      flex-direction: row;
+      gap: 8px;
+    }
+    .float-nav-btn {
+      min-height: 36px;
+      padding: 0 11px;
+      font-size: 12px;
+    }
+  }
+
+  /* 移除各页右上角旧的 ReturnHome（统一改由右下角 Home 承担） */
+  .return-home {
+    display: none !important;
+  }
+  .games-return {
+    display: none !important;
+  }
+</style>
