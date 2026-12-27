@@ -37,14 +37,6 @@ const { title = '设计实验室' } = Astro.props;
   </head>
   <body id="top" class="lab-scope">
     <a class="skip-link" href="#main">跳到正文</a>
-    <div class="cur-tc" data-cur-tc aria-hidden="true">
-      <div class="cur-edge" data-cur-edge></div>
-      <i class="cur-c cur-0"></i>
-      <i class="cur-c cur-1"></i>
-      <i class="cur-c cur-2"></i>
-      <i class="cur-c cur-3"></i>
-      <span class="cur-label" data-cur-label hidden></span>
-    </div>
     <SiteHeader current="home" />
     <main id="main" tabindex="-1">
       <slot />

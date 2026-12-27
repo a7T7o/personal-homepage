@@ -22,6 +22,8 @@ import {
 } from '../data/archive';
 import { href } from '../utils/url';
 import { CARD_IMAGE_SIZES, imageSrcSet } from '../utils/images';
+import '../styles/hero-poster.css';
+import { HERO_QUOTES } from '../data/hero-quotes';
 
 const designGroup = ARCHIVE_GROUPS.find((g) => g.key === 'design')!;
 const analysisGroup = ARCHIVE_GROUPS.find((g) => g.key === 'analysis')!;
@@ -56,53 +58,69 @@ const TOC_ITEMS = [
   { id: 'resume', num: '04', label: '简历' },
   { id: 'contact', num: '05', label: '联系' },
 ];
+
 ---
 
 <Base title={SITE.title} description={SITE.description} current="home" motion>
   <PageToc items={TOC_ITEMS} />
 
-  <section class="hero" aria-labelledby="hero-title">
-    <div class="hero-bg" aria-hidden="true"></div>
+  <!-- 产品宣传式首屏跑道：海报吸顶驻留，向下滚动/点击按钮时被下方详情滑过覆盖并平滑收拢 -->
+  <div class="hero-runway" data-hero-runway>
+    <section class="hero hero-poster" data-hero-poster aria-labelledby="hero-title">
+      <div class="hp-grid-bg" aria-hidden="true"></div>
+      <div class="hp-frame-deco hp-deco-a" aria-hidden="true"></div>
+      <div class="hp-frame-deco hp-deco-b" aria-hidden="true"></div>
 
-    <div class="container hero-top">
-      <div class="hero-id">
-        <p class="hero-eyebrow" data-hero-item>个人主页 <span>·</span> 2026</p>
-        <h1 id="hero-title" class="hero-name" aria-label={SITE.name}>
-          <span class="hero-name-cn" aria-hidden="true">
-            {SITE.name.split('').map((ch, i) => <span class="char" style={`--i:${i}`}>{ch}</span>)}
-          </span>
-          <span class="hero-name-en" aria-hidden="true">{SITE.latin}</span>
-        </h1>
-        <p class="hero-role" data-hero-item>
-          <span class="role-dot" aria-hidden="true"></span>
-          <span>{SITE.role}</span>
+      <div class="container hp-stage-inner" data-hp-stage-inner>
+        <div class="hp-brand-row">
+          <span class="hp-name-badge">{SITE.name}</span>
+          <span class="hp-dot-sep" aria-hidden="true"></span>
+          <span class="hp-role-text">{SITE.role}</span>
+        </div>
+
+        <div class="hp-quote-box" aria-live="polite">
+          <p class="hp-quote-kicker">GAME DESIGN · INTERACTION FIRST</p>
+          <h1 id="hero-title" class="hp-quote-text" data-quote-text>{HERO_QUOTES[0].lines.map((line, i) => (<span class="hp-q-line">{line}</span>))}</h1>
+          <p class="hp-quote-source" data-quote-source>{HERO_QUOTES[0].source}</p>
+          <div class="hp-quote-dots" role="group" aria-label="切换金句">
+            {HERO_QUOTES.map((q, i) => (
+              <button type="button" class:list={['hp-qdot', { 'is-active': i === 0 }]} data-quote-dot={i} aria-label={`第 ${i + 1} 句`} aria-pressed={i === 0 ? 'true' : 'false'}></button>
+            ))}
+          </div>
+        </div>
+
+        <p class="hp-intro-line">
+          我是李京涛，计算机科学与技术在读，曾在腾讯光子工作室群参与在研 AI 原生 RPG 的 NPC 记忆与交互设计。这里收录 6 个独立设计与开发的项目、18 份策划与拆解文档。
         </p>
-      </div>
 
-      <div class="hero-side">
-        <p class="hero-positioning" data-hero-item>{SITE.positioning}</p>
-        <p class="hero-note" data-hero-item>独立设计与开发 · 6 个项目 · {GAME_GENRE_COUNT} 个品类 · {ARCHIVE_TOTAL} 份 PDF</p>
-        <div class="hero-resume-actions" data-hero-item>
+        <!-- 中下部分主行动按钮：点击平滑收拢首屏并进入作品详情 -->
+        <div class="hp-cta-row">
+          <button type="button" class="btn btn-primary hp-cta-primary" data-hp-enter>
+            向下探索作品 <Icon name="arrow-down" size={16} />
+          </button>
           <button
             type="button"
-            class="btn btn-primary hero-resume-btn"
+            class="btn btn-ghost hp-cta-secondary"
             data-pdf-open
             data-pdf-title="李京涛 · 简历"
             data-pdf-src={href(SITE.resumePdf)}
             data-pdf-preview={href('/files/previews/resume/li-jingtao-resume/')}
             data-pdf-pages="2"
           >
-            预览简历 <Icon name="file-text" size={16} />
+            预览简历 <Icon name="file-text" size={15} />
           </button>
-          <a class="btn btn-ghost hero-resume-dl" href={href(SITE.resumePdf)} download={SITE.resumeFileName}>
-            下载 PDF <Icon name="download" size={15} />
-          </a>
         </div>
+
+        <button type="button" class="hp-scroll-indicator" data-hp-enter aria-label="向下滚动进入精选项目">
+          <span class="hp-scroll-track"><i></i></span>
+          <span>向下滚动，进入作品与档案</span>
+        </button>
       </div>
-    </div>
-  </section>
+    </section>
+  </div>
 
-
+  <!-- 下方详情纸张层：随滚动自然滑上来盖过首屏海报 -->
+  <div class="home-sheets" data-home-sheets>
   <nav class="home-quick-links" aria-label="快速前往主要板块">
     <div class="container home-quick-inner">
       <span class="home-quick-label">快速浏览</span>
@@ -120,7 +138,7 @@ const TOC_ITEMS = [
         <div class="section-head-row projects-head-row">
           <h2 id="work-entries-title" class="display projects-title">精选项目</h2>
           <p class="section-desc">
-            六个独立设计与开发的作品，分成「演示视频作品」和「网页直接试玩」两类。Sunset 的实机画面与核心系统放在最上方，其余作品可以查看说明、查看仓库或直接在线游玩。
+            六个独立设计与开发的作品，标「演示作品」的配有完整实机视频，标「网页即玩」的打开浏览器就能直接玩。点击任意卡片进入详情、查看仓库或试玩。
           </p>
         </div>
       </header>
@@ -331,35 +349,25 @@ const TOC_ITEMS = [
   </section>
 
   <VideoDialog />
-<style is:global>
-  /* 「游戏经历」标题旁紧跟小跳转入口，看到标题就能直接点 */
-  .home-games-title-row {
-    display: inline-flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 16px;
-  }
+  </div>
+</Base>
+
+<style>
+  /* 「游戏经历」标题旁紧跟查看详情入口 */
+  .home-games-title-row { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 16px; }
   .home-games-title-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    padding: 5px 12px;
-    border: 1px solid rgba(200, 238, 88, 0.32);
-    border-radius: 999px;
-    background: rgba(200, 238, 88, 0.06);
-    color: var(--accent);
-    font-family: var(--font-sans);
-    font-size: 13.5px;
-    font-weight: 600;
-    line-height: 1.3;
-    letter-spacing: 0.02em;
-    text-decoration: none;
-    vertical-align: middle;
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 5px 12px; border: 1px solid rgba(200, 238, 88, 0.32); border-radius: 999px;
+    background: rgba(200, 238, 88, 0.06); color: var(--accent);
+    font-family: var(--font-sans); font-size: 13.5px; font-weight: 600;
+    line-height: 1.3; letter-spacing: 0.02em; text-decoration: none; vertical-align: middle;
     transition: background-color 160ms ease, border-color 160ms ease;
   }
-  .home-games-title-link:hover {
-    background: rgba(200, 238, 88, 0.14);
-    border-color: var(--accent);
-  }
+  .home-games-title-link:hover { background: rgba(200, 238, 88, 0.14); border-color: var(--accent); }
 </style>
-</Base>
+
+<script>
+  import { initHeroPoster } from '../scripts/hero-poster.js';
+  import { HERO_QUOTES } from '../data/hero-quotes';
+  initHeroPoster(document, HERO_QUOTES);
+</script>

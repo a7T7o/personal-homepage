@@ -1,562 +1,80 @@
 ---
 import '../styles/home-featured.css';
 import Icon from './Icon.astro';
-import { FEATURED_BY_SLUG } from '../data/featured-projects';
+import { FEATURED_PROJECTS, getRepoUrl } from '../data/featured-projects';
 import { href } from '../utils/url';
 import { imageSrcSet } from '../utils/images';
 
-const sunset = FEATURED_BY_SLUG.sunset;
-const xun = FEATURED_BY_SLUG.xunshengzhe;
-const nei = FEATURED_BY_SLUG.quanyuanneigui;
-const chalu = FEATURED_BY_SLUG.chalu;
-const gudao = FEATURED_BY_SLUG.gudao;
-const cat = FEATURED_BY_SLUG['cat-hero'];
+// 6 个作品整齐排成两排（每排三张）：每排中间那张略大一丢丢，左右两张略小一点
+const row1 = [FEATURED_PROJECTS[0], FEATURED_PROJECTS[1], FEATURED_PROJECTS[2]]; // Sunset · 循声者 · 全员内鬼
+const row2 = [FEATURED_PROJECTS[3], FEATURED_PROJECTS[4], FEATURED_PROJECTS[5]]; // 岔路 · 谷道 · 猫咪英雄
+const rows = [row1, row2];
 
 const workHref = (slug: string) => href(`/work/${slug}/`);
 ---
 
 <div class="hp-feat" data-hp-feat>
-  <!-- 主打舞台：Sunset（全幅纵向影院，不做左右分栏） -->
-  <div class="hp-stage" aria-labelledby="hp-sunset-title">
-    <div class="hp-stage-top">
-      <span class="hp-stage-chip"><i></i>Unity 6 · 生活模拟 RPG</span>
-      <span class="hp-stage-meta">{sunset.engine} · {sunset.periodShort}</span>
-    </div>
-
-    <div class="hp-sunset-head">
-      <div>
-        <h3 class="hp-sunset-name" id="hp-sunset-title">Sun<span>set</span></h3>
-        <p class="hp-sunset-tagline">在像素小镇里过完有分量的一天 · 2D 生活模拟 RPG</p>
-      </div>
-      <p class="hp-sunset-summary">
-        {sunset.summary} 从开垦播种到背包储物、天气遮挡与跨场景存档，系统之间互相咬合，而不是孤立的片段。
-      </p>
-    </div>
-
-    <div class="hp-screen" data-hp-screen data-video-src={href(sunset.video!.src)}>
-      <div class="hp-screen-slides">
-        {
-          sunset.images.map((img, i) => (
-            <div class:list={['hp-screen-slide', { 'is-active': i === 0 }]} data-hp-slide={i}>
-              <img
-                src={i === 0 ? href(img.file) : undefined}
-                data-lazy-src={i > 0 ? href(img.file) : undefined}
-                data-lazy-srcset={i > 0 ? imageSrcSet(img.file, img.width) : undefined}
-                sizes="(max-width: 1400px) 92vw, 1240px"
-                alt={img.alt}
-                width={img.width}
-                height={img.height}
-                loading={i === 0 ? 'eager' : 'lazy'}
-                fetchpriority={i === 0 ? 'high' : 'low'}
-                decoding="async"
-              />
-            </div>
-          ))
-        }
-      </div>
-      <video
-        class="hp-screen-video"
-        data-hp-video
-        data-video-src={href(sunset.video!.src)}
-        poster={href(sunset.video!.poster)}
-        muted
-        loop
-        playsinline
-        preload="none"
-        aria-label="Sunset 演示视频"></video>
-      <div class="hp-screen-scrim" aria-hidden="true"></div>
-
-      <div class="hp-screen-top">
-        <span class="hp-live-pill" data-hp-pill data-mode="slides">
-          <span class="dot"></span><span data-hp-status>实机画面轮播中 · 视频加载后自动接入</span>
-        </span>
-        <span class="hp-screen-index" data-hp-index>01 / 05</span>
-      </div>
-
-      <div class="hp-screen-bottom">
-        <p class="hp-screen-cap">
-          <small data-hp-cap-sub>实机画面</small>
-          <span data-hp-cap>Day1 河岸与旧屋</span>
-        </p>
-        <div class="hp-screen-ctrls">
-          <button type="button" class="hp-ctrl" data-hp-sound>开启声音</button>
-          <button type="button" class="hp-ctrl" data-hp-pause aria-pressed="false">暂停轮播</button>
-          <a
-            class="hp-ctrl"
-            href={href(sunset.video!.src)}
-            data-video-open
-            data-video-src={href(sunset.video!.src)}
-            data-video-poster={href(sunset.video!.poster)}
-            data-video-title={sunset.name}
-            data-video-meta={`${sunset.video!.label} · ${sunset.video!.note} · ${sunset.video!.duration}`}
-            data-video-full={workHref('sunset') + '#demo-video'}
-            data-video-source-rate={sunset.video!.sourceRate}
-            data-video-external={sunset.video!.externalUrl}
-            data-video-external-label={sunset.video!.externalLabel}
-          >
-            放大观看 <Icon name="arrow-up-right" size={13} />
-          </a>
-        </div>
-      </div>
-    </div>
-
-    <!-- 演示序列：默认图片轮播，视频就绪立刻跳视频；视频每次接着上次进度往后播，绝不每次重头 -->
-    <div class="hp-reel" data-hp-reel role="group" aria-label="Sunset 演示内容切换">
-      <button type="button" class="hp-reel-item" data-hp-step="video">
-        <span class="hp-reel-line"><b>V</b><span>演示视频片段 · 接着进度播</span></span>
-        <span class="hp-reel-bar"><i data-hp-fill="video"></i></span>
-      </button>
-      {
-        sunset.images.map((img, i) => (
-          <button type="button" class:list={['hp-reel-item', { 'is-current': i === 0 }]} data-hp-step={`img:${i}`}>
-            <span class="hp-reel-line"><b>0{i + 1}</b><span>{img.caption.split('｜')[0]}</span></span>
-            <span class="hp-reel-bar"><i data-hp-fill={`img:${i}`}></i></span>
-          </button>
-        ))
-      }
-    </div>
-
-    <div class="hp-facts">
-      <div class="hp-fact">
-        <b>开垦 → 播种 → 浇水 → 收获</b>
-        <span>目标格预览 + 待做队列，操作顺序可见</span>
-      </div>
-      <div class="hp-fact">
-        <b>堆叠 / 拆分 / 快捷转移</b>
-        <span>背包与箱子打通，箱子可敲动改变通路</span>
-      </div>
-      <div class="hp-fact">
-        <b>跨场景存档与天气遮挡</b>
-        <span>切场重建世界状态，树冠智能避让角色</span>
-      </div>
-      <div class="hp-fact">
-        <b>多 Agent 并行工程流</b>
-        <span>模块分工、共享区唯一写者、MCP + CLI 验收</span>
-      </div>
-    </div>
-
-    <div class="hp-actions">
-      <a class="btn btn-primary" href={workHref('sunset')}>
-        查看详情 <Icon name="arrow-right" size={16} />
-      </a>
-      <a
-        class="btn btn-ghost"
-        href="https://github.com/a7T7o/Sunset/releases/latest"
-        target="_blank"
-        rel="noopener"
-      >
-        下载 Windows 试玩包 <Icon name="download" size={15} />
-      </a>
-      <a class="btn btn-ghost" href="https://github.com/a7T7o/Sunset" target="_blank" rel="noopener">
-        GitHub 仓库 <Icon name="arrow-up-right" size={15} />
-      </a>
-    </div>
-  </div>
-
-  <!-- 小类 A：演示视频作品 -->
-  <section class="hp-cat" id="feat-cat-video" aria-labelledby="hp-cat-video-h">
-    <div class="hp-cat-head">
-      <div>
-        <span class="hp-cat-label">
-          <span class="hp-cat-badge is-video">演示视频作品</span>
-          <span>先看完整实机流程</span>
-        </span>
-        <h3 class="hp-cat-title" id="hp-cat-video-h">演示视频作品</h3>
-        <p class="hp-cat-desc">
-          循声者与全员内鬼的完整流程演示。点击「观看视频」即可播放，点击画面或「查看详情」进入作品详情页。
-        </p>
-      </div>
-    </div>
-
-    <div class="hp-video-grid">
-      {
-        [xun, nei].map((p) => (
-          <article class="hp-vcard" style={`--hp-accent:${p.accent}`}>
-            <div class="hp-vcard-media" data-vcard-gallery>
-              <a
-                class="hp-vcard-imglink"
-                href={workHref(p.slug)}
-                aria-label={`查看 ${p.name} 详情`}
-              >
-                {p.images.map((img, i) => (
-                  <img
-                    class:list={['hp-vcard-img', { 'is-active': i === 0 }]}
-                    src={href(img.file)}
-                    alt={i === 0 ? img.alt : ''}
-                    data-alt={img.alt}
-                    width={img.width}
-                    height={img.height}
-                    loading="lazy"
-                    decoding="async"
-                  />
-                ))}
-              </a>
-              <span class="hp-kind-tag">实机演示</span>
-              <span class="hp-dur-tag">{p.video!.duration}</span>
-              <div class="hp-vcard-ctrl">
-                <a
-                  class="hp-play-fab"
-                  href={href(p.video!.src)}
-                  data-video-open
-                  data-video-src={href(p.video!.src)}
-                  data-video-poster={href(p.video!.poster)}
-                  data-video-title={p.name}
-                  data-video-meta={`${p.video!.label} · ${p.video!.note} · ${p.video!.duration}`}
-                  data-video-full={workHref(p.slug) + '#demo-video'}
-                  data-video-source-rate={p.video!.sourceRate}
-                >
-                  <Icon name="play" size={14} /> 观看视频
-                </a>
-                <div class="hp-dots" role="group" aria-label={`${p.name} 画面切换`}>
-                  {p.images.map((_, i) => (
-                    <button
-                      type="button"
-                      class:list={['hp-dot', { 'is-active': i === 0 }]}
-                      data-vdot
-                      aria-label={`第 ${i + 1} 张画面`}
-                      aria-pressed={i === 0 ? 'true' : 'false'}
-                    />
-                  ))}
-                </div>
-              </div>
-            </div>
-            <div class="hp-vcard-body">
-              <div class="hp-vcard-meta">
-                <span>{p.typeShort}</span>
-                <span>{p.periodShort}</span>
-              </div>
-              <h4 class="hp-vcard-title">{p.name}</h4>
-              <p class="hp-vcard-sum">{p.summary}</p>
-              <ul class="hp-points">
-                {p.cardPoints.map((pt) => <li>{pt}</li>)}
-              </ul>
-              <div class="hp-card-actions">
-                <a class="btn btn-primary btn-sm" href={workHref(p.slug)}>
-                  查看详情 <Icon name="arrow-right" size={14} />
-                </a>
-                <a
-                  class="btn btn-ghost btn-sm"
-                  href={href(p.video!.src)}
-                  data-video-open
-                  data-video-src={href(p.video!.src)}
-                  data-video-poster={href(p.video!.poster)}
-                  data-video-title={p.name}
-                  data-video-meta={`${p.video!.label} · ${p.video!.note} · ${p.video!.duration}`}
-                  data-video-full={workHref(p.slug) + '#demo-video'}
-                  data-video-source-rate={p.video!.sourceRate}
-                >
-                  <Icon name="play" size={13} /> 观看视频
-                </a>
-                {p.links.find((l) => l.kind === 'repo') && (
-                  <a class="btn btn-ghost btn-sm" href={p.links.find((l) => l.kind === 'repo')!.href} target="_blank" rel="noopener">
-                    仓库 <Icon name="arrow-up-right" size={13} />
-                  </a>
-                )}
-              </div>
-            </div>
-          </article>
-        ))
-      }
-    </div>
-  </section>
-
-  <!-- 小类 B：网页直接试玩 -->
-  <section class="hp-cat" id="feat-cat-play" aria-labelledby="hp-cat-play-h">
-    <div class="hp-cat-head">
-      <div>
-        <span class="hp-cat-label">
-          <span class="hp-cat-badge is-play">网页直接试玩</span>
-          <span>不用下载 · 打开浏览器即玩</span>
-        </span>
-        <h3 class="hp-cat-title" id="hp-cat-play-h">网页直接试玩</h3>
-        <p class="hp-cat-desc">
-          岔路、夺械·谷道与猫咪英雄都可以直接在浏览器里游玩，无需下载安装。
-        </p>
-      </div>
-    </div>
-
-    <div class="hp-trio" data-hp-trio>
-      {
-        [gudao, chalu, cat].map((p, i) => {
-          const isMid = i === 1;
-          const repoUrl = p.links.find((l) => l.kind === 'repo')?.href || '';
+  <div class="hp-3x2-grid">
+    {
+      rows.map((row, rIdx) =>
+        row.map((p, cIdx) => {
+          const isLead = cIdx === 1;
+          const repoUrl = getRepoUrl(p);
+          const v = p.video;
           return (
-            <article class:list={['hp-pcard', { 'is-lead': isMid }]}>
-              <a
-                class="hp-pcard-media"
-                href={workHref(p.slug)}
-                aria-label={`查看 ${p.name} 详细说明`}
-              >
+            <article class:list={['hp3-card', { 'is-lead': isLead }]} style={`--proj:${p.accent}`}>
+              <a class="hp3-cover-link" href={workHref(p.slug)} aria-label={`查看 ${p.name} 详情`}></a>
+
+              <figure class="hp3-media">
                 <img
                   src={href(p.images[0].file)}
                   srcset={imageSrcSet(p.images[0].file, p.images[0].width)}
-                  sizes={isMid ? '(max-width: 900px) 92vw, 540px' : '(max-width: 900px) 92vw, 380px'}
+                  sizes={isLead ? '(max-width: 960px) 92vw, 480px' : '(max-width: 960px) 92vw, 400px'}
                   alt={p.images[0].alt}
                   width={p.images[0].width}
                   height={p.images[0].height}
-                  loading="lazy"
+                  loading={rIdx === 0 && cIdx !== 1 ? 'eager' : 'lazy'}
                   decoding="async"
                 />
-                <span class="hp-pcard-badge">{p.playNote || '网页直接试玩'}</span>
-              </a>
-              <div class="hp-pcard-body">
-                <span class="hp-pcard-meta">{p.typeShort} · {p.periodShort}</span>
-                <h4 class="hp-pcard-name">{p.name}</h4>
-                <p class="hp-pcard-sum">{p.summary}</p>
-                <div class="hp-pcard-actions hp-pcard-three">
-                  <a class="btn btn-primary btn-sm" href={p.playUrl} target="_blank" rel="noopener">
-                    <Icon name="play" size={13} /> 立即去玩
+                <span class="hp3-type-pill">{p.tier === 'playable' ? '网页即玩' : '演示作品'}</span>
+                {p.playUrl && <span class="hp3-play-tag"><Icon name="play" size={11} /> 可试玩</span>}
+              </figure>
+
+              <div class="hp3-body">
+                <div class="hp3-meta">
+                  <span>{p.index} · {p.typeShort.split('·')[0].trim()}</span>
+                  <span>{p.periodShort}</span>
+                </div>
+                <h3 class="hp3-name">{p.name}</h3>
+                <p class="hp3-sum">{p.summary}</p>
+
+                <div class="hp3-cta">
+                  <a class="btn btn-primary btn-sm hp3-detail-btn" href={workHref(p.slug)}>
+                    查看详情 <Icon name="arrow-right" size={13} />
                   </a>
-                  <a class="btn btn-ghost btn-sm" href={workHref(p.slug)}>
-                    查看说明
-                  </a>
-                  {repoUrl && (
-                    <a class="btn btn-ghost btn-sm hp-repo-link" href={repoUrl} target="_blank" rel="noopener" aria-label={`查看 ${p.name} 仓库`}>
-                      仓库 <Icon name="arrow-up-right" size={13} />
-                    </a>
-                  )}
+                </div>
+                <div class="hp3-sublinks">
+                  {p.playUrl ? (
+                    <a href={p.playUrl} target="_blank" rel="noopener">立即去玩</a>
+                  ) : v ? (
+                    <a
+                      href={href(v.src)}
+                      data-video-open
+                      data-video-src={href(v.src)}
+                      data-video-poster={href(v.poster)}
+                      data-video-title={p.name}
+                      data-video-meta={`${v.label} · ${v.note} · ${v.duration}`}
+                      data-video-full={workHref(p.slug) + '#demo-video'}
+                      data-video-source-rate={v.sourceRate}
+                    >观看视频</a>
+                  ) : null}
+                  <a href={repoUrl} target="_blank" rel="noopener">查看仓库</a>
                 </div>
               </div>
             </article>
           );
-        })
-      }
-    </div>
-  </section>
+        }),
+      )
+    }
+  </div>
 </div>
-
-<script>
-  // 1) Sunset 银幕：先按顺序看图一→图二→图三→图四，视频加载好后等本轮图片播完再切入；之后视频后台连续播，每次切回都接着往后走
-  const screen = document.querySelector<HTMLElement>('[data-hp-screen]');
-  if (screen) {
-    const video = screen.querySelector<HTMLVideoElement>('[data-hp-video]');
-    const slides = Array.from(screen.querySelectorAll<HTMLElement>('[data-hp-slide]'));
-    const statusEl = screen.querySelector<HTMLElement>('[data-hp-status]');
-    const pill = screen.querySelector<HTMLElement>('[data-hp-pill]');
-    const idxEl = screen.querySelector<HTMLElement>('[data-hp-index]');
-    const capSub = screen.querySelector<HTMLElement>('[data-hp-cap-sub]');
-    const capText = screen.querySelector<HTMLElement>('[data-hp-cap]');
-    const soundBtn = screen.querySelector<HTMLButtonElement>('[data-hp-sound]');
-    const pauseBtn = screen.querySelector<HTMLButtonElement>('[data-hp-pause]');
-    const stepBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-hp-step]'));
-
-    const order = ['video', 'img:0', 'img:1', 'img:2', 'img:3'];
-    let stepIdx = 1; // 初始从图片 0 开始
-    let stepStart = performance.now();
-    let paused = false;
-    let videoReady = false;
-    let lastPos = -1; // 上次视频播放位置，-1 表示尚未播过
-    let randomStartSet = false;
-    const STEP_DUR = 12000; // 视频段每次展示 12 秒（往后推进 12 秒内容）
-    const IMG_DUR = 3200;
-
-    const captions = [
-      '完整实机演示 · 从上次进度接着往后播',
-      'Day1 河岸与旧屋',
-      '聚落与村民',
-      '对话气泡',
-      'Day1 开场',
-    ];
-
-    const durOf = (key: string) => (key === 'video' ? STEP_DUR : IMG_DUR);
-
-    function paint(now = performance.now()) {
-      const key = order[stepIdx];
-      const isVideo = key === 'video';
-      const imgIdx = isVideo ? -1 : Number(key.split(':')[1]);
-      slides.forEach((s, i) => s.classList.toggle('is-active', i === imgIdx));
-      if (video) video.classList.toggle('is-live', isVideo && videoReady);
-      if (pill) pill.dataset.mode = isVideo ? 'video' : 'slides';
-
-      stepBtns.forEach((b) => b.classList.toggle('is-current', b.dataset.hpStep === key));
-
-      if (statusEl) {
-        if (paused) statusEl.textContent = '已手动暂停自动轮播';
-        else if (isVideo) statusEl.textContent = videoReady ? '演示视频播放中 · 鼠标悬停不暂停' : '视频加载中 · 先展示实机画面';
-        else statusEl.textContent = videoReady ? '实机画面轮播中 · 看完四张画面后接入视频' : '实机画面轮播中 · 视频加载完成后自动接入';
-      }
-      if (idxEl) idxEl.textContent = isVideo ? `视频 · ${video ? formatTime(video.currentTime) : ''}` : `0${imgIdx + 1} / 04`;
-      if (capSub) capSub.textContent = isVideo ? `演示视频 · ${sunsetDurationText()}` : '实机画面';
-      if (capText) capText.textContent = captions[isVideo ? 0 : imgIdx + 1];
-      if (pauseBtn) pauseBtn.textContent = paused ? '继续轮播' : '暂停轮播';
-    }
-
-    function sunsetDurationText() {
-      return '02:17';
-    }
-
-    function formatTime(sec: number) {
-      if (!Number.isFinite(sec)) return '00:00';
-      const s = Math.max(0, Math.floor(sec));
-      return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
-    }
-
-    // 服务器（GitHub Pages）不支持 HTTP 206 Range 分段下载，强行大跨度 seek 容易弹回片头。
-    // 正确做法：视频元素一旦就绪就保持静音后台连续播放，切到图片画面时只隐藏不暂停；
-    // 这样每次从图片切回视频，它自然就是上次往后又播了十几秒的新位置，绝不用每次看片头。
-    function goStep(nextIdx: number, byAuto = false) {
-      let finalIdx = ((nextIdx % order.length) + order.length) % order.length;
-      // 视频没加载好时，自动轮播绝不切进视频槽：看完图四直接回到图一继续轮播
-      if (byAuto && order[finalIdx] === 'video' && !videoReady) finalIdx = 1;
-
-      stepIdx = finalIdx;
-      stepStart = performance.now();
-      if (!byAuto) paused = true;
-
-      if (video && videoReady && !paused) {
-        // 视频一旦就绪就在后台静音连续播放：切到图片只隐藏不暂停，每次切回视频自然已经往后走了十几秒
-        video.play().catch(() => {});
-        lastPos = video.currentTime;
-      }
-      paint();
-    }
-
-    let videoLoadStarted = false;
-    const startVideoLoad = () => {
-      if (videoLoadStarted || !video) return;
-      videoLoadStarted = true;
-      try {
-        if (!video.getAttribute('src')) video.setAttribute('src', video.dataset.videoSrc || '');
-        video.load();
-      } catch { /* ignore */ }
-    };
-
-    if (video) {
-      video.muted = true;
-      video.addEventListener('canplay', () => {
-        videoReady = true;
-        if (!paused) video.play().catch(() => {});
-        // 不在 canplay 瞬间打断当前图片：先按图一→图二→图三→图四看完整轮，图四播完自动切入视频
-        paint();
-      });
-      video.addEventListener('timeupdate', () => {
-        if (!video.seeking) lastPos = video.currentTime;
-      });
-      video.addEventListener('error', () => {
-        videoReady = false;
-        if (order[stepIdx] === 'video') goStep(1, true);
-      });
-      // 视频排到最后：交给全局加载队列到期后调用（若队列已跑则通过 __videoQueueRegister 补登）
-      const w = window as unknown as { __startSunsetVideoBuffer?: () => void; __videoQueueRegister?: (fn: () => void) => void };
-      w.__startSunsetVideoBuffer = startVideoLoad;
-      if (w.__videoQueueRegister) w.__videoQueueRegister(startVideoLoad);
-    }
-
-    stepBtns.forEach((b) => {
-      b.addEventListener('click', () => {
-        const key = b.dataset.hpStep || 'video';
-        if (key === 'video') {
-          startVideoLoad();
-          paused = false;
-        }
-        const idx = order.indexOf(key);
-        goStep(idx < 0 ? 0 : idx, false);
-        if (key === 'video') {
-          // 视频尚未缓冲完时先回到图片展示，就绪后本轮结束自动接入
-          if (!videoReady) goStep(1, true);
-        }
-      });
-    });
-
-    pauseBtn?.addEventListener('click', () => {
-      paused = !paused;
-      if (paused && video) {
-        lastPos = video.currentTime;
-        video.pause();
-      } else if (!paused && order[stepIdx] === 'video' && video) {
-        video.play().catch(() => {});
-      }
-      stepStart = performance.now();
-      paint();
-    });
-
-    soundBtn?.addEventListener('click', () => {
-      if (!video) return;
-      startVideoLoad();
-      if (order[stepIdx] !== 'video') goStep(0, false);
-      video.muted = !video.muted;
-      video.play().catch(() => {});
-      soundBtn.textContent = video.muted ? '开启声音' : '声音已开 · 点击静音';
-    });
-
-    // 悬停绝不暂停：没有 pointerenter/pointerleave 暂停逻辑
-    function loop(now: number) {
-      const key = order[stepIdx];
-      const dur = durOf(key);
-      stepBtns.forEach((b) => {
-        const fill = b.querySelector<HTMLElement>('[data-hp-fill]');
-        if (!fill) return;
-        const k = b.dataset.hpStep || '';
-        if (k === key) fill.style.width = `${(Math.min(1, (now - stepStart) / dur) * 100).toFixed(1)}%`;
-        else fill.style.width = '0%';
-      });
-      if (!paused && !document.hidden && now - stepStart >= dur) {
-        goStep(stepIdx + 1, true);
-      }
-      if (key === 'video' && !paused) {
-        // 时间码实时更新
-        if (idxEl) idxEl.textContent = `视频 · ${formatTime(video?.currentTime || 0)}`;
-      }
-      requestAnimationFrame(loop);
-    }
-    paint();
-    requestAnimationFrame(loop);
-
-    (window as unknown as { __hpSunset?: unknown }).__hpSunset = {
-      getState: () => ({
-        key: order[stepIdx],
-        paused,
-        videoReady,
-        lastPos,
-        currentTime: video?.currentTime || 0,
-        randomStart: randomStartSet,
-      }),
-    };
-  }
-
-  // 1b) 首屏图 1~3 串行低优补齐：绝不在首屏并发下载 4 张大图
-  (() => {
-    const imgs = Array.from(document.querySelectorAll<HTMLImageElement>('[data-hp-slide] img[data-lazy-src]'));
-    let idx = 0;
-    const next = () => {
-      if (idx >= imgs.length) return;
-      const im = imgs[idx++];
-      const src = im.dataset.lazySrc || '';
-      const srcset = im.dataset.lazySrcset || '';
-      im.removeAttribute('data-lazy-src');
-      im.removeAttribute('data-lazy-srcset');
-      if (srcset) im.srcset = srcset;
-      im.src = src;
-      im.addEventListener('load', () => window.setTimeout(next, 650), { once: true });
-      im.addEventListener('error', () => window.setTimeout(next, 650), { once: true });
-    };
-    const firstImg = document.querySelector<HTMLImageElement>('[data-hp-slide="0"] img');
-    const startQueue = () => window.setTimeout(next, 700);
-    if (firstImg && firstImg.complete) startQueue();
-    else if (firstImg) firstImg.addEventListener('load', startQueue, { once: true });
-    else startQueue();
-  })();
-
-  // 2) 小类 A：视频卡封面自动轮播（hover 不暂停）
-  document.querySelectorAll<HTMLElement>('[data-vcard-gallery]').forEach((box, bi) => {
-    const imgs = Array.from(box.querySelectorAll<HTMLElement>('.hp-vcard-img'));
-    const dots = Array.from(box.querySelectorAll<HTMLButtonElement>('[data-vdot]'));
-    if (imgs.length < 2) return;
-    let cur = 0;
-    let idx = (bi * 2) % imgs.length;
-    const paint = (next: number) => {
-      idx = ((next % imgs.length) + imgs.length) % imgs.length;
-      imgs.forEach((im, i) => im.classList.toggle('is-active', i === idx));
-      dots.forEach((d, i) => {
-        d.classList.toggle('is-active', i === idx);
-        d.setAttribute('aria-pressed', String(i === idx));
-      });
-    };
-    paint(idx);
-    window.setInterval(() => {
-      if (!document.hidden) paint(idx + 1);
-    }, 4200 + bi * 500);
-    dots.forEach((d, i) => d.addEventListener('click', () => paint(i)));
-  });
-
-</script>

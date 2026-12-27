@@ -5445,215 +5445,140 @@ html.pdf-open {
   }
 }
 
-/* =========================================================
-   取景框（恢复上一版手感：26px 小方框 + 吸附虚线框 + 图标标签 + 松手释放特效）
-   注意：角标必须用 .cur-tc .cur-0 选择器，否则会被 .cur-tc .cur-c 的 border:0 覆盖导致框隐形
-   ========================================================= */
-.cur-tc {
-  position: fixed;
-  inset: 0;
-  z-index: 9998;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 110ms ease;
-}
-.cur-tc.is-visible { opacity: 1; }
 
-.cur-edge {
+/* =========================================================
+   取景框光标 · 双层快门架构（全站唯一生效样式，不画勾、不弹文字、不乱飞）
+   ========================================================= */
+.cur-follow {
   position: fixed;
-  top: 0;
   left: 0;
+  top: 0;
   width: 0;
   height: 0;
-  border: 1px dashed rgba(200, 238, 88, 0.38);
-  border-radius: 5px;
-  background: transparent !important;
-  box-shadow: none !important;
+  pointer-events: none;
+  z-index: 2147483000;
   opacity: 0;
-  pointer-events: none;
-  will-change: transform, width, height;
-  transition: border-color 120ms ease, opacity 120ms ease, border-width 120ms ease;
+  transition: opacity 120ms ease;
 }
-.cur-tc.is-targeting .cur-edge { opacity: 1; }
-.cur-tc.is-down-active .cur-edge {
-  border-color: rgba(200, 238, 88, 0.82);
-  border-width: 1.5px;
-}
-.cur-tc.is-down-inert .cur-edge {
-  opacity: 0.85;
-  border-color: rgba(255, 255, 255, 0.68);
-}
-
-.cur-tc .cur-c {
+.cur-follow.is-visible { opacity: 1; }
+.cur-follow .cf-c {
   position: absolute;
-  top: 0;
-  left: 0;
-  width: 11px;
-  height: 11px;
-  margin: 0 !important;
-  border: 0 solid rgba(216, 250, 122, 0.9);
-  box-sizing: border-box;
-  pointer-events: none;
-  will-change: transform, width, height;
-  transition: border-color 90ms ease, width 90ms ease, height 90ms ease, filter 90ms ease;
-}
-.cur-tc .cur-0 { border-top-width: 2px; border-left-width: 2px; }
-.cur-tc .cur-1 { border-top-width: 2px; border-right-width: 2px; }
-.cur-tc .cur-2 { border-bottom-width: 2px; border-right-width: 2px; }
-.cur-tc .cur-3 { border-bottom-width: 2px; border-left-width: 2px; }
-
-.cur-tc:not(.is-targeting) .cur-c {
   width: 8px;
   height: 8px;
-  border-color: rgba(216, 250, 122, 0.86);
+  border: 0 solid #c8ee58;
+  box-sizing: border-box;
+  margin: 0;
+  transition: transform 110ms cubic-bezier(0.2, 0.9, 0.3, 1.1), border-color 80ms ease, width 110ms ease, height 110ms ease;
 }
+.cur-follow .cf-0 { border-top-width: 2px; border-left-width: 2px; transform: translate(-12px, -12px); }
+.cur-follow .cf-1 { border-top-width: 2px; border-right-width: 2px; transform: translate(5px, -12px); }
+.cur-follow .cf-2 { border-bottom-width: 2px; border-right-width: 2px; transform: translate(5px, 5px); }
+.cur-follow .cf-3 { border-bottom-width: 2px; border-left-width: 2px; transform: translate(-12px, 5px); }
 
-/* 按住可点击：保持鲜绿（点击有效） */
-.cur-tc.is-down-active .cur-c {
-  border-color: #c8ee58 !important;
-  width: 11px;
-  height: 11px;
-  filter: none !important;
-}
+/* 悬停可执行目标：随身小框轻轻张开一点（24 -> 28） */
+.cur-follow.is-hover-action .cf-0 { transform: translate(-14px, -14px); }
+.cur-follow.is-hover-action .cf-1 { transform: translate(7px, -14px); }
+.cur-follow.is-hover-action .cf-2 { transform: translate(7px, 7px); }
+.cur-follow.is-hover-action .cf-3 { transform: translate(-14px, 7px); }
 
-/* 按住不可点击文字 / 空白：变白（点击无效） */
-.cur-tc.is-down-inert .cur-c {
-  border-color: #ffffff !important;
-  filter: none !important;
-}
-/* 不可点击处按住时角标轻微收白，细实线层呈细白框 */
-.cur-tc.is-frame-hidden .cur-c,
-.cur-tc.is-frame-hidden .cur-edge,
-.cur-tc.is-frame-hidden .cur-edge-solid { opacity: 0 !important; }
+/* 按住可执行目标：向内清脆锁紧成 16px 鲜绿快门（远程桌面一眼可见） */
+.cur-follow.is-down-action .cf-c { border-color: #d8ff5a; border-width: 2.5px !important; }
+.cur-follow.is-down-action .cf-0 { transform: translate(-8px, -8px); }
+.cur-follow.is-down-action .cf-1 { transform: translate(1px, -8px); }
+.cur-follow.is-down-action .cf-2 { transform: translate(1px, 1px); }
+.cur-follow.is-down-action .cf-3 { transform: translate(-8px, 1px); }
 
-/* 松手释放：四角闪一下绿光 */
-.cur-tc.is-releasing .cur-c {
-  border-color: #c8ee58 !important;
-  filter: drop-shadow(0 0 8px rgba(200, 238, 88, 0.6));
-}
+/* 按住不可点击/目录/空白：向内收缩并变纯白 */
+.cur-follow.is-down-inert .cf-c { border-color: #ffffff; border-width: 2.5px !important; }
+.cur-follow.is-down-inert .cf-0 { transform: translate(-8px, -8px); }
+.cur-follow.is-down-inert .cf-1 { transform: translate(1px, -8px); }
+.cur-follow.is-down-inert .cf-2 { transform: translate(1px, 1px); }
+.cur-follow.is-down-inert .cf-3 { transform: translate(-8px, 1px); }
 
-.cur-label {
+/* 层 2：目标预览外框（悬停时框住按钮/卡片，纯预览，不弹任何文字） */
+.cur-target {
   position: fixed;
-  top: 0;
   left: 0;
-  z-index: 9999;
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  max-width: 320px;
-  padding: 7px 12px;
-  border: 1px solid rgba(200, 238, 88, 0.42);
-  border-radius: 8px;
-  background: rgba(12, 15, 12, 0.94);
-  color: #eef6e8;
-  font-family: var(--font-sans);
-  font-size: 13px;
-  font-weight: 500;
-  line-height: 1.3;
-  letter-spacing: 0.01em;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.36);
-  pointer-events: none;
-  will-change: transform;
-}
-.cur-label-ico {
-  font-style: normal;
-  font-size: 12px;
-  color: var(--accent);
-  flex: none;
-}
-.cur-label-txt {
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.cur-label[hidden] { display: none; }
-
-.is-cur-lit { box-shadow: none !important; }
-
-/* 崩解：4 段 2px 细实线头 + 1 圈极淡细实线环（纯细线审美，无彩色碎屑） */
-.cur-line-shard {
-  position: fixed;
   top: 0;
-  background: #c8ee58;
-  border-radius: 1px;
-  z-index: 9999;
-  pointer-events: none;
-}
-.cur-thin-ring {
-  position: fixed;
-  top: 0;
-  border: 1px solid rgba(200, 238, 88, 0.55);
-  border-radius: 6px;
-  z-index: 9996;
-  pointer-events: none;
-}
-
-/* 虚线层与实线层分离：按住时虚线闭合成细实线绿框 */
-.cur-edge-solid {
-  position: fixed;
-  top: 0;
-  left: 0;
   width: 0;
   height: 0;
-  border: 1.5px solid #c8ee58;
-  border-radius: 5px;
-  background: transparent !important;
-  box-shadow: none !important;
-  opacity: 0;
   pointer-events: none;
-  will-change: transform, width, height;
-  transition: opacity 110ms ease;
+  z-index: 2147482990;
+  opacity: 0;
+  transition: opacity 150ms ease;
 }
-.cur-tc.is-down-active .cur-edge-solid { opacity: 0.92; }
-.cur-tc.is-down-inert .cur-edge-solid {
-  opacity: 0 !important;
+.cur-target.is-visible { opacity: 1; }
+.cur-target.is-dragging-off { opacity: 0 !important; }
+.cur-target::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 1px solid rgba(200, 238, 88, 0.48);
+  border-radius: 7px;
+  background: transparent;
 }
+.cur-target.is-nav::before {
+  border-style: dashed;
+  border-color: rgba(200, 238, 88, 0.36);
+}
+.cur-target .ct-c {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  border: 0 solid #c8ee58;
+}
+.cur-target .ct-0 { left: -1px; top: -1px; border-top-width: 2px; border-left-width: 2px; }
+.cur-target .ct-1 { right: -1px; top: -1px; border-top-width: 2px; border-right-width: 2px; }
+.cur-target .ct-2 { right: -1px; bottom: -1px; border-bottom-width: 2px; border-right-width: 2px; }
+.cur-target .ct-3 { left: -1px; bottom: -1px; border-bottom-width: 2px; border-left-width: 2px; }
 
-/* 左上角从角标沿框线长出的 2px 细线勾 */
-.cur-line-check {
+/* 松手原地指尖细线圆环（只在鼠标位置小小一圈扩散，绝不跨屏飞动） */
+.cur-click-ring {
   position: fixed;
-  top: 0;
-  left: 0;
-  width: 18px;
-  height: 18px;
-  margin-left: -3px;
-  margin-top: -6px;
-  color: #c8ee58;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 1.5px solid #c8ee58;
   pointer-events: none;
-  z-index: 9999;
-  opacity: 0;
-  scale: 0.5;
-  transition: opacity 90ms ease, scale 130ms cubic-bezier(0.2, 0.9, 0.3, 1.2);
+  z-index: 2147482980;
 }
-.cur-line-check svg {
-  display: block;
-  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.65));
-}
-.cur-line-check .ck-main {
-  stroke-dasharray: 26;
-  stroke-dashoffset: 26;
-  transition: stroke-dashoffset 130ms ease-out 15ms;
-}
-.cur-line-check .ck-under {
-  opacity: 0.7;
-}
-.cur-tc.is-down-active .cur-line-check {
-  opacity: 1;
-  scale: 1;
-}
-.cur-tc.is-down-active .cur-line-check .ck-main { stroke-dashoffset: 0; }
-.cur-tc.is-frame-hidden .cur-line-check { opacity: 0 !important; }
+.cur-click-ring.is-inert { border-color: rgba(255, 255, 255, 0.75); }
 
 @media (hover: none), (pointer: coarse) {
-  .cur-tc {
-    display: none !important;
-  }
+  .cur-follow, .cur-target, .cur-click-ring { display: none !important; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .cur-tc { display: none !important; }
-  .cur-label { transition: none; }
+  .cur-follow, .cur-target { transition: none; }
+}
+
+/* 图片大图查看器（正式与实验共用） */
+.cur-img-viewer {
+  width: min(1100px, 92vw);
+  max-width: 92vw;
+  border: 1px solid rgba(200, 238, 88, 0.32);
+  border-radius: 14px;
+  background: rgba(12, 14, 17, 0.97);
+  padding: 18px;
+  color: var(--ink);
+}
+.cur-img-viewer::backdrop { background: rgba(5, 6, 8, 0.8); }
+.cur-img-viewer img {
+  display: block;
+  width: 100%;
+  max-height: 76vh;
+  object-fit: contain;
+  border-radius: 8px;
+}
+.cur-img-viewer button { margin-top: 14px; display: flex; margin-left: auto; }
+
+
+/* 侧边栏激活态语言统一：绿色文字 + 左侧 2px 绿竖线 */
+.side-nav a.is-current,
+.side-nav button.is-current { color: var(--accent) !important; }
+
+
+/* =========================================================
+n: none; }
 }
 
 /* =========================================================
@@ -6068,13 +5993,6 @@ html.pdf-open {
   color: var(--ink-2);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .cur-label,
-  .cur-tc {
-    transition: none;
-  }
-}
-
 /* ---------- 全站按钮颜色统一：绿色为主，可点击元素不出现白底白框 ---------- */
 .btn-primary {
   background: #c8ee58 !important;
@@ -6216,27 +6134,137 @@ html.pdf-open {
   .page-toc { display: none !important; }
 }
 
-/* 图片大图查看器（正式与实验共用） */
-.cur-img-viewer {
-  width: min(1100px, 92vw);
-  max-width: 92vw;
-  border: 1px solid rgba(200, 238, 88, 0.32);
-  border-radius: 14px;
-  background: rgba(12, 14, 17, 0.97);
-  padding: 18px;
-  color: var(--ink);
-}
-.cur-img-viewer::backdrop { background: rgba(5, 6, 8, 0.8); }
-.cur-img-viewer img {
-  display: block;
-  width: 100%;
-  max-height: 76vh;
-  object-fit: contain;
-  border-radius: 8px;
-}
-.cur-img-viewer button { margin-top: 14px; display: flex; margin-left: auto; }
-
-
 /* 侧边栏激活态语言统一：绿色文字 + 左侧 2px 绿竖线 */
 .side-nav a.is-current,
 .side-nav button.is-current { color: var(--accent) !important; }
+
+/* =========================================================
+   像素小狗「阿柴」（仅在 Lab 带 data-buddy-root 的页面挂载）
+   ========================================================= */
+.buddy-dog {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 64px;
+  height: 56px;
+  z-index: 2147482500;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+  transform-origin: 50% 100%;
+  will-change: transform;
+  transition: filter 160ms ease;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.45));
+}
+.buddy-dog:hover {
+  filter: drop-shadow(0 4px 14px rgba(200, 238, 88, 0.32));
+}
+.buddy-dog.is-dragging { cursor: grabbing; }
+.buddy-dog.is-away { pointer-events: none; }
+.buddy-dog.is-peek-edge .b-sprite { opacity: 0.95; }
+.b-inner {
+  width: 64px;
+  height: 58px;
+  transform-origin: 32px 54px;
+  will-change: transform;
+}
+.b-sprite { display: block; overflow: visible; }
+
+.b-bubble {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 8px);
+  transform: translateX(-50%);
+  padding: 6px 11px;
+  border-radius: 10px;
+  border: 1px solid rgba(200, 238, 88, 0.45);
+  background: rgba(14, 17, 13, 0.96);
+  color: #eef8dc;
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.3;
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.38);
+  animation: b-bubble-pop 180ms cubic-bezier(0.2, 1.2, 0.4, 1);
+}
+.b-bubble::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  transform: translateX(-50%);
+  border: 5px solid transparent;
+  border-top-color: rgba(200, 238, 88, 0.45);
+}
+.b-bubble[hidden] { display: none; }
+@keyframes b-bubble-pop {
+  from { opacity: 0; transform: translateX(-50%) translateY(6px) scale(0.92); }
+  to { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
+}
+
+.buddy-shadow {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 48px;
+  height: 9px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.8);
+  filter: blur(3px);
+  pointer-events: none;
+  z-index: 2147482490;
+  will-change: transform, opacity;
+}
+
+.b-spark {
+  position: fixed;
+  width: 6px;
+  height: 6px;
+  border-radius: 1px;
+  pointer-events: none;
+  z-index: 2147482510;
+}
+
+.buddy-stash-chip {
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
+  z-index: 2147482520;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px 10px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(200, 238, 88, 0.4);
+  background: rgba(13, 17, 12, 0.96);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.5);
+}
+.buddy-stash-chip[hidden] { display: none !important; }
+.bsc-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); animation: bsc-pulse 1.4s ease-in-out infinite; }
+@keyframes bsc-pulse { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
+.bsc-go {
+  padding: 5px 10px;
+  border-radius: 7px;
+  border: 1px solid rgba(200, 238, 88, 0.45);
+  background: rgba(200, 238, 88, 0.12);
+  color: var(--accent);
+  font-size: 12px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.bsc-go:hover { background: rgba(200, 238, 88, 0.22); }
+
+/* 小狗被藏进房间时卡片上的提示 */
+.is-buddy-inside {
+  border-color: rgba(200, 238, 88, 0.45) !important;
+}
+
+@media (hover: none), (pointer: coarse) {
+  .buddy-dog, .buddy-shadow, .buddy-stash-chip { display: none !important; }
+}

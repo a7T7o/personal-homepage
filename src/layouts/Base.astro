@@ -36,7 +36,7 @@ const canonicalUrl = canonical(pathname);
 ---
 
 <!doctype html>
-<html lang="zh-CN" class="no-js" data-base={href('/')}>
+<html lang="zh-CN" class="no-js" data-base={href('/')} data-motion={motion ? '1' : '0'}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -54,25 +54,21 @@ const canonicalUrl = canonical(pathname);
     <meta property="og:description" content={description} />
     <script is:inline>
       document.documentElement.classList.replace('no-js', 'js');
-      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches && document.documentElement.dataset.motion !== '0') {
         document.documentElement.classList.add('js-motion');
         window.setTimeout(function () {
           if (!window.__motionReady) document.documentElement.classList.remove('js-motion');
         }, 3000);
       }
+      window.setTimeout(function () {
+        var list = document.querySelectorAll('[data-reveal]:not(.is-in)');
+        for (var i = 0; i < list.length; i++) list[i].classList.add('is-in');
+      }, 1800);
     </script>
   </head>
   <body id="top">
     <a class="skip-link" href="#main">跳到正文</a>
     <div class="scroll-progress" aria-hidden="true" data-scroll-progress></div>
-    <div class="cur-tc" data-cur-tc aria-hidden="true">
-      <div class="cur-edge" data-cur-edge></div>
-      <i class="cur-c cur-0"></i>
-      <i class="cur-c cur-1"></i>
-      <i class="cur-c cur-2"></i>
-      <i class="cur-c cur-3"></i>
-      <span class="cur-label" data-cur-label hidden></span>
-    </div>
     <SiteHeader current={current} />
     <main id="main" tabindex="-1">
       <slot />

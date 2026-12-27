@@ -1,28 +1,28 @@
 ---
 import LabLayout from '../../layouts/LabLayout.astro';
 import Icon from '../../components/Icon.astro';
-import { FEATURED_PROJECTS, getRepoUrl } from '../../data/featured-projects';
-import {
-  GAME_GENRE_COUNT,
-  GAME_READINGS,
-  GAME_TOTAL_HOURS,
-  GAME_TOTAL_TITLES,
-} from '../../data/games';
-import { ARCHIVE_GROUPS, ARCHIVE_TOTAL, ARCHIVE_TOTAL_PAGES } from '../../data/archive';
+import { FEATURED_PROJECTS } from '../../data/featured-projects';
+import { GAME_READINGS } from '../../data/games';
+import { ARCHIVE_GROUPS } from '../../data/archive';
+import { SITE } from '../../data/site';
 import { href } from '../../utils/url';
 import { imageSrcSet } from '../../utils/images';
+import '../../styles/hero-poster.css';
+import { HERO_QUOTES } from '../../data/hero-quotes';
+
 
 const designGroup = ARCHIVE_GROUPS.find((g) => g.key === 'design')!;
 const analysisGroup = ARCHIVE_GROUPS.find((g) => g.key === 'analysis')!;
-const demoDocs = [
-  ...designGroup.sections.flatMap((s) => s.items).slice(0, 3).map((it) => ({ ...it, group: '策划案' })),
-  ...analysisGroup.sections.flatMap((s) => s.items).slice(0, 3).map((it) => ({ ...it, group: '游戏拆解' })),
+const demoGroups = [
+  { key: 'design', title: '策划案', note: designGroup.note, sections: designGroup.sections },
+  { key: 'analysis', title: '游戏拆解', note: analysisGroup.note, sections: analysisGroup.sections },
 ];
+const ambushRoomPath = '/personal-homepage/preview/ambush-room/';
 ---
 
 <LabLayout title="设计实验室">
-  <div class="lab-shell" data-lab>
-    <!-- 唯一 Lab 顶部导航条：本页切换页签，不另开新页面 -->
+  <div class="lab-shell" data-lab data-buddy-root>
+    <!-- 唯一 Lab 顶部导航：本页切换页签，不另开新页面 -->
     <div class="lab-topbar">
       <div class="container lab-topbar-inner">
         <div class="lab-brand">
@@ -31,348 +31,341 @@ const demoDocs = [
           <span class="lab-brand-sub">Lab</span>
         </div>
         <nav class="lab-tabs" role="tablist" aria-label="实验室页签">
-          <button type="button" role="tab" class="lab-tab is-active" data-lab-tab="cursor" aria-selected="true">光标取景框</button>
-          <button type="button" role="tab" class="lab-tab" data-lab-tab="game" aria-selected="false">交互小游戏</button>
-          <button type="button" role="tab" class="lab-tab" data-lab-tab="home" aria-selected="false">完整主页叙事</button>
-          <button type="button" role="tab" class="lab-tab" data-lab-tab="compare" aria-selected="false">排版与换序对照</button>
+          <button type="button" role="tab" class="lab-tab is-active" data-lab-tab="analysis" aria-selected="true">拆解案</button>
+          <button type="button" role="tab" class="lab-tab" data-lab-tab="cursor" aria-selected="false">特效演示</button>
+          <button type="button" role="tab" class="lab-tab" data-lab-tab="home" aria-selected="false">开始部分</button>
+          <button type="button" role="tab" class="lab-tab" data-lab-tab="buddy" aria-selected="false">小游戏</button>
         </nav>
         <a class="lab-back" href={href('/')}>返回正式主页 <Icon name="arrow-up-right" size={13} /></a>
       </div>
     </div>
 
-    <!-- 页签 1：光标取景框 -->
-    <section class="lab-pane is-active" data-lab-pane="cursor" role="tabpanel" aria-label="光标取景框">
+    <!-- 页签 1：拆解案（正式档案页样式 + 换序动效复刻） -->
+    <section class="lab-pane is-active" data-lab-pane="analysis" role="tabpanel" aria-label="拆解案">
+      <div class="container page-head">
+        <p class="kicker"><span class="kicker-num">01</span> Archive Motion</p>
+        <h1 class="page-title">拆解案 · 上下换序演示</h1>
+        <p class="page-sub">
+          这里直接复用正式「设计档案」的列表样式，演示你认可的换序动效：点左侧「策划案 / 游戏拆解」只换顺序、两组内容都保留，下方条目往上顶、上方往下让，随后平滑回到列表顶部。点任意条目直接在线预览 PDF。
+        </p>
+      </div>
+
+      <div class="container archive-layout" data-lab-archive>
+        <aside class="archive-aside" aria-label="换序控制">
+          <nav class="side-nav archive-side-nav" aria-label="档案换序">
+            <span class="ar-side-label">排序（上下换序）</span>
+            <button type="button" class="ar-side-btn is-current" data-lab-order="design" aria-pressed="true">策划案</button>
+            <button type="button" class="ar-side-btn" data-lab-order="analysis" aria-pressed="false">游戏拆解</button>
+            <span class="ar-side-label">快捷入口</span>
+            <a class="ar-side-anchor" href={href('/archive/')}>正式设计档案页</a>
+          </nav>
+        </aside>
+
+        <div class="archive-groups" data-lab-groups>
+          {demoGroups.map((group) => (
+            <section class="archive-group" data-lab-group={group.key}>
+              <div class="archive-group-head">
+                <h2>{group.title}</h2>
+                <span class="archive-group-count">{group.sections.reduce((n, s) => n + s.items.length, 0)} 份</span>
+              </div>
+              <p class="archive-group-note">{group.note}</p>
+              {group.sections.map((section) => (
+                <div class="archive-section">
+                  <h3>{section.title}</h3>
+                  <ol class="archive-list">
+                    {section.items.map((item) => (
+                      <li
+                        class="archive-item"
+                        data-pdf-open
+                        data-pdf-title={item.title}
+                        data-pdf-src={href(item.file)}
+                        data-pdf-preview={href('/files/previews/' + item.file.replace(/^files\//, '').replace(/\.pdf$/i, '') + '/')}
+                        data-pdf-pages={item.pages}
+                        role="button"
+                        tabindex="0"
+                        aria-label={`预览 PDF：${item.title}`}
+                      >
+                        <span class="archive-no">{item.no}</span>
+                        <span class="archive-title">{item.title}</span>
+                        <span class="archive-pages">{item.pages} 页</span>
+                        <span class="archive-actions">
+                          <span class="archive-open">预览 PDF <Icon name="file-text" size={14} /></span>
+                        </span>
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+              ))}
+            </section>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- 页签 2：特效演示（新版双层快门光标） -->
+    <section class="lab-pane" data-lab-pane="cursor" role="tabpanel" aria-label="特效演示" hidden>
       <div class="container lab-page">
-        <p class="kicker"><span class="kicker-num">01</span> Viewfinder Cursor</p>
-        <h1 class="page-title lab-title">光标取景框 · 全站实时同款</h1>
+        <p class="kicker"><span class="kicker-num">02</span> Cursor Shutter</p>
+        <h1 class="page-title lab-title">光标交互 · 双层快门设计</h1>
         <p class="page-sub lab-sub">
-          你在正式页面看到的已经是这套光标（不是只在实验里能玩）。本页把三类对象并排摆好，方便你对比手感差异。
+          这套光标已经同步到全站正式页面。核心改动：随身小框死死跟在指尖绝不飞去别处；悬停只出现干净的细线框、绝不弹重复文字；按住按钮绿框收紧、按住纯文本变白；快速连点时反馈只留在你指尖原地，绝不会满屏乱飞。
         </p>
 
         <div class="lab-rules">
           <div class="lab-rule is-a">
-            <span class="lr-tag">A 类 · 真可执行</span>
-            <strong>按钮 / 详情跳转 / 可点大图</strong>
-            <p>悬停轻虚线；按住虚线闭合成细实线绿框，左上角沿角标长出同线宽细勾；原地松手崩解为 4 段细线头飞散再收回绿框，随后跳转。</p>
+            <span class="lr-tag">规则一 · 指尖快门</span>
+            <strong>随身小框永不离开指尖</strong>
+            <p>鼠标到哪，指尖 24px 的四角小框就在哪。按住可执行按钮向内收拢成鲜绿 16px，松手只在指尖扩散一圈细环。</p>
           </div>
-          <div class="lab-rule is-b">
-            <span class="lr-tag">B 类 · 目录锚点</span>
-            <strong>左侧目录 / 页内跳转</strong>
-            <p>只给细虚线与轻微收拢。绝不出勾、绝不播崩解，点击立即原生滚动，不拖慢阅读节奏。</p>
+          <div class="lab-rule">
+            <span class="lr-tag">规则二 · 纯线框预览</span>
+            <strong>只画框，不重复按钮文案</strong>
+            <p>悬停按钮或卡片时，外框只套一层细绿线预览它可点击，绝不再弹出「查看详情」「打开」等和按钮一模一样的字。</p>
           </div>
           <div class="lab-rule is-c">
-            <span class="lr-tag">C 类 · 纯展示</span>
-            <strong>文本 / 01–04 展示卡 / 数据块</strong>
-            <p>不弹行动标签。按住直接变白，松开恢复原样，绝不出勾也不放粒子。</p>
+            <span class="lr-tag">规则三 · 立即响应</span>
+            <strong>不跳延时舞，白色代表无效</strong>
+            <p>点击链接 0 毫秒立即跳转；按住纯文本或空白处，指尖框变白提示「点这里没反应」，按住拖开再松手不会误触。</p>
           </div>
         </div>
 
         <div class="lab-cursor-grid">
           <div class="lc-col">
-            <h2 class="lc-h">A · 可执行行动（试一试）</h2>
-            <div class="lc-box" data-fast-click="off">
+            <h2 class="lc-h">可执行目标（按住变绿收紧 · 松手原地细环）</h2>
+            <div class="lc-box">
               <div class="lc-row">
-                <a class="btn btn-primary" href={href('/works/')}>查看全部作品 <Icon name="arrow-right" size={14} /></a>
-                <button type="button" class="btn btn-ghost" data-lab-toast="原地按钮已触发（动作立即执行）">原地交互按钮</button>
+                <button type="button" class="btn btn-primary" data-cursor-hit>连点我试试（计数 <span data-cursor-count>0</span>）</button>
+                <button type="button" class="btn btn-ghost" data-cursor-reset>计数清零</button>
               </div>
               <div class="lc-row">
-                <a class="btn btn-ghost" href={href('/work/sunset/')}>站内跳转 · 细线勾 + 崩解后进入详情</a>
-                <a class="btn btn-ghost" href="https://github.com/a7T7o" target="_blank" rel="noopener">新标签外链 · 立即打开</a>
+                <a class="btn btn-ghost" href={href('/works/')}>查看全部作品（点击即跳）</a>
+                <a class="btn btn-ghost" href={href('/work/cat-hero/')}>猫咪英雄详情（点击即跳）</a>
               </div>
-              <p class="lc-hint" data-cur-action="提示标签">鼠标放在这段文字上：带显式动作标签的可交互演示区。</p>
+              <p class="lc-small-note">连续快速点击上方「连点我试试」20 次：计数每次都加 1，但画面上绝不会出现来回飞的图形。</p>
             </div>
 
-            <h2 class="lc-h" style="margin-top:22px;">B · 目录锚点（不出勾、立即滚动）</h2>
-            <nav class="side-nav lc-nav" aria-label="演示目录">
-              <a href="#lc-sec-a">项目概览目录项 01</a>
-              <a href="#lc-sec-b">核心设计目录项 02</a>
-              <a href="#lc-sec-c">验证与落地目录项 03</a>
-            </nav>
-            <div class="lc-anchor-targets">
-              <h3 id="lc-sec-a">目录锚点段落 01</h3>
-              <p>点上方目录链接观察：取景框只呈细虚线轻收，不出勾也不延迟滚动。</p>
-              <h3 id="lc-sec-b">目录锚点段落 02</h3>
-              <p>长按不跳、原地松手跳只对普通链接生效；锚点目录保持原生即时跳转。</p>
-              <h3 id="lc-sec-c">目录锚点段落 03</h3>
-              <p>按住链接后拖动鼠标超过 8px 再松手：按压态取消，松手绝不跳转。</p>
+            <h2 class="lc-h" style="margin-top:22px;">悬停卡片 / 目录链接</h2>
+            <div class="lc-card-demo-row">
+              <a class="lc-mini-card" href={href('/work/sunset/')}>
+                <strong>Sunset</strong>
+                <span>卡片本身可点，只有细线外框，不弹文字</span>
+              </a>
             </div>
+            <nav class="side-nav lc-nav" aria-label="页内目录演示">
+              <a href="#lc-anchor-1">目录锚点一 · 按住变白无环</a>
+              <a href="#lc-anchor-2">目录锚点二 · 点击立即滚动</a>
+            </nav>
           </div>
 
           <div class="lc-col">
-            <h2 class="lc-h">C · 不可点击内容（按住变白）</h2>
+            <h2 class="lc-h">不可点击内容（按住变白）</h2>
             <div class="lc-inert-cards">
-              <div class="home-games-line" style="margin:0;">
-                <span class="home-games-line-num">01</span>
-                <strong>长期留在同一套系统里</strong>
-                <p>首页 01–04 这类展示线索卡属于纯展示：悬停不弹行动标签，按住角标直接变白，绝对没有勾。</p>
+              <div class="lc-fact">
+                <b>290 血鼠王 · 普攻 68 · 3 点火籽 / 回合</b>
+                <span>纯数据展示：悬停无外框，按住左键指尖框变白，松手无反馈环</span>
               </div>
               <div class="lc-fact">
-                <b>3 点火籽 / 回合</b>
-                <span>数据展示块同样属于 C 类，按住变白无勾</span>
+                <b>规则、状态、界面、原型验证</b>
+                <span>普通文本：它只供阅读，不会被包装成「可点按钮」的样子</span>
               </div>
-              <p class="lc-p">这是一段普通正文。鼠标放上来细框贴合文字段落，按住左键四角与框线变白表示“点它不会跳转”。</p>
             </div>
 
-            <h2 class="lc-h" style="margin-top:22px;">可点大图（点击直接放大）</h2>
+            <h2 class="lc-h" style="margin-top:22px;">点击非链接图片直接放大</h2>
             <div class="lc-imgs">
               <figure class="lc-fig">
-                <img src={href('/media/cat-hero/01.webp')} alt="猫咪英雄备战画面" loading="lazy" width="1280" height="800" />
-                <figcaption>单击图片直接弹出大图预览</figcaption>
+                <img src={href('/media/cat-hero/cover.webp')} alt="猫咪英雄实机" loading="lazy" width="1280" height="800" />
+                <figcaption>点图片放大，Esc 关闭</figcaption>
               </figure>
               <figure class="lc-fig">
-                <img src={href('/media/sunset/cover.webp')} alt="Sunset 实机画面" loading="lazy" width="1600" height="900" />
-                <figcaption>支持 Esc 关闭与点击空白关闭</figcaption>
+                <img src={href('/media/gudao/cover.webp')} alt="谷道实机" loading="lazy" width="1280" height="800" />
+                <figcaption>点图片放大，Esc 关闭</figcaption>
               </figure>
             </div>
           </div>
         </div>
+      </div>
+      <div style="height:420px; padding: 30px; color: var(--ink-3); font-size: 13px;" class="container">
+        <h3 id="lc-anchor-1" style="scroll-margin-top:150px; color: var(--ink);">目录锚点一段落</h3>
+        <p>验证目录点击后立即滚动到此处，没有长特效阻塞。</p>
+        <h3 id="lc-anchor-2" style="margin-top:260px; scroll-margin-top:150px; color: var(--ink);">目录锚点二段落</h3>
+        <p>目录与按钮的规则清晰分离：目录只管定位，按钮只管执行。</p>
+      </div>
+    </section>
 
-        <div class="lab-live" aria-live="polite">
-          <span class="lab-live-dot"></span>
-          <span data-lab-log>就绪 · 在上方任意目标上按住鼠标，观察「勾 / 白 / 虚线」三态差异</span>
+    <!-- 页签 3：开始部分（与正式主页同步的产品首屏收拢，独立滚动台方便对照） -->
+    <section class="lab-pane" data-lab-pane="home" role="tabpanel" aria-label="开始部分" hidden>
+      <div class="container lab-page hs-lab-intro">
+        <p class="kicker"><span class="kicker-num">03</span> First Screen</p>
+        <h1 class="page-title lab-title">开始部分 · 产品宣传式首屏</h1>
+        <p class="page-sub lab-sub">
+          下方这个窗口里跑的就是当前正式主页的首屏（同一份样式与脚本）：中间是金句轮播与中下按钮，点击「向下探索作品」或直接在下框内往下滚，宣传海报会收拢淡去、下方详情页像纸张一样铺上来。
+        </p>
+        <div class="hs-lab-actions">
+          <a class="btn btn-primary btn-sm" href={href('/')}>打开正式主页对比 <Icon name="arrow-up-right" size={13} /></a>
+          <button type="button" class="btn btn-ghost btn-sm" data-hs-demo-reset>重置演示窗口到顶部</button>
         </div>
       </div>
-    </section>
 
-    <!-- 页签 2：交互小游戏 -->
-    <section class="lab-pane" data-lab-pane="game" role="tabpanel" aria-label="交互小游戏" hidden>
-      <div class="container lab-page">
-        <p class="kicker"><span class="kicker-num">02</span> Mini Interaction</p>
-        <h1 class="page-title lab-title">开垦一日 · 30 秒农场循环挑战</h1>
-        <p class="page-sub lab-sub">
-          把《Sunset》「开垦 → 播种 → 浇水 → 收获」四拍循环浓缩成一局 30 秒的节奏小游戏。可以鼠标点工具再点地块，也可以按键盘 1–4 后直接点地。
-        </p>
-
-        <div class="farm-wrap" data-farm>
-          <div class="farm-top">
-            <div class="farm-stats">
-              <div class="farm-stat"><span>剩余时间</span><b data-farm-time>30.0s</b></div>
-              <div class="farm-stat"><span>收获得分</span><b data-farm-score>0</b></div>
-              <div class="farm-stat"><span>连击</span><b data-farm-combo>0</b></div>
-              <div class="farm-stat"><span>已收获</span><b data-farm-count>0</b></div>
-            </div>
-            <div class="farm-controls-top">
-              <button type="button" class="btn btn-ghost btn-sm" data-farm-sound aria-pressed="true">音效：开</button>
-              <button type="button" class="btn btn-ghost btn-sm" data-farm-restart>重新开始</button>
-            </div>
-          </div>
-
-          <div class="farm-timebar"><i data-farm-bar></i></div>
-
-          <div class="farm-tools" role="group" aria-label="选择农具">
-            <button type="button" class="farm-tool is-active" data-farm-tool="till">
-              <kbd>1</kbd>
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M14 4l6 6-4 4-6-6zM10 10L4 16l4 4 6-6"/></svg>
-              <span>开垦</span><small>荒地 → 耕地</small>
-            </button>
-            <button type="button" class="farm-tool" data-farm-tool="seed">
-              <kbd>2</kbd>
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6"><ellipse cx="12" cy="12" rx="4" ry="7" transform="rotate(30 12 12)"/><path d="M10 8l4 8"/></svg>
-              <span>播种</span><small>耕地 → 种子</small>
-            </button>
-            <button type="button" class="farm-tool" data-farm-tool="water">
-              <kbd>3</kbd>
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3c4 5.5 6 8.5 6 11a6 6 0 0 1-12 0c0-2.5 2-5.5 6-11z"/></svg>
-              <span>浇水</span><small>浇水后 2.4s 成熟</small>
-            </button>
-            <button type="button" class="farm-tool" data-farm-tool="harvest">
-              <kbd>4</kbd>
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 21V4M12 12c-4 0-6-3-6-6 4 0 6 3 6 6zm0 4c4 0 6-3 6-6-4 0-6 3-6 6z"/></svg>
-              <span>收获</span><small>成熟麦穗 +10 起</small>
-            </button>
-          </div>
-
-          <div class="farm-board-box">
-            <div class="farm-grid" data-farm-grid aria-label="农田地块（共 24 格）"></div>
-
-            <!-- 开局 / 结算覆盖卡 -->
-            <div class="farm-overlay" data-farm-overlay>
-              <div class="farm-card">
-                <span class="farm-card-kicker">SUNSET LOOP · 30 SECONDS</span>
-                <h2 data-farm-title>开垦 → 播种 → 浇水 → 收获</h2>
-                <p data-farm-desc>
-                  每格荒地依次完成「开垦、播种、浇水」三步后，2.4 秒自然成熟。及时收获得分；连续完成有效操作累积连击加成，点错格子连击归零。
-                </p>
-                <div class="farm-best" data-farm-best hidden></div>
-                <button type="button" class="btn btn-primary farm-start-btn" data-farm-start>开始 30 秒挑战</button>
-                <a class="farm-link" href={href('/work/sunset/')}>查看《Sunset》完整农场系统设计说明 →</a>
+      <div class="hs-demo-frame" data-hs-demo-scroll data-hero-scroll-target="self" data-lab-home-scope>
+        <div class="hero-runway" data-hero-runway>
+          <section class="hero hero-poster" data-hero-poster aria-label="首屏海报演示">
+            <div class="hp-grid-bg" aria-hidden="true"></div>
+            <div class="hp-frame-deco hp-deco-a" aria-hidden="true"></div>
+            <div class="hp-frame-deco hp-deco-b" aria-hidden="true"></div>
+            <div class="container hp-stage-inner" data-hp-stage-inner>
+              <div class="hp-brand-row">
+                <span class="hp-name-badge">{SITE.name}</span>
+                <span class="hp-dot-sep" aria-hidden="true"></span>
+                <span class="hp-role-text">{SITE.role}</span>
               </div>
-            </div>
-          </div>
-
-          <p class="farm-tip">提示：不浇水只播种不会生长；作物成熟后再点收获，成熟前点收获会被判定为无效操作。鼠标移入地块时也会用细线框提示「当前农具在这一格能不能用」。</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- 页签 3：完整主页叙事 -->
-    <section class="lab-pane" data-lab-pane="home" role="tabpanel" aria-label="完整主页叙事" hidden>
-      <div class="hs-page">
-        <section class="hs-cover" aria-labelledby="hs-title">
-          <div class="container hs-cover-inner">
-            <div class="hs-cover-grid">
-              <div class="hs-cover-main">
-                <p class="hs-eyebrow">李京涛 · 游戏策划 / 系统与交互设计</p>
-                <h1 id="hs-title" class="hs-title">把想法拆成规则，<br />再做成能走进去的地方。</h1>
-                <p class="hs-lead">
-                  我是李京涛，计算机科学与技术专业在读，曾在腾讯光子工作室群参与在研 AI 原生 RPG 的 NPC 记忆、动态日程与场景交互设计。业余独立做了六个游戏项目——从 Unity 生活模拟 RPG 到 UE5 战斗解谜，再到打开网页就能玩的策略卡牌与 3D 班组护送。
-                </p>
-                <div class="hs-cover-actions">
-                  <button type="button" class="btn btn-primary hs-btn-lg" data-hs-next>
-                    向下查看精选项目 <Icon name="arrow-down" size={17} />
-                  </button>
-                  <a class="btn btn-ghost hs-btn-lg" href={href('/resume/')}>
-                    查看个人简历 <Icon name="arrow-right" size={16} />
-                  </a>
+              <div class="hp-quote-box" aria-live="polite">
+                <p class="hp-quote-kicker">GAME DESIGN · INTERACTION FIRST</p>
+                <h2 class="hp-quote-text" data-quote-text>{HERO_QUOTES[0].lines.map((line, i) => (<span class="hp-q-line">{line}</span>))}</h2>
+                <p class="hp-quote-source" data-quote-source>{HERO_QUOTES[0].source}</p>
+                <div class="hp-quote-dots" role="group" aria-label="切换金句">
+                  {HERO_QUOTES.map((q, i) => (
+                    <button type="button" class:list={['hp-qdot', { 'is-active': i === 0 }]} data-quote-dot={i} aria-label={`第 ${i + 1} 句`} aria-pressed={i === 0 ? 'true' : 'false'}></button>
+                  ))}
                 </div>
               </div>
-              <aside class="hs-cover-card" aria-label="个人概览数据">
-                <div class="hs-metric-row">
-                  <div><b>6</b><span>独立游戏项目</span></div>
-                  <div><b>3</b><span>网页直接试玩项目</span></div>
-                </div>
-                <div class="hs-metric-row">
-                  <div><b>{GAME_GENRE_COUNT}</b><span>游戏品类经历</span></div>
-                  <div><b>{ARCHIVE_TOTAL}</b><span>策划案与拆解 PDF</span></div>
-                </div>
-                <p class="hs-card-note">约 {GAME_TOTAL_HOURS.toLocaleString('en-US')} 小时有记录游玩 · {ARCHIVE_TOTAL_PAGES} 页设计文档</p>
-              </aside>
-            </div>
-
-            <button type="button" class="hs-scroll-cue" data-hs-next aria-label="向下滚动进入精选项目">
-              <span class="hs-mouse-icon"><i></i></span>
-              <span>往下滚动，以产品介绍式展开作品与游戏经历</span>
-            </button>
-          </div>
-        </section>
-
-        <section class="hs-act hs-act-work" id="hs-work" aria-labelledby="hs-work-title">
-          <div class="container">
-            <div class="hs-act-head" data-hs-reveal="curtain">
-              <p class="kicker"><span class="kicker-num">01</span> Selected Projects</p>
-              <h2 id="hs-work-title" class="hs-act-title">精选项目</h2>
-              <p class="hs-act-desc">六个独立设计与开发的项目。每张卡片都可以「查看详情（说明）」「查看仓库」或直接试玩、观看视频。</p>
-            </div>
-            <div class="hs-proj-grid" data-hs-reveal="rise">
-              {FEATURED_PROJECTS.map((p) => (
-                <article class="hs-proj-card">
-                  <a class="hs-proj-media" href={href(`/work/${p.slug}/`)}>
-                    <img src={href(p.images[0].file)} srcset={imageSrcSet(p.images[0].file, p.images[0].width)} alt={p.images[0].alt} width={p.images[0].width} height={p.images[0].height} loading="lazy" decoding="async" />
-                  </a>
-                  <div class="hs-proj-body">
-                    <span class="hs-proj-meta">{p.typeShort} · {p.periodShort}</span>
-                    <h3>{p.name}</h3>
-                    <p>{p.summary}</p>
-                    <div class="hs-proj-actions">
-                      <a class="btn btn-primary btn-sm" href={href(`/work/${p.slug}/`)}>查看详情</a>
-                      <a class="btn btn-ghost btn-sm" href={getRepoUrl(p)} target="_blank" rel="noopener">查看仓库</a>
-                      {p.playUrl && <a class="btn btn-ghost btn-sm" href={p.playUrl} target="_blank" rel="noopener">立即去玩</a>}
-                    </div>
-                  </div>
-                </article>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <section class="hs-act hs-act-games" id="hs-games" aria-labelledby="hs-games-title">
-          <div class="container">
-            <div class="hs-act-head" data-hs-reveal="slide-left">
-              <p class="kicker"><span class="kicker-num">02</span> Play Log</p>
-              <h2 id="hs-games-title" class="hs-act-title">游戏经历</h2>
-              <p class="hs-act-desc">详细记录了 {GAME_TOTAL_TITLES} 款游戏，按 {GAME_GENRE_COUNT} 个品类整理，覆盖时长、段位与长期玩法线索。</p>
-            </div>
-            <div class="hs-games-lines" data-hs-reveal="slide-left">
-              {GAME_READINGS.map((r) => (
-                <article class="hs-game-card">
-                  <span class="hs-g-no">{r.no}</span>
-                  <h3>{r.title}</h3>
-                  <p>{r.text}</p>
-                </article>
-              ))}
-            </div>
-            <div style="margin-top:24px;" data-hs-reveal="rise">
-              <a class="btn btn-ghost" href={href('/games/')}>查看完整游戏经历 <Icon name="arrow-up-right" size={15} /></a>
-            </div>
-          </div>
-        </section>
-
-        <section class="hs-act hs-act-end" id="hs-archive" aria-labelledby="hs-archive-title">
-          <div class="container">
-            <div class="hs-end-box" data-hs-reveal="zoom-soft">
-              <h2 id="hs-archive-title" class="hs-act-title">设计与档案</h2>
-              <p class="hs-act-desc">{ARCHIVE_TOTAL} 份 PDF、{ARCHIVE_TOTAL_PAGES} 页，全部支持站内预览；简历与联系方式也可以直接查看。</p>
-              <div class="hs-cover-actions" style="margin-top:24px;">
-                <a class="btn btn-primary hs-btn-lg" href={href('/archive/')}>浏览全部设计档案 <Icon name="arrow-up-right" size={15} /></a>
-                <a class="btn btn-ghost hs-btn-lg" href={href('/resume/')}>查看简历 <Icon name="arrow-right" size={15} /></a>
-              </div>
-            </div>
-          </div>
-        </section>
-      </div>
-    </section>
-
-    <!-- 页签 4：设计与排版对照（设计档案换序 + 简历阅读版） -->
-    <section class="lab-pane" data-lab-pane="compare" role="tabpanel" aria-label="设计与排版对照" hidden>
-      <div class="container lab-page">
-        <p class="kicker"><span class="kicker-num">04</span> Layout & Order</p>
-        <h1 class="page-title lab-title">设计档案换序 · 简历阅读版对照</h1>
-        <p class="page-sub lab-sub">
-          之前这两个实验已经落到正式页面。这里保留一套可现场操作的对照演示，方便你核对换序手感和排版规则。
-        </p>
-
-        <div class="cmp-block">
-          <div class="cmp-head">
-            <div>
-              <h2>设计档案 · 上下换序演示</h2>
-              <p>点右侧「策划案 / 游戏拆解」按钮只换顺序、不删内容，条目往上顶、往下挤并滚回列表顶部；点整行打开在线 PDF 预览。</p>
-            </div>
-            <a class="btn btn-ghost btn-sm" href={href('/archive/')}>去正式设计档案页 <Icon name="arrow-up-right" size={13} /></a>
-          </div>
-
-          <div class="cmp-archive-grid">
-            <nav class="side-nav cmp-side-nav" aria-label="演示排序切换">
-              <span class="ar-side-label">排序（上下换序）</span>
-              <button type="button" class="ar-side-btn is-current" data-cmp-order="策划案" aria-pressed="true">策划案</button>
-              <button type="button" class="ar-side-btn" data-cmp-order="游戏拆解" aria-pressed="false">游戏拆解</button>
-            </nav>
-            <div class="cmp-doc-list" data-cmp-docs>
-              {demoDocs.map((doc) => (
-                <button
-                  type="button"
-                  class="cmp-doc-row"
-                  data-cmp-group={doc.group}
-                  data-pdf-open
-                  data-pdf-title={doc.title}
-                  data-pdf-src={href(doc.file)}
-                  data-pdf-preview={href('/files/previews/' + doc.file.replace(/^files\//, '').replace(/\.pdf$/i, '') + '/')}
-                  data-pdf-pages="2"
-                >
-                  <span class="cmp-doc-badge">{doc.group}</span>
-                  <span class="cmp-doc-title">{doc.title}</span>
-                  <span class="cmp-doc-act">在线预览 <Icon name="arrow-up-right" size={13} /></span>
+              <p class="hp-intro-line">
+                我是李京涛，计算机科学与技术在读，曾在腾讯光子工作室群参与在研 AI 原生 RPG 的 NPC 记忆与交互设计。这里收录 6 个独立设计与开发的项目、18 份策划与拆解文档。
+              </p>
+              <div class="hp-cta-row">
+                <button type="button" class="btn btn-primary hp-cta-primary" data-hp-enter>
+                  向下探索作品 <Icon name="arrow-down" size={16} />
                 </button>
+                <button type="button" class="btn btn-ghost hp-cta-secondary" data-pdf-open data-pdf-title="李京涛 · 简历" data-pdf-src={href(SITE.resumePdf)} data-pdf-preview={href('/files/previews/resume/li-jingtao-resume/')} data-pdf-pages="2">
+                  预览简历 <Icon name="file-text" size={15} />
+                </button>
+              </div>
+              <button type="button" class="hp-scroll-indicator" data-hp-enter>
+                <span class="hp-scroll-track"><i></i></span>
+                <span>向下滚动，进入作品与档案</span>
+              </button>
+            </div>
+          </section>
+        </div>
+
+        <div class="home-sheets" data-home-sheets>
+          <div class="container" style="padding-top:28px; padding-bottom:44px;">
+            <p class="kicker"><span class="kicker-num">01</span> Selected Projects</p>
+            <h2 class="display" style="margin-top:8px; font-size:34px;">精选项目</h2>
+            <div class="hs-mini-grid">
+              {FEATURED_PROJECTS.slice(0, 3).map((p) => (
+                <a class="hs-mini-card" href={href(`/work/${p.slug}/`)}>
+                  <img src={href(p.images[0].file)} srcset={imageSrcSet(p.images[0].file, p.images[0].width)} alt={p.images[0].alt} loading="lazy" width="480" height="270" />
+                  <strong>{p.name}</strong>
+                </a>
+              ))}
+            </div>
+            <p class="kicker" style="margin-top:34px;"><span class="kicker-num">02</span> Play Log</p>
+            <h2 class="display" style="margin-top:8px; font-size:34px;">游戏经历</h2>
+            <div class="hs-mini-lines">
+              {GAME_READINGS.slice(0, 2).map((r) => (
+                <div class="home-games-line"><span class="home-games-line-num">{r.no}</span><div><h3>{r.title}</h3><p>{r.text}</p></div></div>
               ))}
             </div>
           </div>
         </div>
+      </div>
+    </section>
 
-        <div class="cmp-block" style="margin-top:28px;">
-          <div class="cmp-head">
-            <div>
-              <h2>简历阅读版 · 排版规则核对</h2>
-              <p>正式简历已还原 PDF 原稿全部母标题与子项、彻底去掉 GitHub 裸链接；「查看详情」统一放在每个项目标题行的中间位置；预览 PDF 点下立即显示低清占位，高清原图空闲预取无感替换。</p>
-            </div>
-            <div style="display:flex;gap:10px;flex-wrap:wrap;">
-              <a class="btn btn-primary btn-sm" href={href('/resume/')}>打开正式简历页 <Icon name="arrow-right" size={14} /></a>
-              <button type="button" class="btn btn-ghost btn-sm" data-pdf-open data-pdf-title="李京涛 · 简历" data-pdf-src={href('files/resume/li-jingtao-resume.pdf')} data-pdf-preview={href('/files/previews/resume/li-jingtao-resume/')} data-pdf-pages="2">弹窗预览简历 PDF</button>
+    <!-- 页签 4：小游戏（像素小狗玩偶阿柴） -->
+    <section class="lab-pane" data-lab-pane="buddy" role="tabpanel" aria-label="小游戏" hidden>
+      <div class="container lab-page">
+        <p class="kicker"><span class="kicker-num">04</span> Pixel Companion</p>
+        <h1 class="page-title lab-title">像素小狗「阿柴」· 你的跟屁虫小玩具</h1>
+        <p class="page-sub lab-sub">
+          参考 Claude 桌面桌宠的手感做的小玩偶：它会追着你鼠标蹦跳、站在你框住的按钮角上、被你拎起来甩到墙上再弹回来；你不丢它，切页签、切页面它都会跟着你；你要是把它丢进某个房间或某个页面，它就躲在那里等你——你一进那个页面，它突然蹦出来吓你一跳！
+        </p>
+
+        <!-- 控制台 -->
+        <div class="bd-console">
+          <div class="bd-console-group">
+            <span class="bd-cg-label">跟宠控制</span>
+            <div class="bd-btn-row">
+              <button type="button" class="btn btn-primary btn-sm" data-buddy-action="callHome">召回小狗到身边</button>
+              <button type="button" class="btn btn-ghost btn-sm" data-buddy-action="throw">把它甩出去（会弹回来）</button>
+              <button type="button" class="btn btn-ghost btn-sm" data-buddy-action="edge">往屏幕边缘丢（探头吓人）</button>
             </div>
           </div>
-          <div class="cmp-resume-rules">
-            <div><b>无裸链接</b><span>所有作品入口一律为按钮，不直接铺网址文本</span></div>
-            <div><b>标题行中置跳转</b><span>「查看详情」在标题右侧、日期左侧的居中空白位</span></div>
-            <div><b>PDF 原稿全量层级</b><span>4 个项目与实习经历的母标题与子项逐字对齐 PDF</span></div>
+          <div class="bd-console-group">
+            <span class="bd-cg-label">跨页 / 跨页签埋伏</span>
+            <div class="bd-btn-row">
+              <button type="button" class="btn btn-ghost btn-sm" data-buddy-drop-tab="cursor">丢进「特效演示」页签埋伏</button>
+              <button type="button" class="btn btn-ghost btn-sm" data-buddy-drop-path={ambushRoomPath}>丢进「隔壁小屋」页面埋伏</button>
+            </div>
           </div>
+        </div>
+
+        <!-- 房间投放试验场 -->
+        <h2 class="lc-h" style="margin-top:30px;">玩法一 · 房间埋伏（也可以直接用鼠标把小狗拖进下面任意一张卡片松手）</h2>
+        <div class="bd-room-grid">
+          <article class="bd-room-card" data-buddy-dropzone="archive-room" data-buddy-perch>
+            <div class="bd-room-top">
+              <span class="bd-room-tag">房间 A</span>
+              <span class="bd-inside-badge" data-buddy-inside-badge hidden>小狗正躲在里面！</span>
+            </div>
+            <h3>设计档案室</h3>
+            <p>把阿柴拖进这张卡片里松手，它会藏起来。等你把鼠标移进这张卡片，或者点击下方「进房间看看」，它突然蹦出来吓你一跳！</p>
+            <div class="bd-room-actions">
+              <button type="button" class="btn btn-ghost btn-sm" data-buddy-zone-drop="archive-room">把它藏进这个房间</button>
+              <button type="button" class="btn btn-primary btn-sm" data-buddy-zone-enter="archive-room">进房间看看</button>
+            </div>
+          </article>
+
+          <article class="bd-room-card" data-buddy-dropzone="games-room" data-buddy-perch>
+            <div class="bd-room-top">
+              <span class="bd-room-tag">房间 B</span>
+              <span class="bd-inside-badge" data-buddy-inside-badge hidden>小狗正躲在里面！</span>
+            </div>
+            <h3>游戏经历馆</h3>
+            <p>小狗在不同页面之间会记住上一页的相对位置：只要你不把它丢出去藏好，你去哪一页，它都会屁颠屁颠跟过来找你。</p>
+            <div class="bd-room-actions">
+              <button type="button" class="btn btn-ghost btn-sm" data-buddy-zone-drop="games-room">把它藏进这个房间</button>
+              <button type="button" class="btn btn-primary btn-sm" data-buddy-zone-enter="games-room">进房间看看</button>
+            </div>
+          </article>
+
+          <article class="bd-room-card" data-buddy-drop-path={ambushRoomPath} data-buddy-perch>
+            <div class="bd-room-top">
+              <span class="bd-room-tag">跨页面 · 真实 URL</span>
+            </div>
+            <h3>隔壁小屋（独立网页）</h3>
+            <p>把小狗丢进隔壁小屋后，它会真的埋伏在隔壁那个 URL 里。你随时打开隔壁小屋（或直接点右边按钮），推开门它就会跳出来吓你一跳，之后跟你一起走。</p>
+            <div class="bd-room-actions">
+              <button type="button" class="btn btn-ghost btn-sm" data-buddy-drop-path-btn={ambushRoomPath}>丢进隔壁小屋</button>
+              <a class="btn btn-primary btn-sm" href={ambushRoomPath}>开门去隔壁小屋 <Icon name="arrow-up-right" size={13} /></a>
+            </div>
+          </article>
+        </div>
+
+        <!-- 文本击溃试验 -->
+        <div class="bd-break-header">
+          <div>
+            <h2 class="lc-h" style="margin:0;">玩法二 · 文本「击溃」与打乱试验（只拆这个沙盒里的字，不碰正式简历和作品内容）</h2>
+            <p class="bd-sub-note">单击下面任意一段文字，小狗会立刻扑上去把字撞飞散落；也可以点按钮让它撞、把字序打乱，玩完一键完整复原。</p>
+          </div>
+          <div class="bd-btn-row">
+            <button type="button" class="btn btn-ghost btn-sm" data-buddy-action="smash">让它撞散一段</button>
+            <button type="button" class="btn btn-ghost btn-sm" data-buddy-action="scramble">打乱字序</button>
+            <button type="button" class="btn btn-ghost btn-sm" data-buddy-smash-toggle aria-pressed="false">自动冲撞：关</button>
+            <button type="button" class="btn btn-primary btn-sm" data-buddy-action="restore">一键复原全部文字</button>
+          </div>
+        </div>
+
+        <div class="bd-text-field" data-buddy-field>
+          <p class="bd-field-kicker">SANDBOX · 文字物理与乱序试验区</p>
+          <p class="bd-break-line" data-buddy-breakable>
+            好的交互不是把按钮画得多好看，而是玩家每按下一次，世界都会用清晰、及时、意料之外又合乎规则的方式回应他。
+          </p>
+          <p class="bd-break-line" data-buddy-breakable>
+            当 NPC 记住了你昨天说过的话，并在今天的街角主动提起它时，玩家才会真正相信这个虚拟世界是活着的。
+          </p>
+          <p class="bd-break-line" data-buddy-breakable>
+            规则给出边界，系统制造可能，而选择让游戏真正发生——这也是我最喜欢拆解与验证的部分。
+          </p>
         </div>
       </div>
     </section>
@@ -380,443 +373,229 @@ const demoDocs = [
 </LabLayout>
 
 <style is:global>
-  /* ================= Lab 全局页签与骨架 ================= */
+  /* ================= Lab 页签骨架（正式深色细线语言） ================= */
+  body.lab-scope .site-header {
+    height: 60px !important;
+    background: rgba(10, 11, 13, 0.97) !important;
+    -webkit-backdrop-filter: blur(14px) !important;
+    backdrop-filter: blur(14px) !important;
+    border-bottom-color: var(--line) !important;
+  }
   .lab-topbar {
     position: sticky;
-    top: 68px;
+    top: 59px;
     z-index: 45;
     background: rgba(12, 14, 17, 0.94);
     -webkit-backdrop-filter: blur(12px);
     backdrop-filter: blur(12px);
     border-bottom: 1px solid var(--line);
   }
-  .lab-topbar-inner {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    min-height: 56px;
-  }
-  .lab-brand {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    white-space: nowrap;
-  }
+  .lab-topbar-inner { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 56px; }
+  .lab-brand { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
   .lab-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
   .lab-brand-name { font-size: 14px; font-weight: 600; color: var(--ink); }
   .lab-brand-sub { font-family: var(--font-mono); font-size: 11.5px; color: var(--ink-3); }
   .lab-tabs {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    padding: 4px;
-    border-radius: 11px;
-    background: rgba(255, 255, 255, 0.035);
-    border: 1px solid var(--line);
-    overflow-x: auto;
+    display: flex; align-items: center; gap: 4px; padding: 4px;
+    border-radius: 11px; background: rgba(255, 255, 255, 0.035);
+    border: 1px solid var(--line); overflow-x: auto;
   }
   .lab-tab {
-    padding: 7px 14px;
-    border: 0;
-    border-radius: 8px;
-    background: transparent;
-    color: var(--ink-3);
-    font-size: 13.5px;
-    font-weight: 500;
-    cursor: pointer;
-    white-space: nowrap;
+    padding: 7px 16px; border: 0; border-radius: 8px; background: transparent;
+    color: var(--ink-3); font-size: 13.5px; font-weight: 500; cursor: pointer; white-space: nowrap;
     transition: color 160ms ease, background-color 160ms ease;
   }
   .lab-tab:hover { color: var(--ink); }
   .lab-tab.is-active { background: var(--accent); color: #0c0e08; }
-  .lab-back {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    font-size: 13px;
-    color: var(--ink-3);
-    text-decoration: none;
-    white-space: nowrap;
-  }
+  .lab-back { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; color: var(--ink-3); text-decoration: none; white-space: nowrap; }
   .lab-back:hover { color: var(--accent); }
   .lab-pane[hidden] { display: none !important; }
-  .lab-page { padding-top: 36px; padding-bottom: 72px; }
-  .lab-title { margin-top: 12px; font-size: clamp(28px, 3.2vw, 42px); }
-  .lab-sub { margin-top: 12px; max-width: 78ch; font-size: 15px; line-height: 1.85; }
+  .lab-page { padding-top: 34px; padding-bottom: 64px; }
+  .lab-title { margin-top: 12px; font-size: clamp(28px, 3.2vw, 40px); }
+  .lab-sub { margin-top: 12px; max-width: 80ch; font-size: 15px; line-height: 1.85; }
 
-  /* 页签 1：光标 */
-  .lab-rules {
-    margin-top: 24px;
+  /* 档案换序演示直接借用正式档案页同款样式 */
+  [data-lab-pane="analysis"] .page-head { margin-bottom: 30px; }
+  .archive-layout {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 16px;
+    grid-template-columns: 224px minmax(0, 1fr);
+    gap: clamp(28px, 4vw, 56px);
+    align-items: start;
+    padding-bottom: 72px;
   }
-  .lab-rule {
-    padding: 18px 20px;
-    border: 1px solid var(--line);
-    border-radius: 14px;
-    background: rgba(20, 23, 27, 0.6);
+  .archive-aside { position: sticky; top: 144px; align-self: start; }
+  .archive-side-nav {
+    position: static !important; margin-left: -5px; padding-left: 16px !important;
+    border-left: 1px solid var(--line) !important; display: flex; flex-direction: column; gap: 0 !important;
   }
+  .ar-side-label { display: block; font-size: 12px; color: var(--ink-3); margin-top: 14px; margin-bottom: 4px; }
+  .ar-side-label:first-child { margin-top: 0; }
+  .archive-side-nav .ar-side-btn, .archive-side-nav a.ar-side-anchor {
+    position: relative; display: flex; align-items: center; width: 100%;
+    min-height: 38px; font-size: 15.5px; color: var(--ink-3); text-align: left;
+    background: transparent !important; border: 0 !important; padding: 0 !important; cursor: pointer; text-decoration: none;
+  }
+  .archive-side-nav .ar-side-btn:hover, .archive-side-nav a.ar-side-anchor:hover { color: var(--ink-2); }
+  .archive-side-nav .ar-side-btn.is-current { color: var(--accent); }
+  .archive-side-nav .ar-side-btn::before, .archive-side-nav a.ar-side-anchor::before {
+    content: ''; position: absolute; left: -17px; top: 50%; width: 2px; height: 0; background: var(--accent);
+    transform: translateY(-50%); transition: height 220ms ease;
+  }
+  .archive-side-nav .ar-side-btn.is-current::before, .archive-side-nav a.ar-side-anchor.is-current::before { height: 18px; }
+  .archive-group { padding-top: 0; margin-top: 40px; }
+  .archive-group:first-child { margin-top: 0; }
+  .archive-item { cursor: pointer; transition: background-color 160ms ease; }
+  .archive-item:hover { background: rgba(200, 238, 88, 0.045) !important; }
+
+  /* 光标特效演示 */
+  .lab-rules { margin-top: 24px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .lab-rule { padding: 18px 20px; border: 1px solid var(--line); border-radius: 14px; background: rgba(20, 23, 27, 0.6); }
   .lab-rule.is-a { border-color: rgba(200, 238, 88, 0.32); }
   .lr-tag { font-family: var(--font-mono); font-size: 11.5px; color: var(--accent); }
   .lab-rule.is-c .lr-tag { color: var(--ink-3); }
   .lab-rule strong { display: block; margin-top: 8px; font-size: 16px; color: var(--ink); }
   .lab-rule p { margin-top: 8px; font-size: 13.5px; line-height: 1.75; color: var(--ink-3); }
-
-  .lab-cursor-grid {
-    margin-top: 26px;
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 28px;
-  }
+  .lab-cursor-grid { margin-top: 26px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; }
   .lc-h { font-size: 17px; color: var(--ink); margin-bottom: 12px; }
-  .lc-box {
-    padding: 20px;
-    border: 1px solid var(--line-2);
-    border-radius: 14px;
-    background: rgba(20, 23, 27, 0.55);
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-  }
+  .lc-box { padding: 20px; border: 1px solid var(--line-2); border-radius: 14px; background: rgba(20, 23, 27, 0.55); display: flex; flex-direction: column; gap: 14px; }
   .lc-row { display: flex; flex-wrap: wrap; gap: 10px; }
-  .lc-hint { font-size: 13px; color: var(--accent); }
-  .lc-nav {
-    display: flex;
-    flex-direction: column;
-    padding-left: 16px;
-    border-left: 1px solid var(--line);
-  }
-  .lc-nav a {
-    position: relative;
-    padding: 8px 0;
-    font-size: 14.5px;
-    color: var(--ink-3);
-    text-decoration: none;
-  }
-  .lc-nav a:hover, .lc-nav a.is-current { color: var(--accent); }
-  .lc-anchor-targets { margin-top: 14px; }
-  .lc-anchor-targets h3 { margin-top: 16px; font-size: 15px; color: var(--ink-2); scroll-margin-top: 160px; }
-  .lc-anchor-targets p { margin-top: 4px; font-size: 13.5px; color: var(--ink-3); line-height: 1.8; }
+  .lc-small-note { font-size: 12.5px; color: var(--ink-3); line-height: 1.7; }
+  .lc-card-demo-row { margin-bottom: 14px; }
+  .lc-mini-card { display: flex; flex-direction: column; gap: 6px; padding: 16px 18px; border: 1px solid var(--line); border-radius: 12px; background: #111419; text-decoration: none; color: var(--ink); }
+  .lc-mini-card:hover { border-color: rgba(200, 238, 88, 0.4); }
+  .lc-mini-card strong { font-size: 17px; }
+  .lc-mini-card span { font-size: 13px; color: var(--ink-3); }
+  .lc-nav { display: flex; flex-direction: column; padding-left: 16px; border-left: 1px solid var(--line); }
+  .lc-nav a { position: relative; padding: 8px 0; font-size: 14.5px; color: var(--ink-3); text-decoration: none; }
+  .lc-nav a:hover { color: var(--accent); }
   .lc-inert-cards { display: flex; flex-direction: column; gap: 14px; }
-  .lc-fact {
-    padding: 14px 18px;
-    border: 1px solid var(--line);
-    border-radius: 12px;
-    background: rgba(255, 255, 255, 0.02);
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-  }
+  .lc-fact { padding: 14px 18px; border: 1px solid var(--line); border-radius: 12px; background: rgba(255, 255, 255, 0.02); display: flex; flex-direction: column; gap: 4px; }
   .lc-fact b { font-size: 15px; color: var(--ink); }
-  .lc-fact span, .lc-p { font-size: 13.5px; color: var(--ink-3); line-height: 1.8; }
+  .lc-fact span { font-size: 13.5px; color: var(--ink-3); line-height: 1.8; }
   .lc-imgs { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-  .lc-fig {
-    margin: 0;
-    border: 1px solid var(--line-2);
-    border-radius: 12px;
-    overflow: hidden;
-    background: var(--bg-elev, #12151a);
-  }
-  .lc-fig img { display: block; width: 100%; height: 130px; object-fit: cover; cursor: pointer; }
+  .lc-fig { margin: 0; border: 1px solid var(--line-2); border-radius: 12px; overflow: hidden; background: #12151a; }
+  .lc-fig img { display: block; width: 100%; height: 136px; object-fit: cover; cursor: pointer; }
   .lc-fig figcaption { padding: 8px 10px; font-size: 12px; color: var(--ink-3); }
-  .lab-live {
-    margin-top: 26px;
-    padding: 13px 16px;
-    border-radius: 10px;
-    border: 1px solid rgba(200, 238, 88, 0.25);
-    background: rgba(14, 18, 12, 0.85);
-    font-size: 13px;
-    color: var(--accent);
-    display: flex;
-    align-items: center;
-    gap: 10px;
-  }
-  .lab-live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); flex: none; }
 
-  /* 页签 2：农场小游戏 */
-  .farm-wrap {
-    margin-top: 24px;
-    max-width: 880px;
-    border: 1px solid var(--line-2);
+  /* 开始部分独立滚动演示窗 */
+  .hs-lab-intro { padding-bottom: 18px; }
+  .hs-lab-actions { margin-top: 16px; display: flex; flex-wrap: wrap; gap: 10px; }
+  .hs-demo-frame {
+    margin: 0 auto 72px;
+    width: min(1240px, calc(100vw - 64px));
+    height: 72vh;
+    min-height: 560px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    border: 1px solid rgba(200, 238, 88, 0.28);
     border-radius: 18px;
-    background: #0e1115;
-    padding: 22px;
-  }
-  .farm-top { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
-  .farm-stats { display: flex; flex-wrap: wrap; gap: 24px; }
-  .farm-stat { display: flex; flex-direction: column; gap: 4px; }
-  .farm-stat span { font-size: 11.5px; color: var(--ink-3); }
-  .farm-stat b { font-family: var(--font-mono); font-size: 24px; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
-  .farm-controls-top { display: flex; gap: 8px; }
-  .farm-timebar { margin-top: 16px; height: 3px; border-radius: 3px; background: rgba(255, 255, 255, 0.07); overflow: hidden; }
-  .farm-timebar i { display: block; height: 100%; width: 100%; background: var(--accent); transition: width 90ms linear; }
-
-  .farm-tools {
-    margin-top: 18px;
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 10px;
-  }
-  .farm-tool {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 4px;
-    padding: 12px 14px;
-    border-radius: 11px;
-    border: 1px solid var(--line-2);
-    background: rgba(255, 255, 255, 0.02);
-    color: var(--ink-2);
-    cursor: pointer;
-    text-align: left;
-    transition: border-color 150ms ease, background-color 150ms ease, color 150ms ease;
-  }
-  .farm-tool:hover { border-color: rgba(200, 238, 88, 0.4); color: var(--ink); }
-  .farm-tool.is-active {
-    border-color: var(--accent);
-    background: rgba(200, 238, 88, 0.1);
-    color: var(--accent);
-  }
-  .farm-tool kbd {
-    position: absolute;
-    opacity: 0;
-    pointer-events: none;
-  }
-  .farm-tool span { font-size: 14.5px; font-weight: 600; margin-top: 2px; }
-  .farm-tool small { font-size: 11.5px; color: var(--ink-3); }
-
-  .farm-board-box { position: relative; margin-top: 18px; }
-  .farm-grid {
-    display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    gap: 10px;
-    padding: 16px;
-    border-radius: 14px;
-    background: #090b0e;
-    border: 1px solid rgba(255, 255, 255, 0.06);
-  }
-  .farm-cell {
+    background: #0a0b0d;
     position: relative;
-    aspect-ratio: 1 / 1;
-    border-radius: 10px;
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    background: #15120f;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    transition: background-color 180ms ease, border-color 180ms ease, transform 120ms ease;
+    scroll-behavior: auto;
   }
-  .farm-cell:active { transform: scale(0.96); }
-  .farm-cell[data-state="tilled"] {
-    background: #2a2018;
-    border-color: rgba(176, 130, 86, 0.38);
-    background-image: repeating-linear-gradient(0deg, transparent, transparent 7px, rgba(0,0,0,0.22) 7px, rgba(0,0,0,0.22) 9px);
-  }
-  .farm-cell[data-state="seeded"] { background: #2f2419; border-color: rgba(196, 155, 96, 0.5); }
-  .farm-cell[data-state="growing"] { background: #172b22; border-color: rgba(110, 196, 150, 0.4); }
-  .farm-cell[data-state="ripe"] {
-    background: #2d2b14;
-    border-color: rgba(232, 198, 78, 0.78);
-    box-shadow: inset 0 0 0 1px rgba(232, 198, 78, 0.25);
-  }
-  .farm-cell svg { width: 52%; height: 52%; pointer-events: none; }
-  .farm-cell .cell-grow-ring {
-    position: absolute;
-    left: 8px;
-    right: 8px;
-    bottom: 6px;
-    height: 2px;
-    background: rgba(255, 255, 255, 0.12);
-    border-radius: 2px;
-    overflow: hidden;
-  }
-  .farm-cell .cell-grow-ring i { display: block; height: 100%; background: #7fd89f; width: 0%; }
-  /* 悬停地块：当前农具可用显绿虚线，不可用显白虚线 */
-  .farm-cell.is-ok-hover { outline: 1.5px dashed rgba(200, 238, 88, 0.75); outline-offset: 2px; }
-  .farm-cell.is-no-hover { outline: 1.5px dashed rgba(255, 255, 255, 0.5); outline-offset: 2px; }
-  .farm-pop {
-    position: absolute;
-    left: 50%;
-    top: 30%;
-    transform: translate(-50%, 0);
-    font-family: var(--font-mono);
-    font-size: 15px;
-    font-weight: 700;
-    color: var(--accent);
-    pointer-events: none;
-    animation: farm-pop-up 620ms ease-out forwards;
-  }
-  @keyframes farm-pop-up {
-    0% { opacity: 1; transform: translate(-50%, 0) scale(1); }
-    100% { opacity: 0; transform: translate(-50%, -32px) scale(1.15); }
-  }
+  .hs-demo-frame .hero-runway { height: 168%; min-height: 920px; }
+  .hs-demo-frame .hero-poster.hero { height: 66vh; min-height: 540px; }
+  .hs-demo-frame .hp-stage-inner { padding-top: 24px; transform: scale(0.92); }
+  .hs-demo-frame .hp-quote-text { font-size: clamp(26px, 3.2vw, 44px); }
+  .hs-mini-grid { margin-top: 18px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .hs-mini-card { display: block; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; text-decoration: none; background: #101216; }
+  .hs-mini-card img { width: 100%; aspect-ratio: 16/9; object-fit: cover; display: block; }
+  .hs-mini-card strong { display: block; padding: 12px 14px; color: var(--ink); font-size: 15px; }
+  .hs-mini-lines { margin-top: 18px; display: grid; gap: 14px; }
 
-  .farm-overlay {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+  /* 小狗控制台与沙盒 */
+  .bd-console {
+    margin-top: 24px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
     padding: 20px;
-    border-radius: 14px;
-    background: rgba(9, 11, 14, 0.88);
-    -webkit-backdrop-filter: blur(6px);
-    backdrop-filter: blur(6px);
+    border: 1px solid rgba(200, 238, 88, 0.26);
+    border-radius: 16px;
+    background: rgba(18, 22, 16, 0.6);
   }
-  .farm-overlay[hidden] { display: none; }
-  .farm-card { max-width: 460px; text-align: center; }
-  .farm-card-kicker { font-family: var(--font-mono); font-size: 11.5px; letter-spacing: 0.1em; color: var(--accent); }
-  .farm-card h2 { margin-top: 12px; font-size: 24px; color: var(--ink); }
-  .farm-card p { margin-top: 12px; font-size: 14px; line-height: 1.85; color: var(--ink-2); }
-  .farm-best { margin-top: 12px; font-family: var(--font-mono); font-size: 13px; color: var(--accent); }
-  .farm-start-btn { margin-top: 20px; min-height: 46px; padding: 0 28px; }
-  .farm-link { display: block; margin-top: 16px; font-size: 12.5px; color: var(--ink-3); text-decoration: none; }
-  .farm-link:hover { color: var(--accent); }
-  .farm-tip { margin-top: 14px; font-size: 12.5px; color: var(--ink-3); line-height: 1.8; }
-
-  /* 页签 3：主页叙事动效 */
-  .hs-cover {
-    min-height: calc(100vh - 124px);
-    display: flex;
-    align-items: center;
-    padding: 48px 0 64px;
-    border-bottom: 1px solid var(--line);
-    background: #0b0d10;
-  }
-  .hs-cover-inner { display: flex; flex-direction: column; justify-content: center; min-height: calc(100vh - 220px); }
-  .hs-cover-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(280px, 0.8fr); gap: 48px; align-items: center; }
-  .hs-eyebrow { font-family: var(--font-mono); font-size: 13px; color: var(--accent); letter-spacing: 0.06em; }
-  .hs-title { margin-top: 20px; font-family: var(--font-display); font-weight: 700; font-size: clamp(34px, 4.4vw, 62px); line-height: 1.24; }
-  .hs-lead { margin-top: 22px; max-width: 64ch; font-size: 16px; line-height: 1.95; color: var(--ink-2); }
-  .hs-cover-actions { margin-top: 30px; display: flex; flex-wrap: wrap; gap: 12px; }
-  .hs-btn-lg { min-height: 48px; padding: 0 22px; font-size: 15px; }
-  .hs-cover-card { padding: 26px; border: 1px solid rgba(200, 238, 88, 0.24); border-radius: 20px; background: linear-gradient(180deg, rgba(200, 238, 88, 0.05), rgba(17, 20, 15, 0.6)); }
-  .hs-metric-row { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; padding-bottom: 18px; margin-bottom: 18px; border-bottom: 1px solid rgba(241, 239, 233, 0.1); }
-  .hs-metric-row:last-of-type { margin-bottom: 0; }
-  .hs-metric-row b { display: block; font-size: 38px; font-weight: 600; color: var(--ink); line-height: 1; }
-  .hs-metric-row span { display: block; margin-top: 8px; font-size: 12.5px; color: var(--ink-3); }
-  .hs-card-note { margin-top: 14px; font-size: 12.5px; color: var(--ink-3); }
-  .hs-scroll-cue {
-    margin-top: auto;
-    padding: 36px 0 0;
-    background: transparent;
-    border: 0;
-    display: inline-flex;
-    align-items: center;
-    gap: 12px;
-    color: var(--ink-3);
-    font-size: 13px;
-    cursor: pointer;
-    align-self: flex-start;
-  }
-  .hs-scroll-cue:hover { color: var(--accent); }
-  .hs-mouse-icon { width: 20px; height: 30px; border: 1.5px solid currentColor; border-radius: 11px; display: inline-flex; justify-content: center; padding-top: 5px; }
-  .hs-mouse-icon i { width: 3px; height: 6px; border-radius: 2px; background: currentColor; animation: hs-wheel 1.8s ease-in-out infinite; }
-  @keyframes hs-wheel { 0%, 100% { transform: translateY(0); opacity: 1; } 60% { transform: translateY(8px); opacity: 0.3; } }
-
-  .hs-act { padding: 76px 0; border-bottom: 1px solid var(--line); overflow: hidden; }
-  .hs-act-title { margin-top: 12px; font-family: var(--font-display); font-size: clamp(30px, 3.6vw, 48px); font-weight: 700; }
-  .hs-act-desc { margin-top: 12px; max-width: 64ch; font-size: 15px; color: var(--ink-2); line-height: 1.85; }
-  .hs-act-head { margin-bottom: 26px; }
-  .hs-proj-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
-  .hs-proj-card { border: 1px solid var(--line-2); border-radius: 16px; overflow: hidden; background: #101216; }
-  .hs-proj-media { display: block; aspect-ratio: 16/9; overflow: hidden; }
-  .hs-proj-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .hs-proj-body { padding: 18px 20px 22px; }
-  .hs-proj-meta { font-size: 12px; color: var(--ink-3); font-family: var(--font-mono); }
-  .hs-proj-body h3 { margin-top: 8px; font-family: var(--font-display); font-size: 22px; font-weight: 700; }
-  .hs-proj-body p { margin-top: 8px; font-size: 14px; color: var(--ink-2); line-height: 1.8; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-  .hs-proj-actions { margin-top: 16px; display: flex; flex-wrap: wrap; gap: 8px; }
-  .hs-games-lines { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
-  .hs-game-card { padding: 22px 24px; border: 1px solid var(--line-2); border-radius: 16px; background: #101216; }
-  .hs-g-no { font-family: var(--font-mono); font-size: 12px; color: var(--accent); }
-  .hs-game-card h3 { margin-top: 8px; font-family: var(--font-display); font-size: 20px; font-weight: 700; }
-  .hs-game-card p { margin-top: 8px; font-size: 14px; color: var(--ink-2); line-height: 1.85; }
-  .hs-end-box { padding: 40px 32px; border: 1px solid var(--line-2); border-radius: 22px; text-align: center; background: #101311; }
-  .hs-end-box .hs-act-desc { margin-left: auto; margin-right: auto; }
-  .hs-end-box .hs-cover-actions { justify-content: center; }
-
-  [data-hs-reveal] {
-    opacity: 0;
-    transition: opacity 850ms cubic-bezier(0.16, 1, 0.3, 1), transform 950ms cubic-bezier(0.16, 1, 0.3, 1), filter 850ms ease;
-  }
-  [data-hs-reveal='curtain'] { transform: translateY(36px) scale(0.985); filter: blur(6px); }
-  [data-hs-reveal='rise'] { transform: translateY(48px); }
-  [data-hs-reveal='slide-left'] { transform: translateX(56px); }
-  [data-hs-reveal='zoom-soft'] { transform: scale(0.95); filter: blur(4px); }
-  [data-hs-reveal].is-in { opacity: 1; transform: none; filter: blur(0); }
-
-  /* 页签 4：对照 */
-  .cmp-block { margin-top: 24px; padding: 24px; border: 1px solid var(--line-2); border-radius: 16px; background: rgba(20, 23, 27, 0.55); }
-  .cmp-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 18px; flex-wrap: wrap; margin-bottom: 20px; }
-  .cmp-head h2 { font-size: 19px; color: var(--ink); }
-  .cmp-head p { margin-top: 6px; font-size: 13.5px; color: var(--ink-3); max-width: 68ch; line-height: 1.8; }
-  .cmp-archive-grid { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 24px; align-items: start; }
-  .cmp-side-nav { display: flex; flex-direction: column; padding-left: 16px; border-left: 1px solid var(--line); }
-  .ar-side-label { font-size: 11.5px; color: var(--ink-3); margin: 10px 0 6px; display: block; }
-  .ar-side-btn {
-    position: relative;
-    text-align: left;
-    background: transparent;
-    border: 0;
-    padding: 8px 0;
-    color: var(--ink-3);
-    font-size: 15px;
-    cursor: pointer;
-  }
-  .ar-side-btn.is-current { color: var(--accent); }
-  .ar-side-btn.is-current::before { content: ''; position: absolute; left: -17px; top: 50%; transform: translateY(-50%); width: 2px; height: 18px; background: var(--accent); }
-  .cmp-doc-list { display: flex; flex-direction: column; gap: 8px; position: relative; }
-  .cmp-doc-row {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 13px 16px;
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    background: rgba(12, 14, 17, 0.7);
-    color: var(--ink);
-    text-align: left;
-    cursor: pointer;
+  .bd-cg-label { display: block; font-size: 12px; color: var(--accent); font-family: var(--font-mono); margin-bottom: 10px; }
+  .bd-btn-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .bd-room-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .bd-room-card {
+    padding: 20px;
+    border: 1px dashed rgba(241, 239, 233, 0.22);
+    border-radius: 16px;
+    background: rgba(18, 21, 26, 0.8);
     transition: border-color 180ms ease, background-color 180ms ease;
   }
-  .cmp-doc-row:hover { border-color: rgba(200, 238, 88, 0.42); background: rgba(200, 238, 88, 0.04); }
-  .cmp-doc-badge { font-size: 11.5px; color: var(--accent); font-family: var(--font-mono); white-space: nowrap; }
-  .cmp-doc-title { flex: 1; font-size: 14px; }
-  .cmp-doc-act { font-size: 12px; color: var(--ink-3); display: inline-flex; align-items: center; gap: 4px; }
-  .cmp-resume-rules { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
-  .cmp-resume-rules > div { padding: 14px 16px; border: 1px solid var(--line); border-radius: 10px; }
-  .cmp-resume-rules b { display: block; font-size: 14.5px; color: var(--accent); }
-  .cmp-resume-rules span { display: block; margin-top: 6px; font-size: 12.5px; color: var(--ink-3); line-height: 1.7; }
+  .bd-room-card:hover { border-color: rgba(200, 238, 88, 0.48); background: rgba(22, 28, 18, 0.85); }
+  .bd-room-card.is-buddy-inside { border-style: solid; border-color: var(--accent) !important; background: rgba(200, 238, 88, 0.06); }
+  .bd-room-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 20px; }
+  .bd-room-tag { font-family: var(--font-mono); font-size: 11.5px; color: var(--ink-3); }
+  .bd-inside-badge {
+    font-size: 11.5px; color: #0c0e08; background: var(--accent);
+    padding: 2px 8px; border-radius: 999px; font-weight: 600;
+  }
+  .bd-inside-badge[hidden] { display: none; }
+  .bd-room-card h3 { margin-top: 10px; font-size: 19px; color: var(--ink); }
+  .bd-room-card p { margin-top: 8px; font-size: 13.5px; color: var(--ink-3); line-height: 1.8; min-height: 4.9em; }
+  .bd-room-actions { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 8px; }
+
+  .bd-break-header {
+    margin-top: 34px;
+    display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap;
+  }
+  .bd-sub-note { margin-top: 6px; font-size: 13px; color: var(--ink-3); }
+  .bd-text-field {
+    margin-top: 14px;
+    padding: 24px 26px 44px;
+    border: 1px solid var(--line-2);
+    border-radius: 16px;
+    background: #0c0e11;
+  }
+  .bd-field-kicker { font-family: var(--font-mono); font-size: 11px; color: var(--ink-3); letter-spacing: 0.12em; }
+  .bd-break-line {
+    margin-top: 18px;
+    font-family: var(--font-display);
+    font-size: 20px;
+    line-height: 1.85;
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .bc-char { user-select: none; }
 
   @media (max-width: 1080px) {
     .lab-brand-sub, .lab-brand-name { display: none; }
+    .bd-room-grid { grid-template-columns: 1fr; }
+    .bd-console { grid-template-columns: 1fr; }
   }
   @media (max-width: 860px) {
-    .lab-topbar { top: 58px; }
+    .lab-topbar { top: 55px; }
+    body.lab-scope .site-header { height: 56px !important; }
     .lab-topbar-inner { flex-wrap: wrap; padding: 8px 0; gap: 8px; }
     .lab-tabs { order: 3; width: 100%; }
-    .lab-rules, .lab-cursor-grid, .hs-proj-grid, .hs-games-lines, .cmp-resume-rules { grid-template-columns: 1fr; }
-    .hs-cover-grid { grid-template-columns: 1fr; gap: 26px; }
-    .cmp-archive-grid { grid-template-columns: 1fr; }
-    .farm-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; padding: 10px; }
-    .farm-tools { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .lab-rules, .lab-cursor-grid, .hs-mini-grid, .archive-layout { grid-template-columns: 1fr; }
+    .archive-aside { position: static; }
+    .hs-demo-frame { width: calc(100vw - 32px); }
   }
 </style>
 
 <script>
-  // ================= Lab 页签管理（唯一活跃页内切换，不新开页面） =================
-  const VALID_TABS = ['cursor', 'game', 'home', 'compare'] as const;
-  type LabTab = (typeof VALID_TABS)[number];
-  const labRoot = document.querySelector<HTMLElement>('[data-lab]');
-  const tabBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-lab-tab]'));
-  const panes = Array.from(document.querySelectorAll<HTMLElement>('[data-lab-pane]'));
+  import { initHeroPoster } from '../../scripts/hero-poster.js';
+  import { HERO_QUOTES } from '../../data/hero-quotes';
+  const heroQuotes = HERO_QUOTES;
+  const ambushRoomPath = '/personal-homepage/preview/ambush-room/';
 
-  function switchLabTab(key: LabTab, pushHistory = true) {
-    if (!VALID_TABS.includes(key)) key = 'cursor';
+  // ================= 1. 唯一 Lab 页签切换 =================
+  const VALID_TABS = ['analysis', 'cursor', 'home', 'buddy'];
+  const LEGACY_TAB_MAP = { compare: 'analysis', game: 'buddy' };
+  const tabBtns = Array.from(document.querySelectorAll('[data-lab-tab]'));
+  const panes = Array.from(document.querySelectorAll('[data-lab-pane]'));
+
+  function normalizeTab(k) {
+    if (!k) return 'analysis';
+    if (LEGACY_TAB_MAP[k]) return LEGACY_TAB_MAP[k];
+    return VALID_TABS.includes(k) ? k : 'analysis';
+  }
+
+  function switchLabTab(rawKey, pushHistory = true) {
+    const key = normalizeTab(rawKey);
     tabBtns.forEach((b) => {
       const active = b.dataset.labTab === key;
       b.classList.toggle('is-active', active);
@@ -833,382 +612,135 @@ const demoDocs = [
       u.searchParams.set('tab', key);
       history.replaceState(null, '', u.toString());
     }
-    if (key === 'home') {
-      window.scrollTo({ top: 0, behavior: 'auto' });
-      requestAnimationFrame(() => window.dispatchEvent(new Event('lab-home-visible')));
-    } else {
-      window.scrollTo({ top: 0, behavior: 'auto' });
-    }
-    // 通知小游戏切走暂停/继续
+    window.scrollTo({ top: 0, behavior: 'auto' });
     window.dispatchEvent(new CustomEvent('lab-tab-change', { detail: { tab: key } }));
   }
 
-  tabBtns.forEach((b) => b.addEventListener('click', () => switchLabTab((b.dataset.labTab || 'cursor') as LabTab)));
-  const initialTab = new URL(location.href).searchParams.get('tab') as LabTab | null;
-  if (initialTab && VALID_TABS.includes(initialTab)) switchLabTab(initialTab, false);
-  window.addEventListener('popstate', () => {
-    const t = new URL(location.href).searchParams.get('tab') as LabTab | null;
-    switchLabTab(t && VALID_TABS.includes(t) ? t : 'cursor', false);
-  });
-  (window as unknown as { __labSwitch?: (t: string) => void }).__labSwitch = (t: string) => switchLabTab(t as LabTab);
+  tabBtns.forEach((b) => b.addEventListener('click', () => switchLabTab(b.dataset.labTab)));
+  const initialTab = new URL(location.href).searchParams.get('tab');
+  if (initialTab) switchLabTab(initialTab, false);
+  else document.body.dataset.labActiveTab = 'analysis';
+  window.addEventListener('popstate', () => switchLabTab(new URL(location.href).searchParams.get('tab'), false));
+  window.__labSwitch = (t) => switchLabTab(t);
 
-  // ================= 页签 1：光标日志与目录演示 =================
-  const logEl = document.querySelector<HTMLElement>('[data-lab-log]');
-  const logLines: string[] = [];
-  const pushLog = (s: string) => {
-    logLines.unshift(s);
-    if (logLines.length > 3) logLines.length = 3;
-    if (logEl) logEl.textContent = logLines.join('　·　');
-  };
-  window.addEventListener('cur-release-burst', (ev) => {
-    const label = (ev as CustomEvent).detail?.label || '行动';
-    pushLog(`崩解反馈：「${label}」细线锁定 + 细线勾 → 4 段线头飞散`);
-  });
-  document.querySelectorAll<HTMLElement>('[data-lab-toast]').forEach((b) => {
-    b.addEventListener('click', () => pushLog(b.getAttribute('data-lab-toast') || '已执行'));
-  });
-  const lcNavLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('.lc-nav a'));
-  lcNavLinks.forEach((a) => a.addEventListener('click', () => {
-    lcNavLinks.forEach((x) => x.classList.toggle('is-current', x === a));
-    pushLog('B 类目录点击：仅细虚线轻收，不出勾、立即滚动');
-  }));
-  const lcNavContainer = document.querySelector<HTMLElement>('.lab-pane[data-lab-pane="cursor"]');
-  if (lcNavContainer) {
-    lcNavContainer.addEventListener('pointerover', (e) => {
-      const t = e.target as Element | null;
-      if (!t) return;
-      if (t.closest('.lc-nav a')) pushLog('B 类目录悬停：轻虚线，无勾');
-      else if (t.closest('a.btn, button, [data-cur-action]')) pushLog('A 类行动悬停：虚线吸附，按住出细勾');
-      else if (t.closest('.lc-fact, .home-games-line, .lc-p')) pushLog('C 类展示内容：按住变白，绝无勾');
-    }, { passive: true });
-  }
-
-  // ================= 页签 3：主页叙事入场动效 =================
-  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const hsItems = Array.from(document.querySelectorAll<HTMLElement>('[data-hs-reveal]'));
-  const hsObserver = new IntersectionObserver((entries) => {
-    if (document.body.dataset.labActiveTab !== 'home') return;
-    entries.forEach((entry) => {
-      const el = entry.target as HTMLElement;
-      if (entry.isIntersecting) el.classList.add('is-in');
-      else if (entry.boundingClientRect.top > window.innerHeight * 0.85) el.classList.remove('is-in');
-    });
-  }, { threshold: 0.1 });
-  hsItems.forEach((el) => {
-    if (reduceMotion) el.classList.add('is-in');
-    else hsObserver.observe(el);
-  });
-  document.querySelectorAll<HTMLElement>('[data-hs-next]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const t = document.getElementById('hs-work');
-      if (!t) return;
-      const y = t.getBoundingClientRect().top + window.scrollY - 130;
-      window.scrollTo({ top: Math.max(0, y), behavior: reduceMotion ? 'auto' : 'smooth' });
-    });
-  });
-
-  // ================= 页签 4：档案换序演示（FLIP 过渡） =================
-  const cmpBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-cmp-order]'));
-  const cmpList = document.querySelector<HTMLElement>('[data-cmp-docs]');
-  cmpBtns.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const order = btn.dataset.cmpOrder;
-      cmpBtns.forEach((b) => {
-        const on = b === btn;
-        b.classList.toggle('is-current', on);
-        b.setAttribute('aria-pressed', String(on));
-      });
-      if (!cmpList) return;
-      const rows = Array.from(cmpList.querySelectorAll<HTMLElement>('.cmp-doc-row'));
-      const first = new Map<Element, DOMRect>();
-      rows.forEach((r) => first.set(r, r.getBoundingClientRect()));
-      const sorted = [...rows].sort((a, b) => (a.dataset.cmpGroup === order ? 0 : 1) - (b.dataset.cmpGroup === order ? 0 : 1));
-      sorted.forEach((r) => cmpList.appendChild(r));
-      sorted.forEach((r) => {
-        const f = first.get(r)!;
-        const l = r.getBoundingClientRect();
-        const dy = f.top - l.top;
-        if (Math.abs(dy) < 1) return;
-        r.animate(
-          [{ transform: `translateY(${dy}px)` }, { transform: 'translateY(0px)' }],
-          { duration: 420, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' },
-        );
-      });
-    });
-  });
-
-  // ================= 页签 2：开垦一日 · 30 秒四拍农场小游戏 =================
+  // ================= 2. 拆解案换序动效（正式档案同款 FLIP 动效） =================
   (() => {
-    const root = document.querySelector<HTMLElement>('[data-farm]');
-    if (!root) return;
-    const grid = root.querySelector<HTMLElement>('[data-farm-grid]')!;
-    const timeEl = root.querySelector<HTMLElement>('[data-farm-time]')!;
-    const scoreEl = root.querySelector<HTMLElement>('[data-farm-score]')!;
-    const comboEl = root.querySelector<HTMLElement>('[data-farm-combo]')!;
-    const countEl = root.querySelector<HTMLElement>('[data-farm-count]')!;
-    const barEl = root.querySelector<HTMLElement>('[data-farm-bar]')!;
-    const overlay = root.querySelector<HTMLElement>('[data-farm-overlay]')!;
-    const titleEl = root.querySelector<HTMLElement>('[data-farm-title]')!;
-    const descEl = root.querySelector<HTMLElement>('[data-farm-desc]')!;
-    const bestEl = root.querySelector<HTMLElement>('[data-farm-best]')!;
-    const startBtn = root.querySelector<HTMLButtonElement>('[data-farm-start]')!;
-    const restartBtn = root.querySelector<HTMLButtonElement>('[data-farm-restart]')!;
-    const soundBtn = root.querySelector<HTMLButtonElement>('[data-farm-sound]')!;
-    const toolBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-farm-tool]'));
+    const groupsWrap = document.querySelector('[data-lab-groups]');
+    const orderBtns = Array.from(document.querySelectorAll('[data-lab-order]'));
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let currentTop = 'design';
 
-    type CellState = 'wild' | 'tilled' | 'seeded' | 'growing' | 'ripe';
-    interface Cell { state: CellState; waterAt: number }
-    const DURATION = 30000;
-    const GROW_MS = 2400;
-
-    let cells: Cell[] = [];
-    let tool = 'till';
-    let running = false;
-    let pausedByTab = false;
-    let startTime = 0;
-    let pauseStart = 0;
-    let pausedAccum = 0;
-    let score = 0;
-    let combo = 0;
-    let maxCombo = 0;
-    let harvested = 0;
-    let rafId = 0;
-    let soundOn = true;
-    let audioCtx: AudioContext | null = null;
-    let bestScore = 0;
-    try { bestScore = Number(localStorage.getItem('lab-farm-best') || '0') || 0; } catch { bestScore = 0; }
-
-    const SVG = {
-      wild: '<svg viewBox="0 0 40 40" fill="none" stroke="#7c7064" stroke-width="1.4"><rect x="7" y="10" width="26" height="22" rx="3" stroke-dasharray="3 3"/><path d="M14 21h12M20 15v12" opacity="0.5"/></svg>',
-      tilled: '<svg viewBox="0 0 40 40" fill="none" stroke="#b9936a" stroke-width="1.6"><path d="M8 14h24M8 21h24M8 28h24" stroke-linecap="round"/><path d="M12 11v18M28 11v18" opacity="0.35"/></svg>',
-      seeded: '<svg viewBox="0 0 40 40" fill="none"><ellipse cx="15" cy="20" rx="3" ry="5" transform="rotate(-20 15 20)" fill="#d7b57d"/><ellipse cx="25" cy="22" rx="3" ry="5" transform="rotate(18 25 22)" fill="#c49b60"/></svg>',
-      growing: '<svg viewBox="0 0 40 40" fill="none" stroke="#7fd89f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 31V15"/><path d="M20 23c-6 0-9-4-9-9 6 0 9 4 9 9z" fill="rgba(127,216,159,0.22)"/><path d="M20 19c6 0 9-4 9-9-6 0-9 4-9 9z" fill="rgba(127,216,159,0.22)"/></svg>',
-      ripe: '<svg viewBox="0 0 40 40" fill="none" stroke="#f0ce52" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 34V7"/><path d="M20 14c-5 0-8-3-8-7 5 0 8 3 8 7zm0 7c-5 0-8-3-8-7 5 0 8 3 8 7zm0-7c5 0 8-3 8-7-5 0-8 3-8 7zm0 7c5 0 8-3 8-7-5 0-8 3-8 7z" fill="rgba(240,206,82,0.24)"/></svg>',
-    };
-
-    function tone(kind: 'ok' | 'good' | 'bad') {
-      if (!soundOn) return;
-      try {
-        audioCtx = audioCtx || new (window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext)();
-        const now = audioCtx.currentTime;
-        const notes = kind === 'bad' ? [170] : kind === 'good' ? [523.25, 659.25, 783.99] : [330];
-        notes.forEach((freq, i) => {
-          const osc = audioCtx!.createOscillator();
-          const gain = audioCtx!.createGain();
-          osc.type = kind === 'bad' ? 'triangle' : 'sine';
-          osc.frequency.value = freq;
-          const t0 = now + i * 0.055;
-          gain.gain.setValueAtTime(0.0001, t0);
-          gain.gain.exponentialRampToValueAtTime(kind === 'bad' ? 0.05 : 0.06, t0 + 0.012);
-          gain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.14);
-          osc.connect(gain).connect(audioCtx!.destination);
-          osc.start(t0);
-          osc.stop(t0 + 0.16);
+    orderBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.labOrder || 'design';
+        orderBtns.forEach((b) => {
+          const on = b === btn;
+          b.classList.toggle('is-current', on);
+          b.setAttribute('aria-pressed', String(on));
         });
-      } catch { /* ignore */ }
-    }
+        if (!groupsWrap) return;
+        const items = Array.from(groupsWrap.querySelectorAll('.archive-group'));
+        const before = new Map(items.map((el) => [el, el.getBoundingClientRect()]));
 
-    function canApply(toolKey: string, state: CellState): boolean {
-      if (toolKey === 'till') return state === 'wild';
-      if (toolKey === 'seed') return state === 'tilled';
-      if (toolKey === 'water') return state === 'seeded';
-      if (toolKey === 'harvest') return state === 'ripe';
-      return false;
-    }
-
-    function buildGrid() {
-      cells = Array.from({ length: 24 }, () => ({ state: 'wild', waterAt: 0 }));
-      grid.innerHTML = '';
-      cells.forEach((c, i) => {
-        const cellEl = document.createElement('div');
-        cellEl.className = 'farm-cell';
-        cellEl.dataset.cellIdx = String(i);
-        cellEl.dataset.state = 'wild';
-        cellEl.dataset.fastClick = '';
-        cellEl.setAttribute('role', 'button');
-        cellEl.setAttribute('aria-label', `地块 ${i + 1}，未开垦荒地`);
-        cellEl.innerHTML = SVG.wild;
-        cellEl.addEventListener('click', () => actOnCell(i, cellEl));
-        cellEl.addEventListener('pointerenter', () => {
-          if (!running || pausedByTab) return;
-          const ok = canApply(tool, cells[i].state);
-          cellEl.classList.toggle('is-ok-hover', ok);
-          cellEl.classList.toggle('is-no-hover', !ok);
-        });
-        cellEl.addEventListener('pointerleave', () => {
-          cellEl.classList.remove('is-ok-hover', 'is-no-hover');
-        });
-        grid.appendChild(cellEl);
-      });
-    }
-
-    const LABELS: Record<CellState, string> = {
-      wild: '未开垦荒地',
-      tilled: '已开垦耕地',
-      seeded: '已播种（待浇水）',
-      growing: '生长中',
-      ripe: '已成熟可收获',
-    };
-
-    function refreshCell(i: number) {
-      const el = grid.children[i] as HTMLElement | undefined;
-      if (!el) return;
-      const c = cells[i];
-      el.dataset.state = c.state;
-      el.innerHTML = c.state === 'growing'
-        ? `${SVG.growing}<span class="cell-grow-ring"><i></i></span>`
-        : SVG[c.state];
-      el.setAttribute('aria-label', `地块 ${i + 1}，${LABELS[c.state]}`);
-    }
-
-    function popAt(el: HTMLElement, text: string) {
-      const p = document.createElement('span');
-      p.className = 'farm-pop';
-      p.textContent = text;
-      if (text.startsWith('+0') || text.startsWith('需')) p.style.color = '#f1efe9';
-      el.appendChild(p);
-      setTimeout(() => p.remove(), 640);
-    }
-
-    function setTool(nextTool: string) {
-      tool = nextTool;
-      toolBtns.forEach((b) => b.classList.toggle('is-active', b.dataset.farmTool === tool));
-    }
-    toolBtns.forEach((b) => b.addEventListener('click', () => setTool(b.dataset.farmTool || 'till')));
-    window.addEventListener('keydown', (e) => {
-      if (document.body.dataset.labActiveTab !== 'game') return;
-      if (e.key === '1') setTool('till');
-      if (e.key === '2') setTool('seed');
-      if (e.key === '3') setTool('water');
-      if (e.key === '4') setTool('harvest');
-    });
-
-    function actOnCell(i: number, el: HTMLElement) {
-      if (!running || pausedByTab) return;
-      const c = cells[i];
-      if (!canApply(tool, c.state)) {
-        combo = 0;
-        comboEl.textContent = '0';
-        popAt(el, tool === 'harvest' ? '未成熟' : '顺序不对');
-        tone('bad');
-        return;
-      }
-      if (tool === 'till') c.state = 'tilled';
-      else if (tool === 'seed') c.state = 'seeded';
-      else if (tool === 'water') {
-        c.state = 'growing';
-        c.waterAt = performance.now();
-      } else if (tool === 'harvest') {
-        c.state = 'wild';
-        harvested += 1;
-        combo += 1;
-        if (combo > maxCombo) maxCombo = combo;
-        const gain = 10 + Math.min(combo - 1, 10) * 2;
-        score += gain;
-        scoreEl.textContent = String(score);
-        countEl.textContent = String(harvested);
-        comboEl.textContent = String(combo);
-        popAt(el, `+${gain}`);
-        refreshCell(i);
-        tone('good');
-        return;
-      }
-      // 非收获有效操作也给小节奏分并累计连击，鼓励快速铺田
-      combo += 1;
-      if (combo > maxCombo) maxCombo = combo;
-      comboEl.textContent = String(combo);
-      popAt(el, tool === 'till' ? '开垦' : tool === 'seed' ? '播种' : '浇水');
-      tone('ok');
-      refreshCell(i);
-    }
-
-    function resetStats() {
-      score = 0; combo = 0; maxCombo = 0; harvested = 0;
-      scoreEl.textContent = '0';
-      comboEl.textContent = '0';
-      countEl.textContent = '0';
-      timeEl.textContent = '30.0s';
-      barEl.style.width = '100%';
-    }
-
-    function startGame() {
-      resetStats();
-      buildGrid();
-      setTool('till');
-      running = true;
-      pausedByTab = false;
-      pausedAccum = 0;
-      startTime = performance.now();
-      overlay.hidden = true;
-      cancelAnimationFrame(rafId);
-      rafId = requestAnimationFrame(tick);
-    }
-
-    function endGame() {
-      running = false;
-      cancelAnimationFrame(rafId);
-      timeEl.textContent = '0.0s';
-      barEl.style.width = '0%';
-      const rank = score >= 320 ? 'S' : score >= 220 ? 'A' : score >= 130 ? 'B' : 'C';
-      const isNewBest = score > bestScore;
-      if (isNewBest) {
-        bestScore = score;
-        try { localStorage.setItem('lab-farm-best', String(bestScore)); } catch { /* ignore */ }
-      }
-      titleEl.textContent = `时间到 · ${rank} 级农场主（${score} 分）`;
-      descEl.textContent = `本局共收获 ${harvested} 次，最高连击 ${maxCombo}。${rank === 'S' ? '开垦到收获的节拍已经很顺了！' : '小诀窍：开局先连片「开垦→播种→浇水」铺出 12 块田，等第一批金黄后统一收割冲连击。'}`;
-      bestEl.hidden = false;
-      bestEl.textContent = `${isNewBest ? '★ 新纪录 · ' : '历史最高：'}${bestScore} 分`;
-      startBtn.textContent = '再来一局（30 秒）';
-      overlay.hidden = false;
-    }
-
-    function tick(now: number) {
-      if (!running) return;
-      const elapsed = now - startTime - pausedAccum;
-      const remain = Math.max(0, DURATION - elapsed);
-      timeEl.textContent = `${(remain / 1000).toFixed(1)}s`;
-      barEl.style.width = `${(remain / DURATION) * 100}%`;
-      if (remain <= 0) { endGame(); return; }
-
-      for (let i = 0; i < cells.length; i++) {
-        const c = cells[i];
-        if (c.state === 'growing') {
-          const realP = Math.min(1, Math.max(0, (now - c.waterAt - pausedAccum) / GROW_MS));
-          const ring = grid.children[i]?.querySelector<HTMLElement>('.cell-grow-ring i');
-          if (ring) ring.style.width = `${Math.round(realP * 100)}%`;
-          if (realP >= 1) {
-            c.state = 'ripe';
-            refreshCell(i);
+        if (target !== currentTop) {
+          currentTop = target;
+          const ordered = target === 'analysis' ? ['analysis', 'design'] : ['design', 'analysis'];
+          ordered.forEach((key) => {
+            const el = groupsWrap.querySelector(`[data-lab-group="${key}"]`);
+            if (el) groupsWrap.appendChild(el);
+          });
+          if (!reduce) {
+            const ease = 'cubic-bezier(0.22, 1, 0.36, 1)';
+            items.forEach((el) => {
+              const dy = before.get(el).top - el.getBoundingClientRect().top;
+              if (Math.abs(dy) > 1) {
+                el.animate([{ transform: `translateY(${dy}px)` }, { transform: 'translateY(0)' }], { duration: 420, easing: ease });
+              }
+            });
+            groupsWrap.querySelectorAll('.archive-group:first-child .archive-item').forEach((row, i) => {
+              row.animate(
+                [{ opacity: 0.45, transform: 'translateY(10px)' }, { opacity: 1, transform: 'translateY(0)' }],
+                { duration: 340, delay: Math.min(i, 8) * 16, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'backwards' },
+              );
+            });
           }
         }
-      }
-      rafId = requestAnimationFrame(tick);
-    }
-
-    startBtn.addEventListener('click', startGame);
-    restartBtn.addEventListener('click', startGame);
-    soundBtn.addEventListener('click', () => {
-      soundOn = !soundOn;
-      soundBtn.setAttribute('aria-pressed', String(soundOn));
-      soundBtn.textContent = `音效：${soundOn ? '开' : '关'}`;
-    });
-
-    window.addEventListener('lab-tab-change', (e) => {
-      const tab = (e as CustomEvent).detail?.tab;
-      if (tab !== 'game' && running && !pausedByTab) {
-        pausedByTab = true;
-        pauseStart = performance.now();
-      } else if (tab === 'game' && running && pausedByTab) {
-        pausedAccum += performance.now() - pauseStart;
-
-        pausedByTab = false;
-      }
-    });
-
-    buildGrid();
-    (window as unknown as { __farmDebug?: () => unknown }).__farmDebug = () => ({
-      running, pausedByTab, score, combo, harvested, states: cells.map((c) => c.state),
+        const scopePane = groupsWrap.closest('.lab-pane');
+        const paneTopInDoc = scopePane.getBoundingClientRect().top + window.scrollY;
+        const y = groupsWrap.getBoundingClientRect().top + window.scrollY - 140;
+        window.scrollTo({ top: Math.max(paneTopInDoc, y), behavior: reduce ? 'auto' : 'smooth' });
+      });
     });
   })();
+
+  // ================= 3. 特效演示：连点计数 =================
+  (() => {
+    const hitBtn = document.querySelector('[data-cursor-hit]');
+    const countEl = document.querySelector('[data-cursor-count]');
+    const resetBtn = document.querySelector('[data-cursor-reset]');
+    let n = 0;
+    if (hitBtn && countEl) hitBtn.addEventListener('click', () => { n += 1; countEl.textContent = String(n); });
+    if (resetBtn && countEl) resetBtn.addEventListener('click', () => { n = 0; countEl.textContent = '0'; });
+  })();
+
+  // ================= 4. 开始部分演示窗：与正式主页同脚本 =================
+  (() => {
+    const scope = document.querySelector('[data-lab-home-scope]');
+    if (!scope) return;
+    const ctrl = initHeroPoster(scope, heroQuotes);
+    window.addEventListener('lab-tab-change', (e) => {
+      ctrl(e.detail && e.detail.tab === 'home');
+    });
+    document.querySelector('[data-hs-demo-reset]')?.addEventListener('click', () => {
+      scope.scrollTo({ top: 0, behavior: 'auto' });
+    });
+  })();
+
+  // ================= 5. 小狗控制台按钮绑定 =================
+  (() => {
+    function api() { return window.__buddyApi; }
+    document.querySelectorAll('[data-buddy-action]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const a = api();
+        if (!a) return;
+        const act = btn.getAttribute('data-buddy-action');
+        if (act === 'callHome') a.callHome();
+        else if (act === 'throw') a.throwTest('bounce');
+        else if (act === 'edge') a.throwTest('edge');
+        else if (act === 'smash') a.smashOnce();
+        else if (act === 'scramble') a.scrambleOnce();
+        else if (act === 'restore') a.restoreText();
+      });
+    });
+    document.querySelectorAll('[data-buddy-drop-tab]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const tab = btn.getAttribute('data-buddy-drop-tab');
+        // 点按钮时先把小狗藏进指定页签（跨页签埋伏闭环）
+        api()?.dropTab(tab);
+      });
+    });
+    document.querySelectorAll('[data-buddy-zone-drop]').forEach((btn) => {
+      btn.addEventListener('click', () => api()?.dropZone(btn.getAttribute('data-buddy-zone-drop')));
+    });
+    document.querySelectorAll('[data-buddy-zone-enter]').forEach((btn) => {
+      btn.addEventListener('click', () => api()?.enterZone(btn.getAttribute('data-buddy-zone-enter')));
+    });
+    document.querySelectorAll('[data-buddy-drop-path-btn]').forEach((btn) => {
+      btn.addEventListener('click', () => api()?.dropPath(btn.getAttribute('data-buddy-drop-path-btn') || ambushRoomPath));
+    });
+
+    const smashToggle = document.querySelector('[data-buddy-smash-toggle]');
+    let on = false;
+    smashToggle?.addEventListener('click', () => {
+      on = !on;
+      smashToggle.setAttribute('aria-pressed', String(on));
+      smashToggle.textContent = `自动冲撞：${on ? '开' : '关'}`;
+      smashToggle.classList.toggle('btn-primary', on);
+      smashToggle.classList.toggle('btn-ghost', !on);
+      api()?.setSmashMode(on);
+    });
+  })();
+
+  // 异步加载小狗引擎（只在 Lab 页面按需 import，绝不进正式主页首屏）
+  import('../../scripts/buddy.js');
 </script>

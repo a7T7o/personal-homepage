@@ -1,0 +1,72 @@
+---
+import LabLayout from '../../../layouts/LabLayout.astro';
+import Icon from '../../../components/Icon.astro';
+import { href } from '../../../utils/url';
+---
+
+<LabLayout title="隔壁小屋 · 小狗埋伏试验间">
+  <div class="container lab-page" data-buddy-root>
+    <div class="page-topline">
+      <p class="kicker"><span class="kicker-num">Room</span> Cross-page Ambush</p>
+      <a class="arrow-link" href={href('/preview/?tab=buddy')}>回到实验室小狗页 <Icon name="arrow-left" size={14} /></a>
+    </div>
+    <h1 class="page-title">隔壁小屋</h1>
+    <p class="page-sub" style="max-width:74ch;">
+      这是一个真实的独立网址（和实验室主页不是同一个页面），专门用来验证小狗「跨页面跟随」和「页面投放埋伏」：
+    </p>
+
+    <div class="ar-lab-grid">
+      <div class="ar-lab-card">
+        <span class="ar-lab-no">情景 A</span>
+        <h2>你没丢它，自己走进来</h2>
+        <p>
+          如果你在实验室里没把小狗丢掉，只是直接点了「开门去隔壁小屋」走过来——它会记住上一页所在的位置，从上个页面的相对位置跑过来找你，接着跟着你逛这间屋子。
+        </p>
+      </div>
+      <div class="ar-lab-card">
+        <span class="ar-lab-no">情景 B</span>
+        <h2>你先把它丢进了这间屋子</h2>
+        <p>
+          如果你在实验室里点过「丢进隔壁小屋埋伏」（或把小狗拖进隔壁小屋卡片里），当你再推开这个页面的门进来时，阿柴会先躲起来，下一秒猛地蹦出来吓你一跳！
+        </p>
+      </div>
+      <div class="ar-lab-card">
+        <span class="ar-lab-no">情景 C</span>
+        <h2>把它再丢去另一个真实页面</h2>
+        <p>
+          在实验室「开始部分」页签里也可以把它丢进这里。反过来，现在就可以把它丢回实验室的「小游戏」页签，你点右上角返回时它就会在那儿等你。
+        </p>
+        <div style="margin-top:16px; display:flex; gap:10px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-ghost btn-sm" data-ar-drop-lab>把它丢进实验室「小游戏」页签埋伏</button>
+          <button type="button" class="btn btn-primary btn-sm" data-ar-go-lab>
+            带着小狗回实验室 <Icon name="arrow-right" size={14} />
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</LabLayout>
+
+<style>
+  .lab-page { padding-top: 48px; padding-bottom: 80px; }
+  .page-topline { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .arrow-link { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; }
+  .page-title { margin-top: 14px; }
+  .ar-lab-grid { margin-top: 32px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+  .ar-lab-card { padding: 24px; border: 1px solid var(--line-2); border-radius: 16px; background: rgba(18, 21, 26, 0.75); }
+  .ar-lab-no { font-family: var(--font-mono); font-size: 12px; color: var(--accent); }
+  .ar-lab-card h2 { margin-top: 10px; font-size: 20px; color: var(--ink); }
+  .ar-lab-card p { margin-top: 10px; font-size: 14px; color: var(--ink-3); line-height: 1.85; }
+  @media (max-width: 960px) { .ar-lab-grid { grid-template-columns: 1fr; } }
+</style>
+
+<script>
+  import '../../../scripts/buddy.js';
+  document.querySelector('[data-ar-drop-lab]')?.addEventListener('click', () => {
+    window.__buddyApi?.dropTab('buddy');
+  });
+  document.querySelector('[data-ar-go-lab]')?.addEventListener('click', () => {
+    // 如果小狗正埋伏在实验室 buddy 页签，点「带着小狗回实验室」会直接去触发它的埋伏惊喜
+    window.location.href = '/personal-homepage/preview/?tab=buddy';
+  });
+</script>

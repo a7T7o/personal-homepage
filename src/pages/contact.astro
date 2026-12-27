@@ -26,7 +26,7 @@ import { href } from '../utils/url';
       </header>
 
       <div class="contact-cards">
-        <a class="contact-card is-wide" href={`mailto:${SITE.email}`}>
+        <a class="contact-card" href={`mailto:${SITE.email}`}>
           <span class="contact-card-label">邮箱 · 优先</span>
           <span class="contact-card-value">
             {SITE.email}
@@ -52,9 +52,9 @@ import { href } from '../utils/url';
           <span class="contact-card-note">个人作品集项目的源码、试玩包与演示视频都挂在这里。</span>
         </a>
 
-        <div class="contact-portfolio is-wide">
+        <div class="contact-portfolio">
           <span class="contact-card-label">个人作品集与项目内容</span>
-          <p class="contact-portfolio-desc">六个独立设计与开发的项目，包含实机演示视频、网页直接试玩、真实画面与设计说明。</p>
+          <p class="contact-portfolio-desc">六个独立设计与开发的项目，包含实机演示视频、网页直接试玩、真实画面与设计说明。点击下方任一入口直接进入：</p>
           <div class="contact-quick-links">
             <a class="btn btn-primary" href={href('/works/')}>作品 <Icon name="arrow-right" size={15} /></a>
             <a class="btn btn-ghost" href={href('/games/')}>游戏经历 <Icon name="arrow-right" size={15} /></a>
@@ -66,11 +66,16 @@ import { href } from '../utils/url';
     </div>
   </div>
 <style is:global>
+  .contact-cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
   .contact-portfolio {
-    padding: 26px 28px;
+    grid-column: 1 / -1;
+    margin-top: 6px;
+    padding: 26px 28px 28px;
     border: 1px solid var(--line-2);
-    border-radius: var(--r-md);
-    background: rgba(241, 239, 233, 0.02);
+    border-radius: var(--r-lg);
+    background: rgba(20, 23, 27, 0.55);
     display: flex;
     flex-direction: column;
     gap: 12px;
@@ -81,10 +86,27 @@ import { href } from '../utils/url';
     line-height: 1.8;
   }
   .contact-quick-links {
-    margin-top: 6px;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
+    margin-top: 8px;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .contact-quick-links .btn {
+    width: 100%;
+    min-height: 52px;
+    justify-content: center;
+    font-size: 15.5px;
+  }
+  @media (max-width: 1100px) {
+    .contact-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .contact-cards > .contact-card:first-child { grid-column: 1 / -1; }
+  }
+  @media (max-width: 760px) {
+    .contact-cards { grid-template-columns: 1fr; }
+    .contact-cards > .contact-card:first-child { grid-column: auto; }
+    .contact-portfolio { padding: 20px; }
+    .contact-quick-links { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .contact-quick-links .btn { font-size: 14.5px; min-height: 48px; }
   }
 </style>
 </Base>
