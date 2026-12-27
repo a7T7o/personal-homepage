@@ -311,11 +311,11 @@ import { href } from '../../../utils/url';
         <button type="button" class="btn btn-ghost btn-sm" data-resume-view-back>返回文字版</button>
       </div>
       <figure class="rl-pdf-page">
-        <img src={href('/files/previews/resume/li-jingtao-resume/01.webp')} alt="李京涛简历第 1 页" width="1100" height="1554" loading="eager" />
+        <img src={href('/files/previews/resume/li-jingtao-resume/01-lq.webp')} data-hq-src={href('/files/previews/resume/li-jingtao-resume/01.webp')} alt="李京涛简历第 1 页" width="1100" height="1554" loading="eager" decoding="async" />
         <figcaption>第 1 页 / 共 2 页</figcaption>
       </figure>
       <figure class="rl-pdf-page">
-        <img src={href('/files/previews/resume/li-jingtao-resume/02.webp')} alt="李京涛简历第 2 页" width="1100" height="1554" loading="eager" />
+        <img src={href('/files/previews/resume/li-jingtao-resume/02-lq.webp')} data-hq-src={href('/files/previews/resume/li-jingtao-resume/02.webp')} alt="李京涛简历第 2 页" width="1100" height="1554" loading="eager" decoding="async" />
         <figcaption>第 2 页 / 共 2 页</figcaption>
       </figure>
   </section>
@@ -589,27 +589,33 @@ import { href } from '../../../utils/url';
     toggleBtn?.addEventListener('click', () => setView(!showingPdf));
     backBtn?.addEventListener('click', () => setView(false));
 
-    // 预加载「预览简历」的高清原图：进入页面后浏览器空闲时提前拉取并解码，点按钮瞬间切换不阻塞
-    const preloadPdfPages = async () => {
-      const imgs = Array.from(pdfWrap ? pdfWrap.querySelectorAll('img') : []);
-      await Promise.all(imgs.map((img) => new Promise<void>((resolve) => {
-        const el = img as HTMLImageElement;
-        if (el.complete && el.naturalWidth > 0) {
-          if (el.decode) el.decode().then(() => resolve(), () => resolve());
-          else resolve();
-          return;
+    // 立即并发预取高清原图（不等空闲回调），同时低清占位图本地秒显：点击「预览简历」永远 0ms 有图可看
+    let hqPreloadStarted = false;
+    const preloadPdfPages = () => {
+      if (hqPreloadStarted) return;
+      hqPreloadStarted = true;
+      const imgs = Array.from(pdfWrap ? pdfWrap.querySelectorAll<HTMLImageElement>('img[data-hq-src]') : []);
+      imgs.forEach(async (img) => {
+        const hq = img.dataset.hqSrc || '';
+        if (!hq) return;
+        try {
+          const resp = await fetch(hq, { cache: 'force-cache' });
+          if (!resp.ok) return;
+          const blob = await resp.blob();
+          const objUrl = URL.createObjectURL(blob);
+          const hi = new Image();
+          hi.onload = () => {
+            // 高清完全解码可用后再替换 src，无感替换低清占位图，不闪白
+            img.src = objUrl;
+          };
+          hi.src = objUrl;
+        } catch {
+          // 网络慢时低清占位图已在显示，不打断用户阅读
         }
-        const loader = new Image();
-        loader.decoding = 'async';
-        loader.onload = () => { resolve(); };
-        loader.onerror = () => resolve();
-        loader.src = el.currentSrc || el.src;
-      })));
+      });
     };
-    const ric = (window as unknown as { requestIdleCallback?: (cb: () => void) => void }).requestIdleCallback;
-    if (ric) ric(() => { preloadPdfPages(); });
-    else window.setTimeout(() => { preloadPdfPages(); }, 350);
-    // 鼠标悬停到预览按钮也立即触发兜底预加载
+    // 进页面立即启动预取（不用等 requestIdleCallback），悬停按钮时也已就绪或正在快速下载
+    preloadPdfPages();
     toggleBtn?.addEventListener('pointerenter', () => { preloadPdfPages(); }, { passive: true });
 
     // 左侧 side-nav 当前章节高亮（与全站其它页一致）
