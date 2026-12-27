@@ -12,8 +12,8 @@ interface Props {
 const { items } = Astro.props;
 ---
 
-<nav class="page-toc" aria-label="当前页章节" data-page-toc>
-  <span class="toc-cap" aria-hidden="true">目录</span>
+<nav class="side-nav page-toc" aria-label="当前页章节" data-page-toc>
+  <span class="toc-cap">目录</span>
   <div class="toc-list">
     {
       items.map((item, i) => (
@@ -24,8 +24,7 @@ const { items } = Astro.props;
           data-title={item.label}
           aria-current={i === 0 ? 'location' : undefined}
         >
-          <span class="toc-num">{item.num}</span>
-          <span class="toc-name">{item.label}</span>
+          <span class="toc-text"><i class="toc-num">{item.num}</i>{item.label}</span>
         </a>
       ))
     }
@@ -51,6 +50,7 @@ const { items } = Astro.props;
       sections.forEach((entry, i) => {
         const on = i === index;
         entry.link.classList.toggle('is-active', on);
+        entry.link.classList.toggle('is-current', on);
         if (on) entry.link.setAttribute('aria-current', 'location');
         else entry.link.removeAttribute('aria-current');
       });
@@ -59,12 +59,11 @@ const { items } = Astro.props;
     function update() {
       ticking = false;
       if (!sections.length) return;
-      const marker = window.scrollY + window.innerHeight * 0.34;
       let index = 0;
       sections.forEach((entry, i) => {
         const el = entry.el as HTMLElement;
-        const top = el.getBoundingClientRect().top + window.scrollY;
-        if (top <= marker) index = i;
+        const top = el.getBoundingClientRect().top;
+        if (top <= 210) index = i;
       });
       const doc = document.documentElement;
       if (window.innerHeight + window.scrollY >= doc.scrollHeight - 4) {

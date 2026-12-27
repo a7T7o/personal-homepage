@@ -17,11 +17,12 @@ import { href } from '../../../utils/url';
     </p>
 
     <div class="pv-note-card">
-      <strong>请依次体验下面 4 个动作：</strong><br />
-      ① <strong>空白处移动与按住</strong>：移到空白处 → 26px 绿色小方框跟随；按住左键 → 收紧并变白（代表空白处点了没反应），松开弹回小绿框。<br />
-      ② <strong>可点击按钮（右侧绿色区）</strong>：滑上去 → 四角框平滑张开包住按钮并弹出深色提示标签；按住 → 保持绿色（代表点击有效）；<strong>松开</strong> → 外扩虚线环 + 四角弹开 + 细小微光粒向外释放（约 0.2 秒），同时<strong>按钮动作立刻执行、零延迟</strong>。<br />
-      ③ <strong>不可点击的段落文字（左侧灰色区）</strong>：滑上去 → 小方框也会贴合文字块，但不弹假预览标签；按住 → 变白色（不可点击），松手没有释放动效、不会跳转。<br />
-      ④ <strong>整张卡片吸附</strong>：把鼠标放在作品卡片的图片上（避开按钮）→ 直接框住整张卡片，标签显示作品名。
+      <strong>本页是「新光标时序实验版」（正式页暂保持线上稳态，确认后再同步）：</strong><br />
+      ① <strong>松手先瓦解、播完再跳转</strong>：点右侧「去看精选项目」或任何站内跳转链接，框先向外瓦解约 0.38 秒、再跳走（外链新标签立即打开、当前页播瓦解，避免被浏览器拦截）。<br />
+      ② <strong>瓦解久一点、绿框回来快一点</strong>：散开过程约 380ms，后段用约 170ms 快速收回到围绕鼠标的 26px 绿小框。<br />
+      ③ <strong>独立的「✓」徽章</strong>：按住可点击目标时，框的<strong>左前侧出现一个独立绿底「✓」小方块</strong>（不再挂在文字尾巴上），提示「松手即将跳转」。<br />
+      ④ <strong>长按 + 拖动不触发跳转</strong>：按住按钮/链接后<strong>拖动鼠标超过 9px</strong>（或长按选文字拖动），按压态立即取消、松手<strong>不播瓦解、不跳转</strong>；原地长按再松手才跳转。<br />
+      ⑤ <strong>图片也能点</strong>：点击右侧两张作品封面图（非按钮区）会直接<strong>弹出高清大图</strong>，也可以去点正文里的图片试试。
     </div>
 
     <div class="cl-stage">
@@ -44,14 +45,14 @@ import { href } from '../../../utils/url';
         <div class="cl-panel-tag is-green">可点击对象</div>
         <h2 id="cl-act-h">按钮与链接 · 按住变绿、松开释放</h2>
         <div class="cl-btn-row">
-          <button type="button" class="btn btn-primary cl-btn" data-cl-btn="播放演示">
-            <Icon name="play" size={16} /> 播放演示（立即响应）
+          <button type="button" class="btn btn-primary cl-btn" data-cl-btn="原地播放演示">
+            <Icon name="play" size={16} /> 播放演示（原地播放）
           </button>
-          <button type="button" class="btn btn-ghost cl-btn" data-cl-btn="筛选项目">
-            筛选项目（立即响应）
+          <button type="button" class="btn btn-ghost cl-btn" data-cl-btn="原地筛选">
+            筛选项目（原地点击）
           </button>
           <a class="btn btn-ghost cl-btn" href={href('/#work')}>
-            去看精选项目（零延迟跳转） <Icon name="arrow-right" size={15} />
+            去看精选项目（瓦解后跳转） <Icon name="arrow-right" size={15} />
           </a>
           <a class="btn btn-ghost cl-btn" href="https://github.com/a7T7o" target="_blank" rel="noopener">
             打开 GitHub <Icon name="arrow-up-right" size={14} />
@@ -229,4 +230,36 @@ import { href } from '../../../utils/url';
       }
     }, { passive: true });
   </script>
+  <section class="container cl-extra-sec">
+    <div class="cl-extra-card">
+      <div>
+        <h2>图片点击预览与拖动框选测试区</h2>
+        <p>下面这张实机截图不在链接里：鼠标滑上去会框出「查看大图」，单击弹出高清原图；也可以在上面长按拖动试试（纯图片不会触发跳转）。</p>
+      </div>
+      <img
+        src={href('/media/cat-hero/01.webp')}
+        alt="Sunset 实机画面演示"
+        loading="lazy"
+        
+      />
+    </div>
+  </section>
 </PreviewLayout>
+
+<style is:global>
+  .cl-extra-sec { margin-top: 24px; padding-bottom: 56px; }
+  .cl-extra-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 260px;
+    gap: 24px;
+    align-items: center;
+    padding: 22px 24px;
+    border: 1px solid var(--line-2);
+    border-radius: 14px;
+    background: rgba(20, 23, 27, 0.6);
+  }
+  .cl-extra-card h2 { font-size: 20px; margin-bottom: 8px; }
+  .cl-extra-card p { font-size: 14.5px; line-height: 1.85; color: var(--ink-2); }
+  .cl-extra-card img { width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--line-2); }
+  @media (max-width: 768px) { .cl-extra-card { grid-template-columns: 1fr; } }
+</style>

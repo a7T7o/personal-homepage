@@ -99,6 +99,25 @@ if (tc) {
   let vw = window.innerWidth;
   let vh = window.innerHeight;
 
+  // 仅在光标专项实验页开启新时序实验；正式页保持稳态（不延迟跳转、不改变链接行为）
+  const LAB = window.location.pathname.includes('/preview/cursor-lab');
+  const DRAG_THRESHOLD = 9;
+  let downStart = null;
+  let movedAway = false;
+  let suppressClickUntil = 0;
+  let pendingTimers = new Set();
+
+  // 独立前置勾徽章：挂在取景框内部左上角（与文字标签彻底分开，不挤条目内容）
+  let inlineCheckEl = null;
+  if (LAB) {
+    inlineCheckEl = document.createElement('span');
+    inlineCheckEl.className = 'cur-inline-check';
+    inlineCheckEl.textContent = '✓';
+    inlineCheckEl.hidden = true;
+    tc.appendChild(inlineCheckEl);
+    document.documentElement.classList.add('cur-lab-mode');
+  }
+
   // 释放态状态：框体本身在 210ms 内向外弹性舒展再收回
   let burstOrigin = null;
   let burstUntil = 0;
@@ -171,6 +190,15 @@ if (tc) {
       };
     }
 
+    // 3.5) 图片也可点：非链接按钮内的正文图片 → 框图片并支持放大预览
+    const img = under instanceof HTMLImageElement ? under : under.closest('img');
+    if (img instanceof HTMLImageElement && !isHiddenOrDisabled(img)) {
+      const r = img.getBoundingClientRect();
+      if (r.width >= 80 && r.height >= 50 && !img.closest('a, button') && !img.closest('[data-pdf-open]') && !img.classList.contains('pdf-page-lq')) {
+        return { el: img, mode: 'box', label: '查看大图', icon: '↗', pad: 6, nav: false };
+      }
+    }
+
     // 4) 不可点击正文/标题：也贴合，但不弹“可点击”标签
     const para = under.closest('p, li, h1, h2, h3, h4, dd, dt');
     if (para instanceof HTMLElement && !isHiddenOrDisabled(para) && !para.closest(LIGHT_SELECTOR)) {
@@ -203,13 +231,18 @@ if (tc) {
 
   function computeGoal(now) {
     if (now < burstUntil && burstOrigin) {
-      const prog = Math.min(1, Math.max(0, 1 - (burstUntil - now) / 210));
-      const grow = 16 * Math.sin(Math.PI * prog);
+      const dur = LAB ? 380 : 210;
+      const prog = Math.min(1, Math.max(0, 1 - (burstUntil - now) / dur));
+      // 前 55% 瓦解外扩，后 45% 快速收回绿框
+      const env = prog < 0.55 ? Math.sin((prog / 0.55) * (Math.PI / 2)) : Math.cos(((prog - 0.55) / 0.45) * (Math.PI / 2));
+      const grow = (LAB ? 26 : 16) * env;
+      const baseW = LAB ? Math.min(burstOrigin.w, 64) : burstOrigin.w;
+      const baseH = LAB ? Math.min(burstOrigin.h, 64) : burstOrigin.h;
       return {
-        x: burstOrigin.x - grow,
-        y: burstOrigin.y - grow,
-        w: burstOrigin.w + grow * 2,
-        h: burstOrigin.h + grow * 2,
+        x: burstOrigin.x + (burstOrigin.w - baseW) / 2 - grow,
+        y: burstOrigin.y + (burstOrigin.h - baseH) / 2 - grow,
+        w: baseW + grow * 2,
+        h: baseH + grow * 2,
       };
     }
     const t = down ? downTarget : target;
@@ -245,7 +278,8 @@ if (tc) {
 
     const goal = computeGoal(now);
     if (!geom) geom = { ...goal };
-    const k = reducedMotion.matches ? 1 : 1 - Math.exp(-28 * dt);
+    const rate = LAB && now < burstUntil && burstOrigin ? 40 : 28;
+    const k = reducedMotion.matches ? 1 : 1 - Math.exp(-rate * dt);
     for (const p of ['x', 'y', 'w', 'h']) {
       geom[p] += (goal[p] - geom[p]) * k;
       if (Math.abs(goal[p] - geom[p]) < 0.08) geom[p] = goal[p];
@@ -276,9 +310,18 @@ if (tc) {
     // 标签：只在可点击目标上显示，按住时显示「文字 ✓」
     const activeT = down ? downTarget : target;
     const isActionT = activeT && (activeT.mode === 'box' || activeT.mode === 'card');
+    if (inlineCheckEl) {
+      const showCheck = Boolean(LAB && down && isActionT && !activeT.nav);
+      inlineCheckEl.hidden = !showCheck;
+      if (showCheck) {
+        inlineCheckEl.style.transform = `translate3d(${(x0 + 4).toFixed(1)}px, ${(y0 + 4).toFixed(1)}px, 0)`;
+      }
+    }
     const showLabel = Boolean(isActionT && activeT.label && !activeT.nav && now >= burstUntil);
     if (showLabel && labelEl && labelText && labelIcon) {
-      const text = down && activeT.mode !== 'text' ? `${activeT.label} ✓` : activeT.label;
+      const text = down && activeT.mode !== 'text'
+        ? (LAB ? '松手即将跳转' : `${activeT.label} ✓`)
+        : activeT.label;
       if (labelText.textContent !== text) labelText.textContent = text;
       if (labelIcon.textContent !== activeT.icon) labelIcon.textContent = activeT.icon;
       labelEl.classList.remove('is-muted');
@@ -332,13 +375,14 @@ if (tc) {
     if (!reducedMotion.matches) {
       // 1) 框体本身弹性舒展回落
       burstOrigin = { x: r.left - 5, y: r.top - 5, w: r.width + 10, h: r.height + 10 };
-      burstUntil = now + 210;
+      const burstDur = LAB ? 380 : 210;
+      burstUntil = now + burstDur;
       tc.classList.add('is-releasing');
       window.setTimeout(() => {
         tc.classList.remove('is-releasing');
         burstOrigin = null;
         wake();
-      }, 215);
+      }, burstDur + 5);
 
       // 2) 外扩虚线环
       const ring = document.createElement('div');
@@ -371,9 +415,9 @@ if (tc) {
         elc.animate(
           [
             { transform: `translate(${c.x}px, ${c.y}px) rotate(0deg)`, opacity: 1 },
-            { transform: `translate(${c.x + c.dx}px, ${c.y + c.dy}px) rotate(${c.dx > 0 ? 28 : -28}deg)`, opacity: 0 },
+            { transform: `translate(${c.x + c.dx * (LAB ? 1.35 : 1)}px, ${c.y + c.dy * (LAB ? 1.35 : 1)}px) rotate(${c.dx > 0 ? (LAB ? 44 : 28) : (LAB ? -44 : -28)}deg)`, opacity: 0 },
           ],
-          { duration: 230, easing: 'cubic-bezier(0.16, 1, 0.3, 1)', fill: 'forwards' },
+          { duration: LAB ? 380 : 230, easing: 'cubic-bezier(0.16, 1, 0.3, 1)', fill: 'forwards' },
         ).onfinish = () => elc.remove();
       });
 
@@ -394,7 +438,7 @@ if (tc) {
             { transform: `translate(${sx}px, ${sy}px) scale(1)`, opacity: 0.95 },
             { transform: `translate(${sx + Math.cos(a) * dist}px, ${sy + Math.sin(a) * dist}px) scale(0.3)`, opacity: 0 },
           ],
-          { duration: 210 + (i % 3) * 20, easing: 'cubic-bezier(0.16, 1, 0.3, 1)', fill: 'forwards' },
+          { duration: (LAB ? 360 : 210) + (i % 3) * 20, easing: 'cubic-bezier(0.16, 1, 0.3, 1)', fill: 'forwards' },
         ).onfinish = () => bit.remove();
       }
     }
@@ -415,7 +459,20 @@ if (tc) {
     const wasInside = inside;
     inside = true;
     if (!wasInside) geom = null;
-    target = findTarget(document.elementFromPoint(px, py));
+    if (down && downStart && LAB) {
+      const dist = Math.hypot(px - downStart.x, py - downStart.y);
+      if (dist > DRAG_THRESHOLD) {
+        movedAway = true;
+        down = false;
+        downTarget = null;
+      }
+    }
+    if (down && !movedAway) {
+      // 按住期间保持按下的目标不跳动（拖动到一半也不会跳到别的目标上）
+      target = findTarget(document.elementFromPoint(px, py));
+    } else {
+      target = findTarget(document.elementFromPoint(px, py));
+    }
     applyStateClasses();
     syncDialogMount();
     wake();
@@ -430,6 +487,8 @@ if (tc) {
       geom = null;
     }
     down = true;
+    movedAway = false;
+    downStart = { x: px, y: py };
     target = findTarget(document.elementFromPoint(px, py));
     downTarget = target;
     applyStateClasses();
@@ -439,10 +498,16 @@ if (tc) {
 
   window.addEventListener('pointerup', (e) => {
     if (e.pointerType === 'touch') return;
-    const releasedOn = downTarget;
-    const wasDown = down;
+    const releasedOn = movedAway ? null : downTarget;
+    const wasDown = down && !movedAway;
+    const wasDrag = movedAway;
     down = false;
     downTarget = null;
+    movedAway = false;
+    downStart = null;
+    if (wasDrag) {
+      suppressClickUntil = performance.now() + 350;
+    }
     if (inside) {
       px = e.clientX;
       py = e.clientY;
@@ -462,7 +527,76 @@ if (tc) {
     }
   }, { passive: true });
 
-  // 绝不拦截 click：跳转、弹窗、下载全部原生立即执行
+  // LAB 模式：拖动后的松手拦截误触 click；图片点击放大预览；站内链接等瓦解播完再跳
+  if (LAB) {
+    // capture 阶段拦截拖动导致的误触 click
+    document.addEventListener('click', (e) => {
+      if (performance.now() < suppressClickUntil) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        e.stopPropagation();
+        suppressClickUntil = 0;
+        return;
+      }
+    }, true);
+
+    // 图片放大预览（非链接图片，任何 pointerup 在 LAB 已触发 spawnBurst；这里打开大图）
+    document.addEventListener('click', (e) => {
+      const targetEl = e.target;
+      if (!(targetEl instanceof HTMLImageElement)) return;
+      if (targetEl.closest('a, button') || targetEl.closest('[data-cur-skip], dialog')) return;
+      if (targetEl.naturalWidth < 80 || targetEl.getBoundingClientRect().height < 50) return;
+      e.preventDefault();
+      showImageViewer(targetEl);
+    });
+
+    // 站内普通链接：等瓦解特效播完再跳转（仅对非锚点、非同页、非下载、非新标签链接）
+    document.addEventListener('click', (e) => {
+      if (e.defaultPrevented) return;
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+      const targetEl = e.target;
+      if (!(targetEl instanceof Element)) return;
+      const a = targetEl.closest('a[href]');
+      if (!(a instanceof HTMLAnchorElement)) return;
+      if (a.hasAttribute('download') || a.hasAttribute('data-video-open') || a.hasAttribute('data-pdf-open')) return;
+      if (a.target === '_blank') return; // 外链新标签立即打开，当前页同步播瓦解，绝不卡弹窗拦截
+      if (a.origin !== window.location.origin) return;
+      const rawHref = a.getAttribute('href') || '';
+      if (!rawHref || rawHref.startsWith('#') || rawHref.startsWith('javascript:') || rawHref.startsWith('mailto:') || rawHref.startsWith('tel:')) return;
+      // 同页 hash 链接（如 #hs-work）也保持即时滚动，不拦
+      const targetUrl = new URL(a.href);
+      if (targetUrl.pathname === window.location.pathname && targetUrl.hash) return;
+
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      const hrefTo = a.href;
+      const t = window.setTimeout(() => {
+        pendingTimers.delete(t);
+        window.location.assign(hrefTo);
+      }, 355); // 略早于 380ms 尾帧触发，保证跳转平滑衔接
+      pendingTimers.add(t);
+    }, true);
+  }
+
+  function showImageViewer(srcImg) {
+    const dlg = document.createElement('dialog');
+    dlg.className = 'cur-img-viewer';
+    const big = document.createElement('img');
+    big.src = srcImg.currentSrc || srcImg.src;
+    big.alt = srcImg.alt || '';
+    const closeBtn = document.createElement('button');
+    closeBtn.type = 'button';
+    closeBtn.className = 'btn btn-primary';
+    closeBtn.textContent = '关闭大图';
+    closeBtn.addEventListener('click', () => dlg.close());
+    dlg.append(big, closeBtn);
+    dlg.addEventListener('click', (ev) => { if (ev.target === dlg) dlg.close(); });
+    dlg.addEventListener('close', () => dlg.remove());
+    document.body.appendChild(dlg);
+    dlg.showModal();
+  }
+
+  // 正式页绝不拦截 click：跳转、弹窗、下载全部原生立即执行
   document.addEventListener('mouseout', (e) => {
     if (!e.relatedTarget) hideTc();
   }, { passive: true });

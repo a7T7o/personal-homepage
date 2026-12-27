@@ -3,6 +3,7 @@ import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
 import ReturnHome from '../components/ReturnHome.astro';
 import { SITE } from '../data/site';
+import { GAME_GENRE_COUNT, GAME_TOTAL_TITLES } from '../data/games';
 import { href } from '../utils/url';
 ---
 
@@ -136,7 +137,7 @@ import { href } from '../utils/url';
         </ul>
         <div class="rl-more-link">
           <a class="arrow-link" href={href('/games/')}>
-            查看 13 个品类、49 款详细时长与理解的完整游戏经历 <Icon name="arrow-up-right" size={15} />
+            查看 {GAME_GENRE_COUNT} 个品类、{GAME_TOTAL_TITLES} 款详细时长与理解的完整游戏经历 <Icon name="arrow-up-right" size={15} />
           </a>
         </div>
       </section>
@@ -146,106 +147,118 @@ import { href } from '../utils/url';
         <h2 class="rl-h2">个人作品项目</h2>
 
         <div class="rl-proj">
-          <div class="rl-head-line">
-            <h3 class="rl-h3">
-              <a class="rl-proj-link" href={href('/work/xunshengzhe/')}>
-                循声者 <Icon name="arrow-up-right" size={17} />
-              </a>
-              <span class="rl-sub-inline">UE5.8 第三人称战斗探索解谜</span>
-            </h3>
+          <div class="rl-head-line rl-proj-headline">
+            <div class="rl-head-main">
+              <h3 class="rl-h3"><span class="rl-title-text">循声者</span> <span class="rl-sub-inline">UE5.8 第三人称战斗探索解谜</span></h3>
+              <div class="rl-head-cta">
+                <a class="btn btn-primary rl-proj-jump" href={href('/work/xunshengzhe/')}>查看详情</a>
+
+              </div>
+            </div>
             <span class="rl-date">2026.11 – 2026.12</span>
           </div>
           <p class="rl-p"><strong>项目简介：</strong>参考《最后生还者》系列，学习其怪物设计、关卡动线等内容，加入新的战斗与解密手段并完成 Demo。</p>
           <ul class="rl-ul">
-            <li><strong>核心玩法：</strong>玩家观察场景，规划波的发射、转接与命中路线，借场景道具或怪物来接力，解开机关、打通前路。</li>
-            <li><strong>游戏设计：</strong>以场景观察与战前规划设计关卡，串联教学、解谜、战斗与任务剧情。</li>
+            <li><strong>【核心玩法】</strong> 玩家观察场景，规划波的发射、转接与命中路线，借场景道具或怪物来接力，解开机关、打通前路。</li>
           </ul>
-          <ul class="rl-sub-ul">
-            <li><strong>策略循环</strong>：先观察距离、遮挡与目标状态，再规划并预览传波路线，发波验证后按反馈调整站位或接力点。</li>
-            <li><strong>能力复用</strong>：逐步加入新规则、组合已学规则，让玩家迁移已有经验反复验证，完成机关解密、破障与应对敌人。</li>
-            <li><strong>怪物巧用</strong>：视觉敌人追踪冲撞、听声敌人巡逻扑击，玩家可选择多种手段利用或者击败敌人完成解密。</li>
-            <li><strong>跨区机关与动线</strong>：传递波联动水位、浮筏与供电状态；按剧情目标编排区域开放，结合 POI 地标与 Sequencer 镜头引导探索。</li>
-          </ul>
-          <p class="rl-p"><strong>设计验证与技术落地：</strong>手绘地图推进至白盒搭建；用 Blender 脚本生成地形与机关，经 FBX 导入 UE5.8 自动组装。</p>
-          <div class="rl-proj-cta">
-            <a class="btn btn-primary rl-proj-jump" href={href('/work/xunshengzhe/')}>
-              查看详情 <Icon name="arrow-right" size={15} />
-            </a>
-          </div>
+          <p class="rl-p rl-cat-line"><strong>【游戏设计】</strong>参考《最后生还者》系列，以场景观察与战前规划设计关卡，串联教学、解谜、战斗与任务和剧情。</p>
+          <ul class="rl-sub-ul rl-cat-sub"><li><strong>策略循环：</strong>先观察距离、遮挡与目标状态，再规划并预览传波路线，接着发波验证后按反馈调整站位或接力点。</li>
+                <li><strong>能力复用：</strong>逐步加入新规则、组合已学规则，让玩家迁移已有经验反复验证，完成机关解密、破障与应对敌人。</li>
+                <li><strong>怪物巧用：</strong>视觉敌人追踪冲撞，听声敌人巡逻扑击；玩家可选择多种手段，利用或者击败敌人完成解密。</li>
+                <li><strong>动线与引导：</strong>按剧情目标编排区域开放与探索动线，结合 POI 地标、Sequencer 镜头展示，引导观察和探索。</li>
+                <li><strong>跨区机关：</strong>以传递波联动各区机关，让玩家根据水位、浮筏与供电状态推演一处操作如何改变远端通路。</li>
+                <li><strong>任务与剧情：</strong>由末班车失联引出求援，沿断桥绕湖、井底探索、断崖追查线索，并亲手发出信号完成求救结局。</li>
+              </ul>
+          <p class="rl-p"><strong>【设计验证】</strong>由手绘地图、场景描述推进至白盒搭建，递进设计与验证区域目标、玩家动线与跨区机关解法。</p>
+          <p class="rl-p"><strong>【技术落地】</strong>搭建支持场景与机制并行管线，用 Blender 脚本生成地形与机关，经 FBX 导入 UE5.8 自动组装。</p>
         </div>
 
         <div class="rl-proj">
-          <div class="rl-head-line">
-            <h3 class="rl-h3">
-              <a class="rl-proj-link" href={href('/work/quanyuanneigui/')}>
-                全员内鬼 <Icon name="arrow-up-right" size={17} />
-              </a>
-              <span class="rl-sub-inline">UE5.8 第三人称办公室潜入剧情</span>
-            </h3>
+          <div class="rl-head-line rl-proj-headline">
+            <div class="rl-head-main">
+              <h3 class="rl-h3"><span class="rl-title-text">全员内鬼</span> <span class="rl-sub-inline">UE5.8 第三人称办公室潜入剧情</span></h3>
+              <div class="rl-head-cta">
+                <a class="btn btn-primary rl-proj-jump" href={href('/work/quanyuanneigui/')}>查看详情</a>
+
+              </div>
+            </div>
             <span class="rl-date">2026.11 – 2026.12</span>
           </div>
           <p class="rl-p"><strong>项目简介：</strong>借鉴《天国拯救》的自由与剧情穿插节奏、目击质问设计，结合办公室工作与秘密委托构建可玩 Demo。</p>
           <ul class="rl-ul">
-            <li><strong>核心玩法：</strong>玩家以策划工作掩护秘密委托，通过聊天与企微通讯，引导或利用同事完成任务、应对目击与质问。</li>
-            <li><strong>任务与关卡：</strong>交接、催稿、会议等正常工作与秘密委托相互打断，在危机与喘息间形成紧张起伏；复用同一层办公楼，随任务、信息与人物关系变化更新目标和风险。</li>
-            <li><strong>NPC 设计：</strong>按剧情阶段编排日程，通过交付工作产出或企微支开、引导同事；按人物位置、视线与遮挡设计目击条件，参考《天国拯救》按目击事实设计回应分支。</li>
-            <li><strong>原型与工程：</strong>HTML 全量交互原型 + 日程编排器辅助验证；UE5.8 C++ + Slate 搭建界面、JSON 驱动剧情条件与分支。</li>
+            <li><strong>【核心玩法】</strong> 玩家以策划工作掩护秘密委托，通过聊天与企微通讯，引导或利用同事完成任务、应对目击与质问。</li>
           </ul>
-          <div class="rl-proj-cta">
-            <a class="btn btn-primary rl-proj-jump" href={href('/work/quanyuanneigui/')}>
-              查看详情 <Icon name="arrow-right" size={15} />
-            </a>
-          </div>
+          <p class="rl-p rl-cat-line"><strong>【剧情与关卡设计】</strong>以梦境办公室为舞台，交织工作信息差、秘密委托与身份危机，完成传递、调查和潜入决策。</p>
+          <ul class="rl-sub-ul rl-cat-sub"><li><strong>剧情设定：</strong>疲惫策划加班入梦，从代人传话卷入身份被冒用的危机，最终由物件线索辨认委托者。</li>
+                <li><strong>任务节奏：</strong>让交接、催稿、会议等正常工作与秘密委托相互打断，在危机与喘息之间形成紧张起伏。</li>
+                <li><strong>关卡设计：</strong>复用同一层办公楼的工位、走廊和会议区，随任务、信息与人物关系变化更新目标和风险。</li>
+                <li><strong>失败反馈：</strong>按超时、目击等失败原因提供针对性提示与重试方向，帮助玩家看懂问题、调整下一步。</li>
+              </ul>
+          <p class="rl-p rl-cat-line"><strong>【NPC 设计】</strong>为策划组及跨岗位同事设计各自的职务背景、关系与个人事务。</p>
+          <ul class="rl-sub-ul rl-cat-sub"><li><strong>日程与交互：</strong>按剧情阶段编排工作、会议、离席与回座，玩家通过交付工作产出或企微，支开或引导关键同事。</li>
+                <li><strong>目击与质问：</strong>依据人物位置、视线与遮挡安排发现条件，借座、取物等秘密行动可能引来质问或报告。</li>
+                <li><strong>聊天与回应系统：</strong>参考《天国拯救》按目击事实设计回应分支，将获取信息、解释脱身或反击与任务风险相连。</li>
+              </ul>
+          <p class="rl-p"><strong>【原型验证】</strong>以 HTML 制作手机/电脑全量交互原型，并设计日程编排器，辅助验证消息流程与 NPC 行动安排。</p>
+          <p class="rl-p"><strong>【工程实现】</strong>以 UE5.8 C++ 实现交互与阶段逻辑，用 Slate 搭建设备界面、JSON 驱动主要剧情条件与分支。</p>
         </div>
 
         <div class="rl-proj">
-          <div class="rl-head-line">
-            <h3 class="rl-h3">
-              <a class="rl-proj-link" href={href('/work/chalu/')}>
-                岔路 <Icon name="arrow-up-right" size={17} />
-              </a>
-              <span class="rl-sub-inline">AIGC 互动影游 Demo</span>
-            </h3>
+          <div class="rl-head-line rl-proj-headline">
+            <div class="rl-head-main">
+              <h3 class="rl-h3"><span class="rl-title-text">岔路</span> <span class="rl-sub-inline">AIGC 互动影游 Demo</span></h3>
+              <div class="rl-head-cta">
+                <a class="btn btn-primary rl-proj-jump" href={href('/work/chalu/')}>查看详情</a>
+
+                <a class="btn btn-ghost rl-proj-miniplay" href="https://a7t7o.github.io/chalu-play/" target="_blank" rel="noopener">立即去玩</a>
+
+              </div>
+            </div>
             <span class="rl-date">2026.10</span>
           </div>
           <p class="rl-p"><strong>项目简介：</strong>借鉴《底特律：变人》的限时选择与《暴雨》的动作交互，设计雨夜送药互动影游。</p>
           <ul class="rl-ul">
-            <li><strong>核心玩法：</strong>雨夜送药途中作限时选择，以组合操作完成扶车，且先前行为会改变后续选项与镜头。</li>
-            <li><strong>分支与动作：</strong>扶人影响后续车辆是否让行、带猫改变取药镜头；连续动作拆解映射为键鼠输入，完整设计松手失误与阶段回退的全量演出。</li>
-            <li><strong>制作管线：</strong><strong>10 小时内</strong>搭建 AI 视频生成管线并跑通全流程；参考图与首尾帧约束连续性，机器初筛 + 人工复核裁定接缝与内容。</li>
-            <li><strong>技术落地：</strong>HTML / JavaScript 状态机管理分支与 QTE 阶段，双视频槽衔接本地预生成素材。</li>
+            <li><strong>【核心玩法】</strong> 玩家在雨夜送药途中作限时选择，以组合操作完成扶车，且先前行为会改变后续选项与镜头。</li>
           </ul>
-          <div class="rl-proj-cta">
-            <a class="btn btn-primary rl-proj-jump" href={href('/work/chalu/')}>
-              查看详情 <Icon name="arrow-right" size={15} />
-            </a>
-            <a class="btn btn-ghost rl-proj-play" href="https://a7t7o.github.io/chalu-play/" target="_blank" rel="noopener">
-              <Icon name="play" size={14} /> 立即去玩
-            </a>
-          </div>
+          <p class="rl-p rl-cat-line"><strong>【互动设计】</strong>借鉴《底特律》类互动影游核心设计，设计限时决策窗口、连续 QTE 交互与分支后果。</p>
+          <ul class="rl-sub-ul rl-cat-sub"><li><strong>分支后果：</strong>剧情中扶人会影响后续车辆是否让行，带猫会改变取药时的镜头，不同选择均回归主线结局。</li>
+                <li><strong>动作参与：</strong>将连续动作拆解映射为键鼠输入与鼠标移动，完整设计连续动作中松手失误、阶段回退的全量演出。</li>
+              </ul>
+          <p class="rl-p rl-cat-line"><strong>【制作管线】</strong>10 小时内搭建 AI 视频生成管线并跑通全流程，完成提示词架构优化与中间审核工具设计。</p>
+          <ul class="rl-sub-ul rl-cat-sub"><li><strong>分段与生成：</strong>按镜头、动作和首尾状态建立字段表并组合提示词，用参考图与首尾帧约束连续性。</li>
+                <li><strong>审核与返修：</strong>逐段核对人物、车辆、天气与镜头接缝，标记问题、回查提示词并追踪返修复核。</li>
+                <li><strong>机检与验收：</strong>人工制定内容与接缝标准，机器读图初筛、程序检查格式与解码，再由人工复核裁定。</li>
+              </ul>
+          <p class="rl-p"><strong>【技术落地】</strong>用 HTML/JavaScript 状态机管理分支与 QTE 阶段，以双视频槽衔接本地预生成素材。</p>
         </div>
 
         <div class="rl-proj">
-          <div class="rl-head-line">
-            <h3 class="rl-h3">
-              <a class="rl-proj-link" href={href('/work/sunset/')}>
-                《Sunset》 <Icon name="arrow-up-right" size={17} />
-              </a>
-              <span class="rl-sub-inline">Unity 6 · 2D 像素生活模拟 RPG</span>
-            </h3>
+          <div class="rl-head-line rl-proj-headline">
+            <div class="rl-head-main">
+              <h3 class="rl-h3"><span class="rl-title-text">《Sunset》</span> <span class="rl-sub-inline">Unity 6 · 2D 像素生活模拟 RPG</span></h3>
+              <div class="rl-head-cta">
+                <a class="btn btn-primary rl-proj-jump" href={href('/work/sunset/')}>查看详情</a>
+
+              </div>
+            </div>
             <span class="rl-date">2025.11 – 2026.04</span>
           </div>
           <p class="rl-p"><strong>项目简介：</strong>学习与复刻《星露谷物语》的核心系统与部分玩法构建，主导复杂系统设计、开发整合、完整流程落地。</p>
           <ul class="rl-ul">
-            <li><strong>核心玩法：</strong>以采集、耕种与制作为核心，配合剧情教学与任务引导，让玩家在轻松节奏中探索聚落与养成。</li>
-            <li><strong>生活模拟系统：</strong>农田目标格预览与待做队列；背包堆叠/拆分与箱子快捷转移；跨场景存档重建场景物件；天气云影与树冠智能避让；物件变化后更新导航与剧情导演。</li>
-            <li><strong>多 Agent 协作工作流：</strong>模块分工、共享场景唯一写者治理、Worktree 隔离与 Git 回退点；搭建 MCP + CLI 高速工作流完成重复批量工作、自检、返工与合入。</li>
+            <li><strong>【核心玩法】</strong> 以采集、耕种与制作为核心，配合剧情教学与任务引导，让玩家在轻松游玩节奏中探索聚落与养成。</li>
           </ul>
-          <div class="rl-proj-cta">
-            <a class="btn btn-primary rl-proj-jump" href={href('/work/sunset/')}>
-              查看详情 <Icon name="arrow-right" size={15} />
-            </a>
-          </div>
+          <p class="rl-p rl-cat-line"><strong>【生活模拟系统】</strong>参考《星露谷物语》，把农田劳作、物品管理与聚落探索组织成首日体验。</p>
+          <ul class="rl-sub-ul rl-cat-sub"><li><strong>农田操作反馈：</strong>覆盖开垦、播种、浇水与收获；用目标格预览和待做队列，让操作的目标、顺序与结果可见。</li>
+                <li><strong>背包与箱子：</strong>以堆叠、拆分与快捷转移衔接随身携带和集中储物；箱子可被敲动，移动后同步改变通路。</li>
+                <li><strong>跨场景存档：</strong>保存玩家、背包、箱内物品与场景对象状态，读档重建增删物件，支持切场后接续已有进度。</li>
+                <li><strong>天气与遮挡：</strong>联动天气、云影与树影，区分林外仅淡出挡视单树、林内整片渐隐，避免树冠遮住角色。</li>
+                <li><strong>导航与剧情：</strong>物件变化后更新导航，避免沿旧路线受阻；剧情导演协调 NPC 引导、对话与首日事件。</li>
+              </ul>
+          <p class="rl-p rl-cat-line"><strong>【多 Agent 协作工作流】</strong>按模块组织分工，建立修改边界、共享区防冲突、隔离开发与统一验收流程。</p>
+          <ul class="rl-sub-ul rl-cat-sub"><li><strong>模块分工：</strong>将农田、NPC、导航等拆成有依赖的任务，明确修改范围，跟踪设计、实现、自测与返修。</li>
+                <li><strong>共享区治理：</strong>共享场景保持唯一写者，将线程分级，总控统筹资源，按需用 Worktree 隔离、Git 留回退点。</li>
+                <li><strong>工具与验收：</strong>搭建 MCP + CLI 高速工作流，配合脚本和编辑器工具完成重复批量工作、自检、返工与合入。</li>
+              </ul>
         </div>
 
       </section>
@@ -292,8 +305,10 @@ import { href } from '../utils/url';
       </section>
     </article>
 
-    <!-- 点击「预览简历」：下方整块切换为 PDF 原版两页大图 -->
-    <section class="rl-pdf-view" data-resume-pdf-view hidden aria-label="简历 PDF 原版预览">
+  </div>
+
+  <!-- 点击「预览简历」：下方整块切换为 PDF 原版两页大图 -->
+  <section class="rl-pdf-view" data-resume-pdf-view hidden aria-label="简历 PDF 原版预览">
       <div class="rl-pdf-head">
         <b>简历原版预览（共 2 页）</b>
         <button type="button" class="btn btn-ghost btn-sm" data-resume-view-back>返回文字版</button>
@@ -306,8 +321,7 @@ import { href } from '../utils/url';
         <img src={href('/files/previews/resume/li-jingtao-resume/02.webp')} alt="李京涛简历第 2 页" width="1100" height="1554" loading="eager" />
         <figcaption>第 2 页 / 共 2 页</figcaption>
       </figure>
-    </section>
-  </div>
+  </section>
 
   <style is:global>
     .rl-name-row {
@@ -516,8 +530,8 @@ import { href } from '../utils/url';
     }
 
     .rl-pdf-view {
-      grid-column: 2;
-      margin-top: 24px;
+      margin: 24px auto 48px;
+      width: min(var(--max), calc(100% - var(--gutter) * 2));
     }
     .rl-pdf-head {
       display: flex;
@@ -578,6 +592,29 @@ import { href } from '../utils/url';
     toggleBtn?.addEventListener('click', () => setView(!showingPdf));
     backBtn?.addEventListener('click', () => setView(false));
 
+    // 预加载「预览简历」的高清原图：进入页面后浏览器空闲时提前拉取并解码，点按钮瞬间切换不阻塞
+    const preloadPdfPages = async () => {
+      const imgs = Array.from(pdfWrap ? pdfWrap.querySelectorAll('img') : []);
+      await Promise.all(imgs.map((img) => new Promise<void>((resolve) => {
+        const el = img as HTMLImageElement;
+        if (el.complete && el.naturalWidth > 0) {
+          if (el.decode) el.decode().then(() => resolve(), () => resolve());
+          else resolve();
+          return;
+        }
+        const loader = new Image();
+        loader.decoding = 'async';
+        loader.onload = () => { resolve(); };
+        loader.onerror = () => resolve();
+        loader.src = el.currentSrc || el.src;
+      })));
+    };
+    const ric = (window as unknown as { requestIdleCallback?: (cb: () => void) => void }).requestIdleCallback;
+    if (ric) ric(() => { preloadPdfPages(); });
+    else window.setTimeout(() => { preloadPdfPages(); }, 350);
+    // 鼠标悬停到预览按钮也立即触发兜底预加载
+    toggleBtn?.addEventListener('pointerenter', () => { preloadPdfPages(); }, { passive: true });
+
     // 左侧 side-nav 当前章节高亮（与全站其它页一致）
     const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('.rl-sidenav a'));
     const updateNav = () => {
@@ -595,43 +632,87 @@ import { href } from '../utils/url';
 </Base>
 
 <style is:global>
-  /* 每个项目块底部居中的作品跳转按钮：不挤标题、位置统一好找 */
-  .rl-proj-cta {
-    margin-top: 22px;
+  /* 标题行布局：项目名+副标题在左，「查看详情」在标题行中间（用户红框位置），日期在右 */
+  .rl-head-line.rl-proj-headline {
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
-    justify-content: center;
-    gap: 14px;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px 20px;
+  }
+  .rl-proj-headline .rl-head-main {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px 28px;
+    flex: 1;
+    min-width: 0;
+  }
+  .rl-proj-headline .rl-h3 {
+    margin: 0;
+    display: inline-flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 0 10px;
+  }
+  .rl-proj-headline .rl-sub-inline {
+    margin-left: 0;
+  }
+  .rl-head-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin-left: 8px;
   }
   .rl-proj-jump {
-    min-height: 44px;
-    padding: 0 24px;
-    font-size: 15px;
-    font-weight: 600;
-    border-radius: 10px;
+    min-height: 36px !important;
+    padding: 0 16px !important;
+    font-size: 13.5px !important;
+    font-weight: 600 !important;
+    border-radius: 8px !important;
   }
-  .rl-proj-play {
-    min-height: 44px;
-    padding: 0 20px;
-    font-size: 14px;
-    border-radius: 10px;
+  .rl-proj-miniplay {
+    min-height: 34px !important;
+    padding: 0 12px !important;
+    font-size: 13px !important;
+    border-radius: 8px !important;
   }
   .rl-head-line { align-items: center; }
   .rl-h3 { font-weight: 700; }
 
-  /* 降低阅读疲劳：拉开章节与项目间距、放宽行距、提亮次级文字 */
-  .rl-section { margin-top: 46px; padding-top: 40px; }
+  /* PDF 对齐的【】母标题 + 子项层级样式 */
+  .rl-ul { margin-top: 12px; gap: 12px; }
+  .rl-ul > li {
+    font-size: 15px;
+    line-height: 1.92;
+    color: #dedcd5;
+    padding-left: 14px;
+  }
+  .rl-ul > li > strong { color: #f3f2ec; font-size: 15px; }
+  .rl-sub-ul {
+    margin-top: 8px;
+    margin-bottom: 2px;
+    padding-left: 14px;
+    display: grid;
+    gap: 7px;
+    border-left: 1px solid rgba(200, 238, 88, 0.16);
+  }
+  .rl-sub-ul li {
+    font-size: 14.5px;
+    line-height: 1.88;
+    color: #d2d1ca;
+  }
+  .rl-sub-ul li::before { top: 0.8em; background: rgba(200, 238, 88, 0.55); }
+  .rl-p { margin-top: 12px; font-size: 15.5px; line-height: 1.92; color: #e4e3dc; }
+  .rl-section { margin-top: 44px; padding-top: 38px; }
   .rl-proj {
-    margin-top: 34px;
-    padding-top: 26px;
+    margin-top: 32px;
+    padding-top: 24px;
     border-top: 1px solid rgba(241, 239, 233, 0.1);
   }
-  .rl-proj .rl-head-line { margin-bottom: 4px; }
-  .rl-p { margin-top: 14px; font-size: 15.5px; line-height: 2; color: #e2e1da; }
-  .rl-ul { margin-top: 12px; gap: 10px; }
-  .rl-ul > li { font-size: 15px; line-height: 1.95; color: #dedcd5; margin-bottom: 0; }
-  .rl-sub-ul { margin-top: 12px; gap: 8px; padding-top: 4px; padding-bottom: 4px; }
-  .rl-sub-ul li { font-size: 14.5px; line-height: 1.9; color: #c8c7c0; }
-  .rl-duty { margin-top: 8px; margin-bottom: 18px; }
+  .rl-proj .rl-head-line { margin-top: 0; }
+
+  @media (max-width: 900px) {
+    .rl-head-cta { margin-left: 0; width: 100%; }
+  }
 </style>

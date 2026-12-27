@@ -158,6 +158,7 @@ import Icon from './Icon.astro';
 
     document.addEventListener('click', (event) => {
       const target = event.target as Element | null;
+      if (target && target.closest('a[download], a[href][data-dl], [data-no-pdf-dialog]')) return;
       const trigger = target?.closest<HTMLElement>('[data-pdf-open]');
       if (!trigger) return;
       if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;

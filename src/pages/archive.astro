@@ -41,97 +41,274 @@ const analysisCount = ARCHIVE_GROUPS.find((g) => g.key === 'analysis')?.sections
       <span><strong>{analysisCount}</strong> 篇游戏拆解</span>
     </div>
     <p class="archive-declare">{ARCHIVE_DISCLAIMER}</p>
-
-    <div class="archive-bar">
-      <div class="archive-filters" role="group" aria-label="筛选档案" data-archive-filters hidden>
-        <button class="filter-btn" type="button" data-filter="all" aria-pressed="true">
-          全部 <span class="fc">{ARCHIVE_TOTAL}</span>
-        </button>
-        <button class="filter-btn" type="button" data-filter="design" aria-pressed="false">
-          策划案 <span class="fc">{designCount}</span>
-        </button>
-        <button class="filter-btn" type="button" data-filter="analysis" aria-pressed="false">
-          游戏拆解 <span class="fc">{analysisCount}</span>
-        </button>
-      </div>
-      <nav class="archive-jump" aria-label="归档分组">
-        {ARCHIVE_GROUPS.map((g) => <a href={`#archive-${g.key}`}>{g.title}</a>)}
-      </nav>
-    </div>
   </div>
 
-  <div class="container">
-    {
-      ARCHIVE_GROUPS.map((group) => (
-        <section
-          class="archive-group"
-          id={`archive-${group.key}`}
-          data-archive-group={group.key}
-          aria-labelledby={`archive-h-${group.key}`}
-        >
-          <div class="archive-group-head" data-reveal>
-            <h2 id={`archive-h-${group.key}`}>{group.title}</h2>
-            <span class="archive-group-count">
-              {group.sections.reduce((n, s) => n + s.items.length, 0)} 份
-            </span>
-          </div>
-          <p class="archive-group-note">{group.note}</p>
+  <div class="container archive-layout">
+    <!-- 全站统一的左侧侧边栏（与简历页/详情页同一 .side-nav 语言） -->
+    <aside class="archive-aside" aria-label="设计档案排序与跳转">
+      <nav class="side-nav archive-side-nav" aria-label="档案侧边栏">
+        <span class="ar-side-label">排序（上下换序）</span>
+        <button type="button" class="ar-side-btn is-current" data-order="design" aria-pressed="true">
+          策划案
+        </button>
+        <button type="button" class="ar-side-btn" data-order="analysis" aria-pressed="false">
+          游戏拆解
+        </button>
 
-          {group.sections.map((section) => (
-            <div class="archive-section" id={section.key}>
-              <h3>{section.title}</h3>
-              <ol class="archive-list">
-                {section.items.map((item) => (
-                  <li class="archive-item">
-                    <span class="archive-no">{item.no}</span>
-                    <span class="archive-title">{item.title}</span>
-                    <span class="archive-pages">{item.pages} 页</span>
-                    <span class="archive-actions">
-                      <button
-                        type="button"
-                        class="archive-open"
-                        data-pdf-open
-                        data-pdf-title={item.title}
-                        data-pdf-src={href(item.file)}
-                        data-pdf-preview={href('/files/previews/' + item.file.replace(/^files\//, '').replace(/\.pdf$/i, '') + '/')}
-                        data-pdf-pages={item.pages}
-                      >
-                        预览 PDF <Icon name="file-text" size={14} />
-                      </button>
-                      <a class="archive-dl" href={href(item.file)} download data-download={item.no}>
-                        下载
-                      </a>
-                    </span>
-                  </li>
-                ))}
-              </ol>
+        <span class="ar-side-label">快速定位</span>
+        <a class="ar-side-anchor" href="#archive-design">策划案（{designCount} 份）</a>
+        <a class="ar-side-anchor" href="#archive-analysis">游戏拆解（{analysisCount} 篇）</a>
+
+        <p class="ar-side-note">点击上方按钮只换上下顺序，两组内容都保留并回到列表开头。</p>
+      </nav>
+    </aside>
+
+    <div class="archive-groups" data-archive-groups>
+      {
+        ARCHIVE_GROUPS.map((group) => (
+          <section
+            class="archive-group"
+            id={`archive-${group.key}`}
+            data-archive-group={group.key}
+            aria-labelledby={`archive-h-${group.key}`}
+          >
+            <div class="archive-group-head">
+              <h2 id={`archive-h-${group.key}`}>{group.title}</h2>
+              <span class="archive-group-count">
+                {group.sections.reduce((n, s) => n + s.items.length, 0)} 份
+              </span>
             </div>
-          ))}
-        </section>
-      ))
-    }
+            <p class="archive-group-note">{group.note}</p>
 
-    <div class="archive-foot">
-      <a class="arrow-link" href={href('/#work')}><Icon name="arrow-left" size={16} /> 返回作品</a>
-      <a class="arrow-link" href={href('/resume/')}>查看简历 <Icon name="arrow-right" size={16} /></a>
+            {group.sections.map((section) => (
+              <div class="archive-section" id={section.key}>
+                <h3>{section.title}</h3>
+                <ol class="archive-list">
+                  {section.items.map((item) => (
+                    <li
+                      class="archive-item"
+                      data-cursor-label="预览 PDF"
+                      data-archive-row
+                      data-pdf-open
+                      data-pdf-title={item.title}
+                      data-pdf-src={href(item.file)}
+                      data-pdf-preview={href('/files/previews/' + item.file.replace(/^files\//, '').replace(/\.pdf$/i, '') + '/')}
+                      data-pdf-pages={item.pages}
+                      role="button"
+                      tabindex="0"
+                      aria-label={`预览 PDF：${item.title}`}
+                    >
+                      <span class="archive-no">{item.no}</span>
+                      <span class="archive-title">{item.title}</span>
+                      <span class="archive-pages">{item.pages} 页</span>
+                      <span class="archive-actions">
+                        <button
+                          type="button"
+                          class="archive-open"
+                          tabindex="-1"
+                          aria-hidden="true"
+                        >
+                          预览 PDF <Icon name="file-text" size={14} />
+                        </button>
+                        <a class="archive-dl" href={href(item.file)} download data-download={item.no} aria-label={`下载 ${item.title} PDF`}>
+                          下载
+                        </a>
+                      </span>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            ))}
+          </section>
+        ))
+      }
+
+      <div class="archive-foot">
+        <a class="arrow-link" href={href('/#work')}><Icon name="arrow-left" size={16} /> 返回作品</a>
+        <a class="arrow-link" href={href('/resume/')}>查看简历 <Icon name="arrow-right" size={16} /></a>
+      </div>
     </div>
   </div>
 
   <script>
-    const wrap = document.querySelector<HTMLElement>('[data-archive-filters]');
-    if (wrap) {
-      wrap.hidden = false;
-      const buttons = Array.from(wrap.querySelectorAll<HTMLButtonElement>('.filter-btn'));
-      const groups = Array.from(document.querySelectorAll<HTMLElement>('[data-archive-group]'));
-      buttons.forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const filter = btn.dataset.filter ?? 'all';
-          buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
-          groups.forEach((g) => {
-            g.hidden = filter !== 'all' && g.dataset.archiveGroup !== filter;
-          });
+    // 1) 换序：像排行榜一样下方条目往上顶、上方条目往下让（FLIP），并平滑回到档案列表顶部
+    const groupsWrap = document.querySelector<HTMLElement>('[data-archive-groups]');
+    const orderBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('.ar-side-btn[data-order]'));
+    const reducedMq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let currentTop = 'design';
+
+    orderBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.order || 'design';
+        orderBtns.forEach((b) => {
+          const on = b === btn;
+          b.classList.toggle('is-current', on);
+          b.setAttribute('aria-pressed', String(on));
         });
+        if (!groupsWrap) return;
+
+        // 记录位移前位置
+        const items = Array.from(groupsWrap.querySelectorAll<HTMLElement>('.archive-group'));
+        const before = new Map<HTMLElement, DOMRect>();
+        items.forEach((el) => before.set(el, el.getBoundingClientRect()));
+
+        if (target !== currentTop) {
+          currentTop = target;
+          const ordered = ['design', 'analysis'];
+          if (target === 'analysis') ordered.reverse();
+          ordered.forEach((key) => {
+            const el = groupsWrap.querySelector<HTMLElement>(`[data-archive-group="${key}"]`);
+            if (el) groupsWrap.appendChild(el);
+          });
+          // 保持底部 foot 在最后
+          const foot = groupsWrap.querySelector<HTMLElement>('.archive-foot');
+          if (foot) groupsWrap.appendChild(foot);
+
+          if (!reducedMq.matches) {
+            const ease = 'cubic-bezier(0.22, 1, 0.36, 1)';
+            items.forEach((el) => {
+              const prev = before.get(el)!;
+              const next = el.getBoundingClientRect();
+              const dy = prev.top - next.top;
+              if (Math.abs(dy) > 1) {
+                el.animate(
+                  [
+                    { transform: `translateY(${dy}px)` },
+                    { transform: 'translateY(0)' },
+                  ],
+                  { duration: 420, easing: ease },
+                );
+              }
+            });
+            // 各组内部条目轻微错峰淡入跟上，强化“一个个往上顶”的榜单换位感
+            groupsWrap.querySelectorAll<HTMLElement>('.archive-group:first-child .archive-item').forEach((row, i) => {
+              row.animate(
+                [
+                  { opacity: 0.45, transform: 'translateY(10px)' },
+                  { opacity: 1, transform: 'translateY(0)' },
+                ],
+                { duration: 340, delay: Math.min(i, 8) * 16, easing: ease, fill: 'backwards' },
+              );
+            });
+          }
+        }
+
+        // 平滑回到档案列表顶部（与全站侧边栏吸顶位置 92px 对齐）
+        const y = groupsWrap.getBoundingClientRect().top + window.scrollY - 88;
+        window.scrollTo({ top: Math.max(0, y), behavior: reducedMq.matches ? 'auto' : 'smooth' });
       });
-    }
+    });
+
+    // 2) 键盘可访问：Enter / Space 触发本行预览（鼠标点击整行由 PdfDialog 全局委托处理，点下载按钮直接下载）
+    document.querySelectorAll<HTMLElement>('[data-archive-row]').forEach((row) => {
+      row.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          if (e.target !== row) return;
+          e.preventDefault();
+          row.querySelector<HTMLButtonElement>('.archive-open')?.click();
+        }
+      });
+    });
   </script>
 </Base>
+
+<style is:global>
+  /* 设计档案两栏：左侧全站统一 .side-nav，右侧档案列表 */
+  .archive-layout {
+    display: grid;
+    grid-template-columns: 224px minmax(0, 1fr);
+    gap: clamp(28px, 4vw, 56px);
+    align-items: start;
+    padding-bottom: 64px;
+  }
+  .archive-aside {
+    position: sticky;
+    top: 96px;
+    align-self: start;
+  }
+  .archive-side-nav {
+    position: static !important;
+    margin-left: -5px;
+    padding-left: 16px !important;
+    border-left: 1px solid var(--line) !important;
+    display: flex;
+    flex-direction: column;
+    gap: 0 !important;
+  }
+  .ar-side-label {
+    display: block;
+    font-family: var(--font-sans);
+    font-size: 12px;
+    letter-spacing: 0.04em;
+    color: var(--ink-3);
+    margin-top: 14px;
+    margin-bottom: 4px;
+  }
+  .ar-side-label:first-child { margin-top: 0; }
+  .archive-side-nav .ar-side-btn,
+  .archive-side-nav a.ar-side-anchor {
+    position: relative;
+    display: flex !important;
+    align-items: center;
+    width: 100%;
+    min-height: 38px !important;
+    font-size: 15.5px !important;
+    font-weight: 400 !important;
+    line-height: 1.4;
+    letter-spacing: 0.02em;
+    color: var(--ink-3);
+    text-align: left;
+    text-decoration: none;
+    background: transparent !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    padding: 0 !important;
+    cursor: pointer;
+    transition: color var(--dur-1) var(--ease-out);
+  }
+  .archive-side-nav .ar-side-btn:hover,
+  .archive-side-nav a.ar-side-anchor:hover {
+    color: var(--ink-2);
+    background: transparent !important;
+  }
+  .archive-side-nav .ar-side-btn.is-current { color: var(--ink); font-weight: 500; }
+  .archive-side-nav .ar-side-btn::before,
+  .archive-side-nav a.ar-side-anchor::before {
+    content: '';
+    position: absolute;
+    left: -17px;
+    top: 50%;
+    width: 2px;
+    height: 0;
+    background: var(--accent);
+    transform: translateY(-50%);
+    transition: height 240ms var(--ease-out);
+  }
+  .archive-side-nav .ar-side-btn.is-current::before,
+  .archive-side-nav a.ar-side-anchor.is-current::before { height: 18px; }
+  .ar-side-note {
+    margin-top: 16px;
+    font-size: 12.5px;
+    line-height: 1.75;
+    color: var(--ink-3);
+  }
+
+  .archive-groups { min-width: 0; }
+  .archive-group { padding-top: 0; margin-top: 44px; scroll-margin-top: 96px; }
+  .archive-group:first-child { margin-top: 0; }
+  .archive-item {
+    cursor: pointer;
+    transition: background-color 160ms ease;
+  }
+  .archive-item:hover {
+    background: rgba(200, 238, 88, 0.045) !important;
+  }
+
+  @media (max-width: 900px) {
+    .archive-layout { grid-template-columns: 1fr; gap: 16px; }
+    .archive-aside { position: static; }
+    .archive-side-nav { flex-direction: row !important; flex-wrap: wrap; gap: 4px 18px !important; border-left: 0 !important; border-bottom: 1px solid var(--line) !important; margin-left: 0; padding-left: 0 !important; padding-bottom: 10px !important; }
+    .ar-side-label, .ar-side-note { display: none; }
+    .archive-side-nav .ar-side-btn, .archive-side-nav a.ar-side-anchor { width: auto; font-size: 14px !important; min-height: 34px !important; }
+  }
+</style>

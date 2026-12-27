@@ -71,6 +71,7 @@ export const GAME_GENRES: GameGenre[] = [
       {
         title: '赛博朋克 2077',
         titleNote: '（含《往日之影》DLC）',
+        hours: 150,
         status: '主线 + DLC 全通关',
         desc: '主线与 DLC 全通关，读档游玩了大部分分支内容。',
       },
@@ -164,6 +165,12 @@ export const GAME_GENRES: GameGenre[] = [
         desc: '单机模式通关，主要玩多人模式。',
       },
       {
+        title: '使命召唤系列体验',
+        hours: 11,
+        status: '剧情模式通关',
+        desc: '现代战争 II（2022）体验约 11 小时；《使命召唤 4：现代战争》剧情模式均通关。',
+      },
+      {
         title: '和平精英',
         hours: 300,
         desc: '最高段位星钻。',
@@ -231,6 +238,17 @@ export const GAME_GENRES: GameGenre[] = [
         title: '帕斯卡契约（手游）',
         hours: 60,
         desc: '全关卡通关，有二周目体验。',
+      },
+      {
+        title: '影之刃零',
+        hours: 60,
+        status: '白金通关',
+        desc: '获得白金成就，全面通关达成全部结局。',
+      },
+      {
+        title: '天国：拯救',
+        hours: 20,
+        desc: '主线与开放世界探索体验约 20 小时。',
       },
     ],
   },
@@ -385,13 +403,14 @@ export const GAME_GENRES: GameGenre[] = [
     no: '13',
     name: '多人联机合作',
     en: 'CO-OP',
-    coop: [
-      { title: '双人成行', status: '深度游玩' },
-      { title: '双影奇境', status: '深度游玩' },
-      { title: '胡闹厨房', status: '深度游玩' },
-      { title: 'Big Walk', status: '通关' },
-      { title: 'PEAK', status: '通关' },
-      { title: '渔力全开', status: '通关' },
+    hours: 156,
+    games: [
+      { title: '双人成行', hours: 25, status: '深度游玩', desc: '深度游玩 · 双人合作闯关体验。' },
+      { title: '双影奇境', hours: 20, status: '深度游玩', desc: '深度游玩 · 双人合作闯关体验。' },
+      { title: '胡闹厨房', hours: 50, status: '深度游玩', desc: '深度游玩 · 双人及多人厨房协作。' },
+      { title: 'Big Walk', hours: 32, status: '通关', desc: '通关 · 多人同行解谜与协作探索。' },
+      { title: 'PEAK', hours: 18, status: '通关', desc: '通关 · 多人协作攀登。' },
+      { title: '渔力全开', hours: 11, status: '通关', desc: '通关 · 合作体验。' },
     ],
   },
 ];
