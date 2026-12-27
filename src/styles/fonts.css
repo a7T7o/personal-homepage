@@ -7,3 +7,20 @@
   font-weight: 200 900;
   src: url('../assets/fonts/site-serif-sc.woff2') format('woff2-variations');
 }
+
+/* 静态实例化粗体子集：解决原 VF 子集在部分浏览器强粗体失效的问题，用于简历/标题强调 */
+@font-face {
+  font-family: 'Site Serif Static 600';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600;
+  src: url('../assets/fonts/site-serif-sc-600.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Site Serif Static 700';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url('../assets/fonts/site-serif-sc-700.woff2') format('woff2');
+}

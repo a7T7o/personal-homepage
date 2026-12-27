@@ -136,7 +136,8 @@ const SORTS = [
 
         <div class="gp-sort-top" data-sort-bar="top" role="group" aria-label="排序方式">
           <span class="gp-sort-caption">排序（按时长）</span>
-          <div class="gp-sort-options">
+          <div class="gp-sort-options gp-lg-track" data-lg-track="top">
+            <span class="gp-lg-glider" data-lg-glider aria-hidden="true"></span>
             {
               SORTS.map((s) => (
                 <button
@@ -156,7 +157,8 @@ const SORTS = [
           <aside class="gp-genre-nav" aria-label="游戏品类目录与排序">
             <div class="gp-sort-side" data-sort-bar="side" role="group" aria-label="排序方式" aria-hidden="true">
               <div class="gp-sort-side-title">排序</div>
-              <div class="gp-sort-side-options">
+              <div class="gp-sort-side-options gp-lg-track is-vertical" data-lg-track="side">
+                <span class="gp-lg-glider" data-lg-glider aria-hidden="true"></span>
                 {
                   SORTS.map((s) => (
                     <button
@@ -381,9 +383,168 @@ const SORTS = [
       updateFromScroll();
     };
 
+    // 液态玻璃选框：滑块贴合当前激活按钮，带轻微拉伸回弹
+    const tracks = Array.from(document.querySelectorAll<HTMLElement>('[data-lg-track]'));
+    let lastActiveKey = 'default';
+
+    const positionGlider = (animate: boolean) => {
+      tracks.forEach((track) => {
+        const glider = track.querySelector<HTMLElement>('[data-lg-glider]');
+        const active = track.querySelector<HTMLElement>('.gp-sort-btn.is-active');
+        if (!glider || !active) return;
+        const tr = track.getBoundingClientRect();
+        const ar = active.getBoundingClientRect();
+        const x = ar.left - tr.left + track.scrollLeft;
+        const y = ar.top - tr.top;
+        glider.style.width = `${ar.width}px`;
+        glider.style.height = `${ar.height}px`;
+        const targetTransform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
+        if (!animate || reducedMotionMq.matches) {
+          glider.style.transition = 'none';
+          glider.style.transform = targetTransform;
+          void glider.offsetWidth;
+          glider.style.transition = '';
+          return;
+        }
+        const prevX = glider.offsetLeft || 0;
+        const dist = Math.abs(x - prevX);
+        if (dist < 4) {
+          glider.style.transform = targetTransform;
+          return;
+        }
+        // 液态玻璃：先轻拉伸，弹性落位
+        glider.classList.remove('is-swooshing');
+        void glider.offsetWidth;
+        glider.classList.add('is-swooshing');
+        glider.style.transform = targetTransform;
+      });
+    };
+
+    const reducedMotionMq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    tracks.forEach((t) => t.classList.add('is-gliding'));
+
+    // 平滑往上滑回列表起点（自定义缓动，避免 CSS scroll-behavior 与滚动锚定打架）
+    let slideToken = 0;
+    const smoothScrollTo = (targetY: number, duration = 520) =>
+      new Promise<boolean>((resolve) => {
+        const my = ++slideToken;
+        if (reducedMotionMq.matches) {
+          window.scrollTo(0, targetY);
+          resolve(true);
+          return;
+        }
+        const startY = window.scrollY;
+        const delta = targetY - startY;
+        if (Math.abs(delta) < 3) {
+          window.scrollTo(0, targetY);
+          resolve(true);
+          return;
+        }
+        const t0 = performance.now();
+        const rootStyle = document.documentElement.style;
+        const prevBehavior = rootStyle.scrollBehavior;
+        const prevAnchor = rootStyle.overflowAnchor;
+        rootStyle.scrollBehavior = 'auto';
+        rootStyle.overflowAnchor = 'none';
+
+        const step = (now: number) => {
+          if (my !== slideToken) {
+            rootStyle.scrollBehavior = prevBehavior;
+            rootStyle.overflowAnchor = prevAnchor;
+            resolve(false);
+            return;
+          }
+          const t = Math.min(1, (now - t0) / duration);
+          const eased = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+          window.scrollTo(0, startY + delta * eased);
+          if (t < 1) requestAnimationFrame(step);
+          else {
+            window.scrollTo(0, targetY);
+            rootStyle.scrollBehavior = prevBehavior;
+            rootStyle.overflowAnchor = prevAnchor;
+            resolve(true);
+          }
+        };
+        requestAnimationFrame(step);
+      });
+
+    const replayEntrance = (mode: string) => {
+      if (!genreList || reducedMotionMq.matches) return;
+      // 只给当前可见或顶部的分组播放轻入场动画，模拟“重新播放”
+      const visible = order.slice(0, 3);
+      visible.forEach((sec, i) => {
+        sec.classList.remove('gp-entering');
+        void sec.offsetWidth;
+        sec.classList.add('gp-entering');
+        window.setTimeout(() => sec.classList.remove('gp-entering'), 650 + i * 80);
+      });
+      genreList.dataset.lastSortPlayed = mode;
+    };
+
+    // 不依赖 getBoundingClientRect 的吸顶状态，计算元素在文档中的真实绝对 Y
+    const absDocTop = (el: HTMLElement) => {
+      let y = 0;
+      let cur: HTMLElement | null = el;
+      while (cur) {
+        y += cur.offsetTop || 0;
+        cur = cur.offsetParent as HTMLElement | null;
+      }
+      return y;
+    };
+
+    const handleSortClick = async (mode: string) => {
+      lastActiveKey = mode;
+      positionGlider(true);
+      if (!topBar) {
+        applySort(mode);
+        return;
+      }
+      // 落点：顶部排序条回到顶栏下方约 92px，新排第一的分组紧接在它下面（即用户截图 2 状态）
+      const docTop = absDocTop(topBar);
+      const targetY = Math.max(0, Math.round(docTop - 92));
+      const curY = window.scrollY;
+
+      // 若已经在目标位置附近，先轻轻上抬 36px 再落回，形成明确可见的“往上滑再重新播放”动作
+      if (Math.abs(curY - targetY) < 24) {
+        window.scrollTo({ top: Math.max(0, targetY - 36), behavior: 'auto' });
+      }
+
+      const ok = await smoothScrollTo(targetY, 540);
+      if (!ok) return; // 被新的点击打断
+
+      // 切排序 DOM，并关闭浏览器滚动锚定防止拽回按钮处
+      const rootStyle = document.documentElement.style;
+      const prevAnchor = rootStyle.overflowAnchor;
+      const prevBehavior = rootStyle.scrollBehavior;
+      rootStyle.overflowAnchor = 'none';
+      rootStyle.scrollBehavior = 'auto';
+      window.scrollTo(0, targetY);
+
+      applySort(mode);
+      updateDock();
+      updateFromScroll();
+
+      requestAnimationFrame(() => {
+        window.scrollTo(0, targetY);
+        updateDock();
+        updateFromScroll();
+        replayEntrance(mode);
+        positionGlider(false);
+        window.setTimeout(() => {
+          rootStyle.overflowAnchor = prevAnchor;
+          rootStyle.scrollBehavior = prevBehavior;
+          window.scrollTo(0, targetY);
+        }, 80);
+      });
+    };
+
     sortButtons.forEach((btn) => {
-      btn.addEventListener('click', () => applySort(btn.dataset.sort || 'default'));
+      btn.addEventListener('click', () => handleSortClick(btn.dataset.sort || 'default'));
     });
+
+    window.addEventListener('resize', () => positionGlider(false), { passive: true });
+    window.addEventListener('load', () => positionGlider(false), { once: true });
+    void lastActiveKey;
 
     navLinks.forEach((link) => {
       link.addEventListener('click', () => {
@@ -417,7 +578,74 @@ const SORTS = [
     desktopMedia.addEventListener('change', updateDock);
 
     applySort('default');
+    positionGlider(false);
     updateDock();
     updateFromScroll();
   </script>
+
+<style is:global>
+  /* 游戏经历 · 液态玻璃滑动选框（iOS 16 风格折射高光胶囊） */
+  .games-page .gp-lg-track {
+    position: relative;
+    isolation: isolate;
+  }
+  .games-page .gp-lg-glider {
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: 0;
+    pointer-events: none;
+    border-radius: 10px;
+    background: linear-gradient(180deg, rgba(225, 250, 140, 0.96) 0%, rgba(198, 236, 88, 0.92) 100%);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.65),
+      inset 0 -1px 2px rgba(80, 110, 10, 0.22),
+      0 4px 16px rgba(200, 238, 88, 0.18);
+    transition:
+      transform 560ms cubic-bezier(0.22, 1.24, 0.36, 1),
+      width 560ms cubic-bezier(0.22, 1.2, 0.36, 1),
+      height 560ms cubic-bezier(0.22, 1.2, 0.36, 1);
+    will-change: transform, width;
+  }
+  .games-page .gp-lg-glider::after {
+    content: '';
+    position: absolute;
+    inset: 1px 2px auto 2px;
+    height: 45%;
+    border-radius: 9px 9px 14px 14px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.48), rgba(255, 255, 255, 0));
+    pointer-events: none;
+  }
+  .games-page .gp-lg-track .gp-sort-btn {
+    position: relative;
+    z-index: 1;
+    transition: color 220ms ease;
+  }
+  .games-page .gp-lg-track .gp-sort-btn.is-active {
+    background: transparent;
+    border-color: transparent;
+    box-shadow: none;
+  }
+  .games-page .gp-lg-track.is-vertical .gp-lg-glider {
+    border-radius: 9px;
+  }
+  .games-page .gp-sort-side.is-visible .gp-lg-glider {
+    opacity: 1;
+  }
+  .games-page .gp-genre-section.gp-entering {
+    animation: gp-replay-in 540ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  @keyframes gp-replay-in {
+    from { opacity: 0.25; transform: translateY(18px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .games-page .gp-lg-glider,
+    .games-page .gp-genre-section.gp-entering {
+      transition: none !important;
+      animation: none !important;
+    }
+  }
+</style>
+
 </Base>

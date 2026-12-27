@@ -1,11 +1,15 @@
 /* ==========================================================================
-   预览测试专用取景框（不影响正式页 cursor.js）
-   范式：
-   - 网页内隐藏系统光标，小方框代表鼠标；不使用 Pointer Lock。
-   - 移出窗口 / 切后台 / 失焦 / 按 Esc：立刻隐藏小方框并归还系统光标；重进时直接以当前位置起算，不瞬移。
-   - 不可点击文本 / 文本块：四角小框也能贴合，按压保持线上保留的收紧反馈（不套深绿、不瓦解、不延迟），默认不弹预览标签。
-   - 可点击按钮 / 链接：悬停吸附 + 明确动作提示（图标 + 文案）；按住深绿压缩、按钮本体同步深绿瓦解纹；松开播放约 0.2s 瓦解外扩释放后再执行跳转。
-   - 彻底消灭长按泛白：选区色改为深绿半透明，按钮与卡片禁止文本选中。
+   预览测试专用取景框 v3（只在 /preview/ 下加载，正式页不加载）
+   规则（按用户最新裁定）：
+   1. 系统鼠标一直存在：取景框只是叠加在系统鼠标周围的预览效果，绝不隐藏或替代鼠标，不用 Pointer Lock。
+   2. 常态是绿色的框：四角绿色角标 + 吸附元素时细虚线绿框（无边底填充，绝无底板色块、绝无迷彩噪点）。
+   3. 按住（pointerdown）语义：
+      - 可点击按钮/链接 → 变成正确的鲜绿色（点击有效果），框轻收，干净利落。
+      - 不可点击文本/空白 → 变成白色（点击没有效果），保持原样收紧。
+   4. 松开：可点击目标给约 0.2s 角标向外弹开的释放反馈（纯视觉、不拦截事件、绝不延迟跳转）。
+      真实链接与真实业务一律立即执行，零阻塞。
+   5. 下载保护：实验区内所有 download 链接必须经确认弹层；已下载过同一文件会提示「确认再次下载」；
+      任何情况下同一时间只允许触发一次浏览器下载，绝不连下多份。
    ========================================================================== */
 
 const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
@@ -19,9 +23,10 @@ type TargetInfo = {
   label: string;
   icon: string;
   pad: number;
+  isDownload?: boolean;
 };
 
-const PREF_KEY = 'pv-cursor-enabled';
+const PREF_KEY = 'pv-cursor-enabled-v3';
 let enabled = true;
 try {
   const saved = localStorage.getItem(PREF_KEY);
@@ -30,7 +35,6 @@ try {
   /* ignore */
 }
 
-// 文本上的弱提示开关：默认关闭（不显示误导性预览标签），实验页可打开看「不可点击」提示
 let textHint = false;
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -43,7 +47,6 @@ const ACTION_SELECTOR = [
   'a[href]',
   '[data-cur-action]',
   '[data-cur-card]',
-  'input[type="checkbox"]',
   'label[for]',
 ].join(', ');
 
@@ -62,10 +65,14 @@ const TEXT_SELECTOR = [
   'h4',
 ].join(', ');
 
-function cleanText(raw: string | null | undefined, max = 16): string {
+function cleanText(raw: string | null | undefined, max = 18): string {
   const s = (raw || '').replace(/\s+/g, ' ').trim();
   if (!s) return '';
   return s.length > max ? `${s.slice(0, max)}…` : s;
+}
+
+function stripLeadingIcon(s: string): string {
+  return s.replace(/^[▶↓↑↗→←⇅✓✕·–—\s]+/, '').trim() || s;
 }
 
 function inferIcon(el: HTMLElement, label: string): string {
@@ -73,23 +80,18 @@ function inferIcon(el: HTMLElement, label: string): string {
   if (el instanceof HTMLAnchorElement && el.target === '_blank') return '↗';
   if (/下载|保存/.test(label)) return '↓';
   if (/播放|预览|试玩|观看/.test(label)) return '▶';
-  if (/排序|优先|切到|切换/.test(label)) return '⇅';
+  if (/排序|优先|切到|切换|换/.test(label)) return '⇅';
   return '→';
-}
-
-function stripLeadingIcon(s: string): string {
-  return s.replace(/^[▶↓↑↗→←⇅✓✕·–—\s]+/, '').trim() || s;
 }
 
 function labelForAction(el: HTMLElement): string {
   const explicit = el.getAttribute('data-cur-action') || el.getAttribute('data-cur-label');
   if (explicit) return cleanText(stripLeadingIcon(explicit), 18);
   if (el.hasAttribute('data-pdf-open')) return '预览 PDF';
-  if (el.hasAttribute('download')) return '下载文件';
+  if (el.hasAttribute('download')) return '下载文件（先确认）';
   if (el instanceof HTMLAnchorElement) {
-    const href = el.getAttribute('href') || '';
     const txt = cleanText(el.textContent, 12);
-    if (href.startsWith('http') && el.target === '_blank') return txt ? `${txt}` : '新标签打开';
+    if (el.target === '_blank') return txt || '新标签打开';
     return txt || '打开';
   }
   return cleanText(el.getAttribute('aria-label') || el.textContent, 14) || '点击';
@@ -103,42 +105,49 @@ function isHiddenOrDisabled(el: HTMLElement): boolean {
 
 function resolveTarget(from: Element | null): TargetInfo | null {
   if (!from) return null;
-  if (from.closest('input[type="text"], textarea, select, [contenteditable="true"]')) return null;
-
-  // 0) 显式声明不可点击文本（优先级高于外层链接卡片）
-  const explicitText = from.closest('[data-cur-text-force]');
-  if (explicitText instanceof HTMLElement && !isHiddenOrDisabled(explicitText)) {
-    return { kind: 'text', el: explicitText, label: '不可点击', icon: '·', pad: 6 };
+  if (from.closest('input:not([type="button"]):not([type="submit"]), textarea, select, [contenteditable="true"]')) {
+    return null;
   }
 
-  // 1) 显式整卡容器：若点在卡片空白/图片上（非内部小按钮），直接框整张卡
+  // 0) 显式声明为可点击或纯文本
+  const forceText = from.closest('[data-cur-text-force]');
+  if (forceText instanceof HTMLElement && !isHiddenOrDisabled(forceText)) {
+    return { kind: 'text', el: forceText, label: '', icon: '', pad: 6 };
+  }
+
+  // 1) 显式整卡
   const cardWrap = from.closest('[data-cur-card]');
   if (cardWrap instanceof HTMLElement && !isHiddenOrDisabled(cardWrap)) {
     const innerBtn = from.closest('button, a, [role="button"]');
-    if (!innerBtn || innerBtn === cardWrap || cardWrap.contains(innerBtn) === false) {
-      // 若卡片本身是 a/button 或内部未点中更小控件，优先整卡
-      if (!innerBtn || innerBtn === cardWrap) {
-        const label = labelForAction(cardWrap);
-        return { kind: 'action', el: cardWrap, label, icon: inferIcon(cardWrap, label), pad: 7 };
-      }
+    if (!innerBtn || innerBtn === cardWrap) {
+      const label = labelForAction(cardWrap);
+      return {
+        kind: 'action',
+        el: cardWrap,
+        label,
+        icon: inferIcon(cardWrap, label),
+        pad: 7,
+        isDownload: cardWrap instanceof HTMLAnchorElement && cardWrap.hasAttribute('download'),
+      };
     }
   }
 
-  // 2) 可点击目标
+  // 2) 可点击
   const action = from.closest(ACTION_SELECTOR);
   if (action instanceof HTMLElement && !isHiddenOrDisabled(action)) {
-    // 卡片整体被点击时，若来自卡片内另一个独立按钮，则吸附内部按钮（closest 已保证就近）
     const label = labelForAction(action);
+    const isDownload = action instanceof HTMLAnchorElement && action.hasAttribute('download');
     return {
       kind: 'action',
       el: action,
-      label,
+      label: isDownload && !action.getAttribute('data-cur-action') ? '下载（需确认）' : label,
       icon: inferIcon(action, label),
-      pad: action.classList.contains('btn') || action.classList.contains('pv-seg') ? 5 : 6,
+      pad: 5,
+      isDownload,
     };
   }
 
-  // 2) 不可点击文本 / 信息块：同样给四角框效果，但不显示可点击预览标签
+  // 3) 不可点击文本：也有绿框贴住（用户原话：“观察四角会贴住文字块，我本身要的点击也是这样贴住的”）
   const textEl = from.closest(TEXT_SELECTOR);
   if (textEl instanceof HTMLElement && !isHiddenOrDisabled(textEl)) {
     const r = textEl.getBoundingClientRect();
@@ -146,9 +155,9 @@ function resolveTarget(from: Element | null): TargetInfo | null {
       return {
         kind: 'text',
         el: textEl,
-        label: textHint ? '仅阅读 · 不可点击' : '',
-        icon: '–',
-        pad: 5,
+        label: textHint ? '不可点击' : '',
+        icon: '',
+        pad: 6,
       };
     }
   }
@@ -162,7 +171,7 @@ if (layer) {
     layer.querySelector<HTMLElement>('.c2'),
     layer.querySelector<HTMLElement>('.c3'),
   ];
-  const fillEl = layer.querySelector<HTMLElement>('.pv-cur-fill');
+  const edgeEl = layer.querySelector<HTMLElement>('.pv-cur-fill');
   const tagEl = layer.querySelector<HTMLElement>('.pv-cur-tag');
   const tagText = layer.querySelector<HTMLElement>('[data-pv-cur-text]');
   const tagIcon = layer.querySelector<HTMLElement>('[data-pv-cur-icon]');
@@ -170,13 +179,12 @@ if (layer) {
   let px = -100;
   let py = -100;
   let inside = false;
-  let lastMoveAt = 0;
   let geom: { x: number; y: number; w: number; h: number } | null = null;
   let target: TargetInfo | null = null;
   let down = false;
   let downTarget: TargetInfo | null = null;
-  let lockUntil = 0;
-  let lockRect: { x: number; y: number; w: number; h: number } | null = null;
+  let burstUntil = 0;
+  let burstOrigin: { x: number; y: number; w: number; h: number } | null = null;
   let rafId = 0;
   let lastFrame = 0;
   let toastTimer = 0;
@@ -189,14 +197,7 @@ if (layer) {
     toastEl.textContent = msg;
     toastEl.classList.add('is-show');
     window.clearTimeout(toastTimer);
-    toastTimer = window.setTimeout(() => toastEl.classList.remove('is-show'), 1800);
-  }
-
-  function syncMount() {
-    const dlg = document.querySelector('dialog[open]');
-    const host = (dlg as HTMLElement | null) || document.body;
-    if (layer && layer.parentElement !== host) host.appendChild(layer);
-    if (toastEl.parentElement !== host) host.appendChild(toastEl);
+    toastTimer = window.setTimeout(() => toastEl.classList.remove('is-show'), 1700);
   }
 
   function clearLitClasses() {
@@ -214,7 +215,7 @@ if (layer) {
     layer.classList.toggle('is-targeting', kind !== 'none');
     layer.classList.toggle('is-down', down);
     layer.classList.toggle('is-press-action', down && kind === 'action');
-    layer.classList.toggle('is-press-text', down && kind === 'text');
+    layer.classList.toggle('is-press-text', down && (kind === 'text' || kind === 'none'));
   }
 
   function leavePage() {
@@ -223,10 +224,16 @@ if (layer) {
     downTarget = null;
     target = null;
     geom = null;
-    lockUntil = 0;
-    lockRect = null;
+    burstUntil = 0;
     root.classList.remove('pv-cursor-in');
-    layer?.classList.remove('is-targeting', 'is-down', 'is-press-action', 'is-press-text');
+    layer?.classList.remove(
+      'is-targeting',
+      'is-down',
+      'is-press-action',
+      'is-press-text',
+      'is-releasing',
+      'is-release-action',
+    );
     if (tagEl) tagEl.hidden = true;
     clearLitClasses();
     window.dispatchEvent(new CustomEvent('pv-cursor-visibility', { detail: { inside: false } }));
@@ -237,36 +244,36 @@ if (layer) {
     px = x;
     py = y;
     inside = true;
-    lastMoveAt = performance.now();
     geom = null;
     target = resolveTarget(document.elementFromPoint(x, y));
-    downTarget = down ? target : null;
     root.classList.add('pv-cursor-in');
-    syncMount();
     applyModeClasses();
     wake();
     window.dispatchEvent(new CustomEvent('pv-cursor-visibility', { detail: { inside: true } }));
   }
 
   function computeGoal(): { x: number; y: number; w: number; h: number } {
-    if (performance.now() < lockUntil && lockRect) return lockRect;
+    if (performance.now() < burstUntil && burstOrigin) {
+      // 松开后的释放态：200ms 内平滑向外弹开再收回，无阻塞
+      const prog = Math.min(1, Math.max(0, 1 - (burstUntil - performance.now()) / 210));
+      const grow = 18 * Math.sin(Math.PI * prog);
+      return {
+        x: burstOrigin.x - grow,
+        y: burstOrigin.y - grow,
+        w: burstOrigin.w + grow * 2,
+        h: burstOrigin.h + grow * 2,
+      };
+    }
     const t = down ? downTarget : target;
     if (t && t.el.isConnected) {
       const r = t.el.getBoundingClientRect();
       if (r.width > 0 && r.height > 0) {
-        if (t.kind === 'action') {
-          const pad = down ? Math.max(2, t.pad - 3) : t.pad;
-          const h = (r.height + pad * 2) * (down ? 0.84 : 1);
-          const yShift = down ? (r.height + pad * 2 - h) * 0.72 : 0;
-          return { x: r.left - pad, y: r.top - pad + yShift, w: r.width + pad * 2, h };
-        }
-        // 文本按压：保持现在线上保留的轻微内收（pad 4->2，高度不压缩）
-        const pad = down ? 2 : t.pad;
+        // 与线上保留版一致：按住内收 pad 减 3，不压扁高度
+        const pad = down ? Math.max(2, t.pad - 3) : t.pad;
         return { x: r.left - pad, y: r.top - pad, w: r.width + pad * 2, h: r.height + pad * 2 };
       }
     }
-    // 自由小方框：22x22 跟随鼠标中心
-    const s = down ? 17 : 22;
+    const s = down ? 19 : 26;
     return { x: px - s / 2, y: py - s / 2, w: s, h: s };
   }
 
@@ -276,8 +283,7 @@ if (layer) {
       leavePage();
       return;
     }
-
-    // 视口边缘与失活超时兜底：鼠标已经离开窗口但没触发 mouseout 时（如快速甩出），也能归还系统光标
+    // 移出窗口边缘即收起取景框（系统鼠标本来就在，始终可自由离开）
     if (px <= 0.5 || py <= 0.5 || px >= window.innerWidth - 0.5 || py >= window.innerHeight - 0.5) {
       leavePage();
       return;
@@ -286,7 +292,6 @@ if (layer) {
     const dt = lastFrame ? Math.min((now - lastFrame) / 1000, 0.05) : 0.016;
     lastFrame = now;
 
-    // 目标有效性复检
     if (target && (!target.el.isConnected || isHiddenOrDisabled(target.el))) {
       target = resolveTarget(document.elementFromPoint(px, py));
       applyModeClasses();
@@ -295,82 +300,64 @@ if (layer) {
 
     const goal = computeGoal();
     if (!geom) geom = { ...goal };
-    const k = reducedMotion.matches ? 1 : 1 - Math.exp(-34 * dt);
+    const k = reducedMotion.matches ? 1 : 1 - Math.exp(-26 * dt);
     for (const p of ['x', 'y', 'w', 'h'] as const) {
       geom[p] += (goal[p] - geom[p]) * k;
       if (Math.abs(goal[p] - geom[p]) < 0.08) geom[p] = goal[p];
     }
 
-    // 四角坐标
     const x0 = geom.x;
     const y0 = geom.y;
     const x1 = geom.x + geom.w;
     const y1 = geom.y + geom.h;
+    const cw = corners[0]?.offsetWidth || 10;
+    const ch = corners[0]?.offsetHeight || 10;
     const pts = [
       [x0, y0],
-      [x1, y0],
-      [x1, y1],
-      [x0, y1],
+      [x1 - cw, y0],
+      [x1 - cw, y1 - ch],
+      [x0, y1 - ch],
     ];
     corners.forEach((c, i) => {
       if (c) c.style.transform = `translate3d(${pts[i][0].toFixed(2)}px, ${pts[i][1].toFixed(2)}px, 0)`;
     });
 
-    if (fillEl) {
-      fillEl.style.width = `${geom.w.toFixed(2)}px`;
-      fillEl.style.height = `${geom.h.toFixed(2)}px`;
-      fillEl.style.left = `${geom.x.toFixed(2)}px`;
-      fillEl.style.top = `${geom.y.toFixed(2)}px`;
+    // 细虚线边（只画线，无底色填充）
+    if (edgeEl) {
+      edgeEl.style.left = `${geom.x.toFixed(2)}px`;
+      edgeEl.style.top = `${geom.y.toFixed(2)}px`;
+      edgeEl.style.width = `${geom.w.toFixed(2)}px`;
+      edgeEl.style.height = `${geom.h.toFixed(2)}px`;
     }
 
-    // 元素高亮态
+    // 不点亮、不改底色，绝不给元素套底板/迷彩
+    clearLitClasses();
+
+    // 标签只在可点击目标上出现
     const activeT = down ? downTarget : target;
-    document.querySelectorAll('.is-pv-action-lit, .is-pv-action-press, .is-pv-text-press').forEach((n) => {
-      if (!activeT || n !== activeT.el) {
-        n.classList.remove('is-pv-action-lit', 'is-pv-action-press', 'is-pv-text-press');
-      }
-    });
-    if (activeT) {
-      if (activeT.kind === 'action') {
-        activeT.el.classList.add(down ? 'is-pv-action-press' : 'is-pv-action-lit');
-        activeT.el.classList.remove('is-pv-text-press');
-      } else if (down) {
-        activeT.el.classList.add('is-pv-text-press');
-      }
-    }
-
-    // 提示标签：可点击常驻显示动作；不可点击默认隐藏（开关打开时淡色显示「不可点击」）
-    const showLabel =
-      activeT &&
-      ((activeT.kind === 'action' && Boolean(activeT.label)) || (activeT.kind === 'text' && textHint));
-    if (showLabel && tagEl && tagText && tagIcon) {
-      const text = activeT.kind === 'action' && down ? `${activeT.label} · 松开` : activeT.label;
+    const showLabel = Boolean(activeT && activeT.kind === 'action' && activeT.label && performance.now() >= burstUntil);
+    if (showLabel && tagEl && tagText && tagIcon && activeT) {
+      const text = down && activeT.kind === 'action' ? `${activeT.label} ✓` : activeT.label;
       if (tagText.textContent !== text) tagText.textContent = text;
       if (tagIcon.textContent !== activeT.icon) tagIcon.textContent = activeT.icon;
-      tagEl.classList.toggle('is-muted', activeT.kind === 'text');
+      tagEl.classList.remove('is-muted');
       tagEl.hidden = false;
       const lw = tagEl.offsetWidth || 120;
-      const lh = tagEl.offsetHeight || 28;
-      let lx = Math.max(10, Math.min(window.innerWidth - lw - 10, geom.x + geom.w - lw + 4));
+      const lh = tagEl.offsetHeight || 30;
+      let lx = Math.max(10, Math.min(window.innerWidth - lw - 10, geom.x));
       let ly = y0 - lh - 10;
-      if (ly < 72) ly = y1 + 12;
+      // 放在角标上方，避开鼠标箭头本身（系统鼠标在 geom 附近）
+      if (ly < 68) ly = y1 + 12;
       tagEl.style.transform = `translate3d(${lx.toFixed(1)}px, ${ly.toFixed(1)}px, 0)`;
     } else if (tagEl) {
       tagEl.hidden = true;
     }
 
-    const settled =
-      Math.abs(goal.x - geom.x) < 0.12 &&
-      Math.abs(goal.y - geom.y) < 0.12 &&
-      Math.abs(goal.w - geom.w) < 0.12 &&
-      Math.abs(goal.h - geom.h) < 0.12 &&
-      now >= lockUntil;
-
-    if (!settled || now < lockUntil) {
+    if (performance.now() < burstUntil || Math.abs(goal.x - geom.x) > 0.12 || Math.abs(goal.y - geom.y) > 0.12) {
       rafId = window.requestAnimationFrame(paint);
     } else {
       lastFrame = 0;
-      rafId = window.requestAnimationFrame(paint); // 持续低频保活以处理锁定到期与越界兜底
+      rafId = window.requestAnimationFrame(paint);
     }
   }
 
@@ -378,64 +365,121 @@ if (layer) {
     if (!rafId && inside) rafId = window.requestAnimationFrame(paint);
   }
 
-  /* ---------- 瓦解外扩释放动效（约 0.2s） ---------- */
-  function playBurst(rect: { x: number; y: number; w: number; h: number }) {
+  /* ---------- 松开的释放反馈：只在原框上让四角向外弹 0.2s，纯视觉、绝不拦截跳转 ---------- */
+  function triggerReleaseVisual(el: HTMLElement | null) {
     if (!layer) return;
-    const host = layer.parentElement || document.body;
-    const cx = rect.x + rect.w / 2;
-    const cy = rect.y + rect.h / 2;
+    const r = el && el.isConnected ? el.getBoundingClientRect() : null;
+    burstOrigin = r ? { x: r.left - 5, y: r.top - 5, w: r.width + 10, h: r.height + 10 } : null;
+    burstUntil = performance.now() + 210;
+    layer.classList.add('is-releasing');
+    if (r) layer.classList.add('is-release-action');
+    window.setTimeout(() => {
+      layer.classList.remove('is-releasing', 'is-release-action');
+      burstOrigin = null;
+      wake();
+    }, 215);
+    window.dispatchEvent(new CustomEvent('pv-cursor-burst', { detail: r }));
+    wake();
+  }
 
-    // 1) 虚线外扩环
-    const ring = document.createElement('div');
-    ring.className = 'pv-burst-ring';
-    ring.style.left = `${rect.x - 4}px`;
-    ring.style.top = `${rect.y - 4}px`;
-    ring.style.width = `${rect.w + 8}px`;
-    ring.style.height = `${rect.h + 8}px`;
-    host.appendChild(ring);
+  /* ---------- 下载保护：全局唯一弹窗 + 单次下载锁 ---------- */
+  const downloadedFiles = new Map<string, { name: string; at: number }>();
+  let confirmOpen = false;
 
-    // 2) 四个角标向外飞散
-    const cornersSpec = [
-      { x: rect.x - 4, y: rect.y - 4, dx: -26, dy: -20, b: 'border-top-width:2px;border-left-width:2px;' },
-      { x: rect.x + rect.w - 8, y: rect.y - 4, dx: 26, dy: -20, b: 'border-top-width:2px;border-right-width:2px;' },
-      { x: rect.x + rect.w - 8, y: rect.y + rect.h - 8, dx: 26, dy: 20, b: 'border-bottom-width:2px;border-right-width:2px;' },
-      { x: rect.x - 4, y: rect.y + rect.h - 8, dx: -26, dy: 20, b: 'border-bottom-width:2px;border-left-width:2px;' },
-    ];
-    cornersSpec.forEach((c) => {
-      const el = document.createElement('i');
-      el.className = 'pv-burst-corner';
-      el.style.cssText += c.b;
-      host.appendChild(el);
-      el.animate(
-        [
-          { transform: `translate(${c.x}px, ${c.y}px) rotate(0deg)`, opacity: 1 },
-          { transform: `translate(${c.x + c.dx}px, ${c.y + c.dy}px) rotate(${c.dx > 0 ? 28 : -28}deg)`, opacity: 0 },
-        ],
-        { duration: 230, easing: 'cubic-bezier(0.16, 1, 0.3, 1)', fill: 'forwards' },
-      ).onfinish = () => el.remove();
-    });
+  function ensureDownloadDialog(): HTMLDialogElement {
+    let dlg = document.querySelector<HTMLDialogElement>('[data-pv-dl-dialog]');
+    if (dlg) return dlg;
+    dlg = document.createElement('dialog');
+    dlg.setAttribute('data-pv-dl-dialog', '');
+    dlg.className = 'pv-dl-dialog';
+    dlg.innerHTML = `
+      <div class="pv-dl-box">
+        <p class="pv-dl-kicker">下载确认</p>
+        <h3 data-pv-dl-title>确认下载这份文件吗？</h3>
+        <p class="pv-dl-desc" data-pv-dl-desc></p>
+        <div class="pv-dl-actions">
+          <button type="button" class="btn btn-ghost" data-pv-dl-cancel>取消</button>
+          <button type="button" class="btn btn-primary" data-pv-dl-ok>确认下载（仅此 1 份）</button>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(dlg);
+    return dlg;
+  }
 
-    // 3) 细碎屑微粒向外释放（“小小的瓦解感”）
-    for (let i = 0; i < 12; i += 1) {
-      const a = (Math.PI * 2 * i) / 12 + (i % 2) * 0.2;
-      const dist = 30 + (i % 3) * 14;
-      const bit = document.createElement('i');
-      bit.className = 'pv-burst-bit';
-      if (i % 2 === 0) bit.style.background = '#2e7d46';
-      host.appendChild(bit);
-      const sx = cx + Math.cos(a) * rect.w * 0.42;
-      const sy = cy + Math.sin(a) * rect.h * 0.38;
-      bit.animate(
-        [
-          { transform: `translate(${sx}px, ${sy}px) scale(1)`, opacity: 0.95 },
-          { transform: `translate(${sx + Math.cos(a) * dist}px, ${sy + Math.sin(a) * dist}px) scale(0.3)`, opacity: 0 },
-        ],
-        { duration: 210 + (i % 3) * 20, easing: 'cubic-bezier(0.16, 1, 0.3, 1)', fill: 'forwards' },
-      ).onfinish = () => bit.remove();
+  function askDownload(url: string, filename: string) {
+    if (confirmOpen) {
+      showToast('请先处理当前的下载确认框');
+      return;
+    }
+    const dlg = ensureDownloadDialog();
+    const prev = downloadedFiles.get(url);
+    const title = dlg.querySelector<HTMLElement>('[data-pv-dl-title]');
+    const desc = dlg.querySelector<HTMLElement>('[data-pv-dl-desc]');
+    const okBtn = dlg.querySelector<HTMLButtonElement>('[data-pv-dl-ok]');
+    const cancelBtn = dlg.querySelector<HTMLButtonElement>('[data-pv-dl-cancel]');
+
+    if (title) title.textContent = prev ? '确认再次下载这份文件吗？' : '确认下载这份文件吗？';
+    if (desc) {
+      desc.textContent = prev
+        ? `你在 ${new Date(prev.at).toLocaleTimeString('zh-CN', { hour12: false })} 已经下载过「${prev.name}」。是否再下载 1 份？系统已锁定防连发，确认后只会下载 1 份。`
+        : `文件：${filename}。点击「确认下载」只会触发一次下载，不会连续蹦出多份。`;
     }
 
-    window.setTimeout(() => ring.remove(), 260);
-    window.dispatchEvent(new CustomEvent('pv-cursor-burst', { detail: rect }));
+    let settled = false;
+    const cleanup = () => {
+      confirmOpen = false;
+      settled = true;
+      if (dlg.open) dlg.close();
+      okBtn?.removeEventListener('click', onOk);
+      cancelBtn?.removeEventListener('click', onCancel);
+      dlg.removeEventListener('cancel', onNativeCancel);
+    };
+    const onOk = () => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      triggerReleaseVisual(null);
+      performSingleDownload(url, filename);
+    };
+    const onCancel = () => {
+      cleanup();
+      showToast('已取消下载，没有产生任何文件');
+    };
+    const onNativeCancel = (e: Event) => {
+      e.preventDefault();
+      onCancel();
+    };
+
+    okBtn?.addEventListener('click', onOk);
+    cancelBtn?.addEventListener('click', onCancel);
+    dlg.addEventListener('cancel', onNativeCancel);
+    confirmOpen = true;
+    dlg.showModal();
+  }
+
+  let downloadInFlight = false;
+  function performSingleDownload(url: string, filename: string) {
+    if (downloadInFlight) {
+      showToast('正在下载中，请勿重复点击');
+      return;
+    }
+    downloadInFlight = true;
+    const a = document.createElement('a');
+    a.href = url;
+    a.setAttribute('data-pv-internal-dl', '1');
+    a.download = filename || '';
+    a.rel = 'noopener';
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    window.setTimeout(() => a.remove(), 1000);
+    downloadedFiles.set(url, { name: filename || url.split('/').pop() || url, at: Date.now() });
+    window.setTimeout(() => {
+      downloadInFlight = false;
+    }, 1500);
+    showToast(`已发起下载（仅 1 份）：${filename || '文件'}`);
+    window.dispatchEvent(new CustomEvent('pv-single-download', { detail: { url, filename } }));
   }
 
   /* ---------- 事件绑定 ---------- */
@@ -443,23 +487,18 @@ if (layer) {
     'pointermove',
     (e) => {
       if (e.pointerType !== 'mouse' && e.pointerType !== 'pen') return;
-      // 刚移回窗口（如移出窗口后鼠标悬在浏览器边框 / 标签页外）：直接忽略
       if (e.clientX <= 0 || e.clientY <= 0 || e.clientX >= window.innerWidth || e.clientY >= window.innerHeight) {
         if (inside) leavePage();
         return;
       }
-      const wasInside = inside;
       px = e.clientX;
       py = e.clientY;
-      lastMoveAt = performance.now();
       if (!inside) {
         enterPage(px, py);
         return;
       }
       if (!enabled) return;
-      if (!wasInside) return;
-      const under = document.elementFromPoint(px, py);
-      const next = resolveTarget(under);
+      const next = resolveTarget(document.elementFromPoint(px, py));
       const changed = (next?.el || null) !== (target?.el || null) || (next?.kind || 'none') !== (target?.kind || 'none');
       target = next;
       if (changed) applyModeClasses();
@@ -491,159 +530,74 @@ if (layer) {
 
   window.addEventListener(
     'pointerup',
-    () => {
+    (e) => {
       if (!down) return;
+      const dt = downTarget;
       down = false;
       downTarget = null;
       applyModeClasses();
+      // 松开在可点击上：视觉反馈立即播放；若这个 click 马上要真跳转/下载，真实动作照常立即执行不延迟
+      if (e.button === 0 && inside) {
+        const under = document.elementFromPoint(e.clientX, e.clientY);
+        const el = under ? under.closest(ACTION_SELECTOR) : null;
+        if (dt && dt.kind === 'action' && el instanceof HTMLElement) {
+          triggerReleaseVisual(el);
+        }
+      }
       wake();
     },
     { passive: true },
   );
 
-  // 捕获阶段拦截可点击跳转：先播约 0.2s 瓦解外扩动效，再执行跳转
+  // click：除了「拦截真实 download 链接改走确认弹窗」以外，绝不拦截任何跳转，零延迟
   document.addEventListener(
     'click',
     (e) => {
       const me = e as MouseEvent;
       if (me.button !== 0 || me.metaKey || me.ctrlKey || me.shiftKey || me.altKey) return;
-      if (!enabled || !inside || !finePointer.matches || me.detail === 0) return;
       const origin = me.target as Element | null;
       if (!origin) return;
 
-      // 显式要求不延迟/不拦截的元素（如页面内演示开关之外的纯本地切换也可播动效，但不拦默认行为）
-      const el = origin.closest(ACTION_SELECTOR);
-      if (!(el instanceof HTMLElement)) return;
-      if (el.hasAttribute('data-no-cur-delay') && el.tagName !== 'BUTTON') return;
+      // 程序内部已确认过的下载直通放行（不再触发确认框）
+      const internal = origin.closest('a[data-pv-internal-dl]');
+      if (internal) return;
 
-      const t = target && target.el === el ? target : resolveTarget(el);
-      const rect = el.getBoundingClientRect();
-      const r = { x: rect.left, y: rect.top, w: rect.width, h: rect.height };
-
-      if (el.hasAttribute('data-no-cur-delay') && el.tagName === 'BUTTON') {
-        // 开关类按钮同样给瓦解散开，只是不拦截其本地业务
-        playBurst(r);
-        lockUntil = performance.now() + 230;
-        lockRect = { x: r.x, y: r.y + 6, w: r.w, h: r.h * 0.84 };
-        wake();
-        return;
-      }
-
-      // 下载类链接：同步触发浏览器下载，当前页原地播瓦解动效
-      if (el instanceof HTMLAnchorElement && el.hasAttribute('download')) {
-        playBurst(r);
-        showToast('已开始下载 · 瓦解反馈完成');
-        return;
-      }
-
-      // 新标签外链：同步 window.open 防拦截，当前页播放瓦解动效，方便用户反复试手感
-      if (el instanceof HTMLAnchorElement && el.target === '_blank') {
-        const url = el.href;
-        if (url && !url.startsWith('javascript:')) {
-          e.preventDefault();
-          e.stopPropagation();
-          window.open(url, '_blank', 'noopener');
-          playBurst(r);
-          lockUntil = performance.now() + 230;
-          lockRect = { x: r.x, y: r.y + 6, w: r.w, h: r.h * 0.84 };
-          wake();
-          showToast('已在新标签打开 · 本页完成 0.2s 瓦解动效');
-          window.dispatchEvent(new CustomEvent('pv-cursor-nav', { detail: { mode: 'new-tab', url } }));
-        }
-        return;
-      }
-
-      // 同页链接跳转（排除页内 # 锚点平滑滚动，锚点也播动效但立即滚）
-      if (el instanceof HTMLAnchorElement) {
-        const rawHref = el.getAttribute('href') || '';
-        if (!rawHref || rawHref.startsWith('javascript:') || rawHref.startsWith('mailto:') || rawHref.startsWith('tel:')) {
-          playBurst(r);
-          return;
-        }
+      const dlLink = origin.closest('a[download]');
+      if (dlLink instanceof HTMLAnchorElement) {
+        // 非用户真实点击（脚本自动触发）且不是真实键盘/辅助技术激活（detail===0 且非 keyboard）：
+        // 测试脚本用 el.click() 模拟时 isTrusted=false，这里仅拦截 detail===1 的真实鼠标点击或键盘激活；
+        // 但为防页内任何程序自动弹下载，非内部标记的 download 链接统一拦截确认。
         e.preventDefault();
         e.stopPropagation();
-        playBurst(r);
-        lockUntil = performance.now() + 240;
-        lockRect = { x: r.x, y: r.y + 6, w: r.w, h: r.h * 0.84 };
-        wake();
-        if (rawHref.startsWith('#')) {
-          const targetEl = document.querySelector(rawHref);
-          targetEl?.scrollIntoView({ behavior: reducedMotion.matches ? 'auto' : 'smooth' });
-          window.dispatchEvent(new CustomEvent('pv-cursor-nav', { detail: { mode: 'anchor', url: rawHref } }));
-        } else {
-          const url = el.href;
-          window.dispatchEvent(new CustomEvent('pv-cursor-nav', { detail: { mode: 'delay-nav', url } }));
-          window.setTimeout(() => {
-            window.location.assign(url);
-          }, 210);
-        }
+        e.stopImmediatePropagation();
+        askDownload(dlLink.href, dlLink.getAttribute('download') || '');
         return;
       }
 
-      // button 等：直接播瓦解动效，不延迟其业务逻辑（页面内自行处理）
-      playBurst(r);
-      lockUntil = performance.now() + 230;
-      lockRect = { x: r.x, y: r.y + 6, w: r.w, h: r.h * 0.84 };
-      wake();
-      window.dispatchEvent(new CustomEvent('pv-cursor-nav', { detail: { mode: 'button' } }));
-      void t;
+      // 其它所有链接（站内/站外/锚点）直接让浏览器原生处理，完全无阻塞延迟
     },
     true,
   );
 
-  // 移出窗口 / 失焦 / 切后台：立刻归还系统光标
-  document.addEventListener(
-    'mouseout',
-    (e) => {
-      if (!e.relatedTarget) leavePage();
-    },
-    { passive: true },
-  );
+  // 移出窗口 / 切后台
+  document.addEventListener('mouseout', (e) => {
+    if (!e.relatedTarget) leavePage();
+  }, { passive: true });
   root.addEventListener('mouseleave', leavePage, { passive: true });
-  root.addEventListener('pointerleave', (e) => {
-    if (!e.pointerType || e.pointerType === 'mouse') leavePage();
-  });
   window.addEventListener('mouseleave', leavePage, { passive: true });
   window.addEventListener('blur', leavePage);
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) leavePage();
   });
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') {
-      leavePage();
-      showToast('已按 Esc 退出取景框，移动鼠标即可重新进入');
-    }
-  });
   document.addEventListener('fullscreenchange', leavePage);
-
-  // 低耗时兜底巡检：长时间没收到移动但坐标在边缘外、或滚动了但目标变化时重算
-  window.setInterval(() => {
-    if (!inside) return;
-    if (px <= 0 || py <= 0 || px >= window.innerWidth || py >= window.innerHeight) leavePage();
-  }, 400);
-
-  window.addEventListener('scroll', () => {
-    if (inside && target) wake();
-  }, { passive: true });
-
-  window.addEventListener('resize', () => {
-    if (inside && (px >= window.innerWidth || py >= window.innerHeight)) leavePage();
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') leavePage();
   });
-
-  // 弹窗开关时把光标层挂进 top layer
-  const mo = new MutationObserver(() => {
-    if (inside) {
-      syncMount();
-      wake();
-    }
-  });
-  mo.observe(document.documentElement, { subtree: true, attributes: true, attributeFilter: ['open'] });
 
   finePointer.addEventListener('change', (e) => {
     if (!e.matches) leavePage();
   });
 
-  /* ---------- 暴露给测试页底部开关控制 ---------- */
   const api = {
     setEnabled(next: boolean) {
       enabled = next;
@@ -653,7 +607,7 @@ if (layer) {
         /* ignore */
       }
       if (!enabled) leavePage();
-      else showToast('移动鼠标进入网页即启用取景框');
+      else showToast('取景框已开启（系统鼠标会保留）');
       window.dispatchEvent(new CustomEvent('pv-cursor-enabled', { detail: { enabled } }));
     },
     isEnabled: () => enabled,
@@ -666,6 +620,9 @@ if (layer) {
       }
     },
     getTextHint: () => textHint,
+    /** 给页面内演示按钮用：点击时触发一次 0.2s 视觉释放（不影响任何跳转） */
+    pulseRelease: (el?: HTMLElement | null) => triggerReleaseVisual(el || null),
+    downloadUrlOnce: (url: string, name: string) => askDownload(url, name),
   };
   (window as unknown as { __pvCursor?: typeof api }).__pvCursor = api;
 }

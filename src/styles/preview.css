@@ -90,12 +90,12 @@
 .pv-dock-links {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 10px;
   align-items: center;
 }
 
 .pv-dock-links a {
-  padding: 4px 10px;
+  padding: 7px 15px;
   border: 1px solid transparent;
   border-radius: 6px;
   color: var(--ink-2);
@@ -1222,17 +1222,19 @@
 }
 
 /* ==========================================================================
-   新光标视觉层（仅在 html.pv-cursor-in 且桌面精细指针下隐藏原生光标）
+   新光标视觉层 v3（系统鼠标始终存在，取景框只是叠加的预览效果）
    ========================================================================== */
 
+/* 明确绝不隐藏原生光标 */
 html.pv-cursor-in body,
 html.pv-cursor-in a,
 html.pv-cursor-in button,
-html.pv-cursor-in summary,
-html.pv-cursor-in label,
-html.pv-cursor-in input,
-html.pv-cursor-in [role='button'] {
-  cursor: none !important;
+html.pv-cursor-in summary {
+  cursor: auto;
+}
+html.pv-cursor-in a[href],
+html.pv-cursor-in button {
+  cursor: pointer;
 }
 
 .pv-cur-layer {
@@ -1248,30 +1250,23 @@ html.pv-cursor-in .pv-cur-layer {
   opacity: 1;
 }
 
+/* 细虚线边：只画线，永远没有底色填充 */
 .pv-cur-fill {
   position: fixed;
   top: 0;
   left: 0;
   width: 0;
   height: 0;
-  border-radius: 4px;
-  background: rgba(200, 238, 88, 0.035);
-  border: 1px solid rgba(200, 238, 88, 0.12);
+  border-radius: 5px;
+  background: transparent !important;
+  border: 1px dashed rgba(200, 238, 88, 0.36);
   opacity: 0;
+  transform: none !important;
   pointer-events: none;
-  transform-origin: 50% 100%;
+  transition: border-color 120ms ease, opacity 120ms ease;
 }
 
-.pv-cur-layer.is-press-action .pv-cur-fill {
-  background: rgba(34, 98, 50, 0.42);
-  border-color: rgba(74, 165, 99, 0.65);
-  opacity: 1;
-  transform: scaleY(0.78) translateY(10%);
-}
-
-.pv-cur-layer.is-press-text .pv-cur-fill {
-  background: rgba(200, 238, 88, 0.06);
-  border-color: rgba(200, 238, 88, 0.2);
+.pv-cur-layer.is-targeting .pv-cur-fill {
   opacity: 1;
 }
 
@@ -1279,77 +1274,76 @@ html.pv-cursor-in .pv-cur-layer {
   position: fixed;
   top: 0;
   left: 0;
-  width: 10px;
-  height: 10px;
-  border: 0 solid var(--accent);
-  will-change: transform;
+  width: 11px;
+  height: 11px;
+  margin: 0 !important;
+  border: 0 solid rgba(216, 250, 122, 0.9);
+  will-change: transform, width, height;
   pointer-events: none;
+  transition: border-color 90ms ease, width 90ms ease, height 90ms ease, filter 90ms ease;
 }
 
 .pv-cur-c.c0 { border-top-width: 2px; border-left-width: 2px; }
-.pv-cur-c.c1 { border-top-width: 2px; border-right-width: 2px; margin-left: -10px; }
-.pv-cur-c.c2 { border-bottom-width: 2px; border-right-width: 2px; margin-left: -10px; margin-top: -10px; }
-.pv-cur-c.c3 { border-bottom-width: 2px; border-left-width: 2px; margin-top: -10px; }
+.pv-cur-c.c1 { border-top-width: 2px; border-right-width: 2px; }
+.pv-cur-c.c2 { border-bottom-width: 2px; border-right-width: 2px; }
+.pv-cur-c.c3 { border-bottom-width: 2px; border-left-width: 2px; }
 
+/* 未吸附元素时的自由取景小框：小一号绿角标围绕系统光标 */
 .pv-cur-layer.is-free .pv-cur-c {
-  width: 7px;
-  height: 7px;
-  border-color: rgba(241, 239, 233, 0.88);
+  width: 8px;
+  height: 8px;
+  border-color: rgba(216, 250, 122, 0.85);
 }
 
-.pv-cur-layer.is-free .pv-cur-c.c1,
-.pv-cur-layer.is-free .pv-cur-c.c2 { margin-left: -7px; }
-.pv-cur-layer.is-free .pv-cur-c.c2,
-.pv-cur-layer.is-free .pv-cur-c.c3 { margin-top: -7px; }
-
-.pv-cur-layer.is-text .pv-cur-c {
-  border-color: rgba(241, 239, 233, 0.72);
-  width: 9px;
-  height: 9px;
-}
-
-.pv-cur-layer.is-text .pv-cur-c.c1,
-.pv-cur-layer.is-text .pv-cur-c.c2 { margin-left: -9px; }
-.pv-cur-layer.is-text .pv-cur-c.c2,
-.pv-cur-layer.is-text .pv-cur-c.c3 { margin-top: -9px; }
-
-/* 按压不可点击文本：保持现在线上保留的收紧样式（角标不变白、不套深绿） */
+/* 按住不可点击文本或空白 → 变成白色（点击没有效果） */
 .pv-cur-layer.is-press-text .pv-cur-c {
-  border-color: rgba(200, 238, 88, 0.95);
+  border-color: #ffffff !important;
+  filter: none;
 }
 
-/* 按压可点击：深绿 */
+.pv-cur-layer.is-press-text .pv-cur-fill {
+  border-color: rgba(255, 255, 255, 0.52);
+}
+
+/* 按住可点击按钮/链接 → 正确的鲜绿色（点击有效果），不画底色、不迷彩 */
 .pv-cur-layer.is-press-action .pv-cur-c {
-  border-color: #56c271;
+  border-color: #c8ee58 !important;
   width: 13px;
   height: 13px;
+  filter: drop-shadow(0 0 7px rgba(200, 238, 88, 0.65));
 }
 
-.pv-cur-layer.is-press-action .pv-cur-c.c1,
-.pv-cur-layer.is-press-action .pv-cur-c.c2 { margin-left: -13px; }
-.pv-cur-layer.is-press-action .pv-cur-c.c2,
-.pv-cur-layer.is-press-action .pv-cur-c.c3 { margin-top: -13px; }
+.pv-cur-layer.is-press-action .pv-cur-fill {
+  border-color: rgba(200, 238, 88, 0.8);
+  border-width: 1.5px;
+}
 
-/* 提示标签：只出现在可点击上（或显式开启的不可点击弱提示） */
+/* 释放瞬间四角闪一下绿光后回落 */
+.pv-cur-layer.is-release-action .pv-cur-c {
+  border-color: #c8ee58;
+  filter: drop-shadow(0 0 8px rgba(200, 238, 88, 0.55));
+}
+
+/* 提示标签：只出现在可点击目标上 */
 .pv-cur-tag {
   position: fixed;
   top: 0;
   left: 0;
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  padding: 6px 11px;
-  border-radius: 7px;
-  background: rgba(14, 18, 14, 0.92);
+  gap: 8px;
+  padding: 7px 12px;
+  border-radius: 8px;
+  background: rgba(12, 15, 12, 0.92);
   border: 1px solid rgba(200, 238, 88, 0.42);
   color: #eef6e8;
   font-family: var(--font-sans);
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 500;
   line-height: 1.3;
   white-space: nowrap;
   pointer-events: none;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.38);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
   will-change: transform;
 }
 
@@ -1361,8 +1355,9 @@ html.pv-cursor-in .pv-cur-layer {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 16px;
-  height: 16px;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
   border-radius: 4px;
   background: rgba(200, 238, 88, 0.18);
   color: var(--accent);
@@ -1371,103 +1366,88 @@ html.pv-cursor-in .pv-cur-layer {
 }
 
 .pv-cur-layer.is-press-action .pv-cur-tag {
-  background: #1e4d2c;
-  border-color: #56c271;
-  color: #ffffff;
+  border-color: rgba(200, 238, 88, 0.85);
 }
 
 .pv-cur-layer.is-press-action .pv-cur-tag .ico {
-  background: rgba(255, 255, 255, 0.18);
-  color: #ffffff;
+  background: var(--accent);
+  color: #111507;
 }
 
-.pv-cur-tag.is-muted {
-  background: rgba(18, 20, 24, 0.82);
-  border-color: rgba(241, 239, 233, 0.16);
-  color: rgba(200, 200, 194, 0.72);
-  font-size: 11.5px;
-  font-weight: 400;
-}
-
-.pv-cur-tag.is-muted .ico {
-  background: transparent;
-  color: rgba(200, 200, 194, 0.55);
-  font-size: 12px;
-}
-
-/* 目标元素本身的配合反馈：可点击按压时按钮变深绿 + 细微瓦解噪点 */
-.pv-scope .is-pv-action-lit {
-  box-shadow: inset 0 0 0 999px rgba(200, 238, 88, 0.05);
-}
-
-.pv-scope .is-pv-action-press {
-  background-color: #235832 !important;
-  background-image:
-    radial-gradient(circle at 22% 30%, rgba(255, 255, 255, 0.22) 0 1px, transparent 2px),
-    radial-gradient(circle at 68% 62%, rgba(255, 255, 255, 0.18) 0 1px, transparent 2px),
-    radial-gradient(circle at 82% 26%, rgba(0, 0, 0, 0.35) 0 1.5px, transparent 2.5px),
-    radial-gradient(circle at 40% 80%, rgba(0, 0, 0, 0.3) 0 1px, transparent 2px) !important;
-  background-size: 13px 13px, 17px 17px, 19px 19px, 11px 11px !important;
-  color: #ffffff !important;
-  border-color: #56c271 !important;
-  transform: translateY(2px) scale(0.985) !important;
-  transition: transform 90ms ease, background-color 90ms ease !important;
-}
-
+/* 元素本身不做任何大面积变色（彻底去掉底板与迷彩） */
+.pv-scope .is-pv-action-lit,
+.pv-scope .is-pv-action-press,
 .pv-scope .is-pv-text-press {
-  background-color: rgba(241, 239, 233, 0.035);
+  background-color: inherit;
+  box-shadow: none;
 }
 
-/* 瓦解释放粒子与外扩虚线环 */
-.pv-burst-ring {
-  position: fixed;
-  top: 0;
-  left: 0;
-  z-index: 9997;
-  pointer-events: none;
-  border: 1.5px dashed rgba(86, 194, 113, 0.9);
-  border-radius: 8px;
-  animation: pv-ring-burst 240ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+/* 长按选中色：柔和深绿而非亮白 */
+.pv-scope ::selection {
+  background: rgba(46, 110, 62, 0.5);
+  color: #f2f6ef;
 }
 
-@keyframes pv-ring-burst {
-  from { opacity: 0.95; transform: translate(var(--bx, 0px), var(--by, 0px)) scale(1); }
-  to { opacity: 0; transform: translate(var(--bx, 0px), var(--by, 0px)) scale(1.16); }
+/* 下载确认弹窗 */
+.pv-dl-dialog {
+  width: min(460px, calc(100vw - 32px));
+  max-width: none;
+  padding: 0;
+  border: 1px solid rgba(200, 238, 88, 0.36);
+  border-radius: 18px;
+  background: #11150f;
+  color: var(--ink);
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.65);
 }
 
-.pv-burst-corner {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 12px;
-  height: 12px;
-  border: 0 solid #56c271;
-  z-index: 9999;
-  pointer-events: none;
+.pv-dl-dialog::backdrop {
+  background: rgba(4, 6, 4, 0.72);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
 }
 
-.pv-burst-bit {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 5px;
-  height: 5px;
-  background: #8be39c;
-  border-radius: 1px;
-  z-index: 9999;
-  pointer-events: none;
+.pv-dl-box {
+  padding: 26px 26px 22px;
+}
+
+.pv-dl-kicker {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--accent);
+  letter-spacing: 0.08em;
+}
+
+.pv-dl-box h3 {
+  margin-top: 8px;
+  font-family: 'PvSerif', serif;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.pv-dl-desc {
+  margin-top: 12px;
+  font-size: 13.5px;
+  line-height: 1.8;
+  color: var(--ink-2);
+}
+
+.pv-dl-actions {
+  margin-top: 22px;
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
 }
 
 .pv-cur-toast {
   position: fixed;
   left: 50%;
-  bottom: 70px;
+  bottom: 68px;
   transform: translateX(-50%);
-  z-index: 9996;
+  z-index: 9999;
   padding: 8px 15px;
   border-radius: 999px;
-  background: rgba(20, 24, 20, 0.94);
-  border: 1px solid rgba(200, 238, 88, 0.35);
+  background: rgba(16, 20, 15, 0.95);
+  border: 1px solid rgba(200, 238, 88, 0.38);
   color: var(--ink);
   font-size: 12.5px;
   pointer-events: none;
@@ -1477,10 +1457,6 @@ html.pv-cursor-in .pv-cur-layer {
 
 .pv-cur-toast.is-show {
   opacity: 1;
-}
-
-.pv-text-select-guard {
-  user-select: text;
 }
 
 /* ==========================================================================
@@ -1806,10 +1782,10 @@ html.pv-cursor-in .pv-cur-layer {
 }
 
 .pv-doc-sheet {
-  padding: clamp(22px, 3.2vw, 42px);
-  border: 1px solid var(--line-2);
-  border-radius: 18px;
-  background: #111317;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
 }
 
 .pv-doc-sec {
@@ -1912,11 +1888,12 @@ html.pv-cursor-in .pv-cur-layer {
 }
 
 .pv-proj-card {
-  margin-top: 18px;
-  padding: 20px 22px;
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  background: rgba(241, 239, 233, 0.016);
+  margin-top: 24px;
+  padding: 18px 0 0;
+  border: 0;
+  border-top: 1px dashed rgba(241, 239, 233, 0.14);
+  border-radius: 0;
+  background: transparent;
 }
 
 .pv-proj-card:first-of-type {

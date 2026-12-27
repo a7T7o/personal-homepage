@@ -2,7 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import Icon from '../../components/Icon.astro';
 import ReturnHome from '../../components/ReturnHome.astro';
-import { PROJECTS, nextProject, type Project } from '../../data/projects';
+import { FEATURED_PROJECTS, nextFeaturedProject, type FeaturedProject } from '../../data/featured-projects';
 import { href } from '../../utils/url';
 import {
   WORK_HALF_SIZES,
@@ -11,15 +11,15 @@ import {
 } from '../../utils/images';
 
 export function getStaticPaths() {
-  return PROJECTS.map((p) => ({ params: { slug: p.slug }, props: { project: p } }));
+  return FEATURED_PROJECTS.map((p) => ({ params: { slug: p.slug }, props: { project: p } }));
 }
 
 interface Props {
-  project: Project;
+  project: FeaturedProject;
 }
 
 const { project } = Astro.props;
-const next = nextProject(project.slug);
+const next = nextFeaturedProject(project.slug);
 const cover = project.images[0];
 const gallery = project.images.slice(1);
 const video = project.video;
@@ -35,6 +35,18 @@ const description = `${project.name}｜${project.typeLine}。${project.summary}`
 ---
 
 <Base title={`${project.name}｜作品`} description={description} current="work" motion>
+  <div class="work-top-switch" data-work-top-switch aria-label="快速切换作品">
+    <div class="container work-top-switch-inner">
+      <a class="wts-prev" href={href(`/work/${FEATURED_PROJECTS[(FEATURED_PROJECTS.findIndex((x) => x.slug === project.slug) - 1 + FEATURED_PROJECTS.length) % FEATURED_PROJECTS.length].slug}/`)}>← 上一款</a>
+      <label class="wts-select-wrap">
+        <span class="sr-only">切换作品</span>
+        <select data-work-select aria-label="切换作品">
+          {FEATURED_PROJECTS.map((fp) => <option value={href(`/work/${fp.slug}/`)} selected={fp.slug === project.slug}>{fp.index} · {fp.name}</option>)}
+        </select>
+      </label>
+      <a class="wts-next" href={href(`/work/${next.slug}/`)}>下一款 →</a>
+    </div>
+  </div>
   <article class:list={['work-page', { 'has-video': Boolean(video) }]} style={`--proj:${project.accent}`} aria-labelledby="work-title">
     <header class="work-head">
       <div class="container">
@@ -49,7 +61,7 @@ const description = `${project.name}｜${project.typeLine}。${project.summary}`
 
         <div class="work-hero-grid">
           <div>
-            <div class="work-kicker"><span>{project.index}</span> / 04 · {project.period}</div>
+            <div class="work-kicker"><span>{project.index}</span> / 06 · {project.period}</div>
             <h1 id="work-title" class="work-title">{project.name}</h1>
             <p class="work-type">{project.typeLine}</p>
           </div>
@@ -132,7 +144,33 @@ const description = `${project.name}｜${project.typeLine}。${project.summary}`
 
     <div class="container work-layout">
       <aside class="work-aside">
-        <div class="meta-card">
+        <nav class="meta-card work-nav-card" aria-label="作品目录与页面章节">
+          <h2>全部作品 · 随时切换</h2>
+          <ul class="work-switch-list">
+            {FEATURED_PROJECTS.map((fp) => (
+              <li>
+                <a
+                  href={href(`/work/${fp.slug}/`)}
+                  class:list={[{ 'is-current': fp.slug === project.slug }]}
+                  aria-current={fp.slug === project.slug ? 'page' : undefined}
+                >
+                  <span class="ws-no">{fp.index}</span>
+                  <span class="ws-name">{fp.name.split('·').pop()}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+          <h2 class="work-sec-toc-title">本页目录</h2>
+          <ul class="work-sec-list">
+            <li><a href="#work-summary">概览</a></li>
+            {video && <li><a href="#demo-video">演示视频</a></li>}
+            <li><a href="#design-h">核心设计</a></li>
+            {project.verification.length > 0 && <li><a href="#verify-h">验证与落地</a></li>}
+            {gallery.length > 0 && <li><a href="#work-gallery">实机画面</a></li>}
+          </ul>
+        </nav>
+
+        <div class="meta-card" style="margin-top:14px;">
           <h2>项目信息</h2>
           <dl>
             <div class="meta-row">
@@ -178,7 +216,7 @@ const description = `${project.name}｜${project.typeLine}。${project.summary}`
       </aside>
 
       <div class="work-main">
-        <p class="work-lead" data-reveal>{project.summary}</p>
+        <p class="work-lead" id="work-summary" data-reveal>{project.summary}</p>
 
         <div class="core-callout" data-reveal>
           <span class="label">核心玩法</span>
@@ -225,7 +263,7 @@ const description = `${project.name}｜${project.typeLine}。${project.summary}`
           gallery.length > 0 && (
             <section class="work-section" aria-labelledby="gallery-h">
               <h2 id="gallery-h">画面</h2>
-              <div class="work-gallery" data-wg>
+              <div id="work-gallery" class="work-gallery" data-wg>
                 {gallery.map((img, idx) => (
                   <figure class="figure" data-wg-slide data-index={idx}>
                     <img
@@ -463,6 +501,160 @@ const description = `${project.name}｜${project.typeLine}。${project.summary}`
       }
     });
   }
+</script>
+
+
+<style is:global>
+  .work-top-switch {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    display: none;
+    background: rgba(10, 11, 13, 0.88);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--line);
+  }
+  .work-top-switch-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-top: 64px;
+    padding-bottom: 10px;
+  }
+  .work-top-switch a {
+    font-size: 12.5px;
+    color: var(--ink-2);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .work-top-switch select {
+    max-width: 168px;
+    background: var(--surface);
+    color: var(--ink);
+    border: 1px solid var(--line-2);
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-size: 12.5px;
+  }
+  @media (max-width: 900px) {
+    .work-top-switch {
+      display: block;
+      position: relative;
+    }
+    .work-top-switch-inner {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      width: 100%;
+      transform: translateY(-120px);
+      transition: transform 240ms ease;
+      background: rgba(10, 11, 13, 0.92);
+      padding-top: 64px;
+    }
+    .work-top-switch.is-shown .work-top-switch-inner {
+      position: fixed;
+      transform: translateY(0);
+    }
+  }
+  .work-switch-list {
+    margin-top: 10px;
+    display: grid;
+    gap: 2px;
+  }
+  .work-switch-list a {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    text-decoration: none;
+    color: var(--ink-2);
+    font-size: 13.5px;
+    border-left: 2px solid transparent;
+    transition: background-color 160ms ease, color 160ms ease;
+  }
+  .work-switch-list a:hover {
+    background: rgba(241, 239, 233, 0.05);
+    color: var(--ink);
+  }
+  .work-switch-list a.is-current {
+    color: var(--accent);
+    background: rgba(200, 238, 88, 0.08);
+    border-left-color: var(--accent);
+    font-weight: 600;
+  }
+  .ws-no {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--ink-3);
+  }
+  .work-switch-list a.is-current .ws-no {
+    color: var(--accent);
+  }
+  .work-sec-toc-title {
+    margin-top: 16px !important;
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
+  }
+  .work-sec-list {
+    margin-top: 8px;
+    display: grid;
+    gap: 2px;
+  }
+  .work-sec-list a {
+    display: block;
+    padding: 5px 10px;
+    border-radius: 6px;
+    font-size: 12.5px;
+    color: var(--ink-3);
+    text-decoration: none;
+  }
+  .work-sec-list a:hover,
+  .work-sec-list a.is-active {
+    color: var(--ink);
+    background: rgba(241, 239, 233, 0.04);
+  }
+  #work-summary,
+  #demo-video,
+  #design-h,
+  #verify-h,
+  #work-gallery {
+    scroll-margin-top: 90px;
+  }
+</style>
+
+<script>
+  const sel = document.querySelector<HTMLSelectElement>('[data-work-select]');
+  sel?.addEventListener('change', () => {
+    if (sel.value) window.location.href = sel.value;
+  });
+  const sw = document.querySelector<HTMLElement>('[data-work-top-switch]');
+  const firstSec = document.querySelector<HTMLElement>('.work-lead');
+  const updateSw = () => {
+    if (!sw) return;
+    const threshold = firstSec ? firstSec.getBoundingClientRect().top + window.scrollY - 160 : 400;
+    sw.classList.toggle('is-shown', window.scrollY > threshold && window.innerWidth <= 900);
+  };
+  window.addEventListener('scroll', updateSw, { passive: true });
+
+  // 左侧本页目录当前章节高亮
+  const secLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('.work-sec-list a'));
+  const updateSecActive = () => {
+    const y = window.scrollY + 140;
+    let cur = '';
+    secLinks.forEach((a) => {
+      const id = (a.getAttribute('href') || '').slice(1);
+      const el = document.getElementById(id);
+      if (el && el.getBoundingClientRect().top + window.scrollY <= y) cur = id;
+    });
+    secLinks.forEach((a) => a.classList.toggle('is-active', a.getAttribute('href') === `#${cur}`));
+  };
+  window.addEventListener('scroll', updateSecActive, { passive: true });
+  updateSw();
+  updateSecActive();
 </script>
 
 </Base>

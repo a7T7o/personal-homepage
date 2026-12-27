@@ -10,70 +10,64 @@ import { href } from '../../../utils/url';
   tab="cursor"
 >
   <div class="container pv-page">
-    <p class="pv-kicker"><span class="num">Preview 02</span> 鼠标取景框 · 语义分层</p>
-    <h1 class="page-title" style="margin-top:12px;">让“能不能点”写在鼠标动作里。</h1>
+    <p class="pv-kicker"><span class="num">Preview 02</span> 鼠标取景框 · 颜色语义重做版</p>
+    <h1 class="page-title" style="margin-top:12px;">鼠标还在，框只是预览；<br />绿代表能点，白代表不能点。</h1>
     <p class="page-sub">
-      网页内系统鼠标隐藏，取景小方框代表鼠标，但<strong>绝不锁鼠标</strong>：把鼠标甩出浏览器窗口（比如甩到屏幕顶部标签栏或浏览器外面），小方框立刻消失、系统鼠标立刻回来；按 <kbd>Esc</kbd> 也能随时退出。
+      这一版按你的最新原话彻底重做：<strong>系统鼠标一直存在</strong>（不再藏起来），取景框只是叠在鼠标周围的一个预览效果；去掉所有底板色块和迷彩噪点，跳转绝不卡延迟，下载必须先确认、绝不一键蹦出几十份。
     </p>
 
     <div class="pv-note-card">
-      <strong>三条核心规则（对应你的最新裁定）：</strong><br />
-      ① <strong>不可点击的文本/文本框</strong>：小方框也会贴上去，<strong>按压效果保持现在线上保留的收紧反馈</strong>（不泛白、不套深绿、不延迟，也<strong>不弹出误导性的“可点击预览”标签</strong>）。<br />
-      ② <strong>能点击的按钮/链接</strong>：悬停显示动作小图标 + 看得懂的提示（如「播放」「下载」「新标签打开」「跳转详情」）；<strong>按住时框往下压缩并变深绿、按钮本体也变深绿带细颗粒瓦解纹</strong>；<strong>松开播放约 0.2s 四角向外飞散 + 碎屑释放动效后，再执行跳转/动作</strong>。<br />
-      ③ 页面内任何长按都不会再泛白（选区底色已从亮青柠改为深绿半透明，按钮与卡片本身不可被刷白选中）。
+      <strong>现在的三条颜色与交互规则：</strong><br />
+      ① <strong>平时就是绿色的框</strong>：鼠标走到哪，绿色四角取景框跟到哪；遇到按钮或文字块会贴上去。<strong>你的系统鼠标箭头一直在框里，随时能移出浏览器窗口</strong>。<br />
+      ② <strong>按住（点击）时的颜色语义</strong>：按住<strong>可点击按钮/链接</strong> → 框变成<strong>更鲜亮、带绿光的绿色</strong>（代表这次点击有效果）；按住<strong>不可点击的文字/空白</strong> → 框变成<strong>白色</strong>（代表这次点击没有效果）。<br />
+      ③ <strong>松开与跳转</strong>：松手只在原框做一次约 0.2 秒的角标外扩回弹（纯视觉），<strong>网页跳转立刻执行、零阻塞延迟</strong>。唯一会被拦住的是「下载」——下载一律先弹确认框，已经下载过的文件会明确问你「确认再次下载吗」，一次最多只下一 1 份。
     </div>
 
     <div class="pv-cursor-grid">
       <!-- A 组：可点击 -->
       <section class="pv-lab-card" aria-labelledby="clickable-h">
         <h3 id="clickable-h">A · 可点击的按钮与链接</h3>
-        <p class="lead">把鼠标放上去看提示；按住不放看“深绿压缩”；松开看“0.2s 瓦解释放”。</p>
+        <p class="lead">放上去有动作提示；按住变<strong>鲜绿（有效）</strong>；松开立刻跳转或打开，绝不卡顿。</p>
 
         <div class="pv-btn-cloud">
           <a
-            class="btn pv-btn-play pv-fake-download"
-            href={href('/preview-assets/resume/li-jingtao-resume-correct.pdf')}
-            target="_blank"
-            rel="noopener"
-            data-cur-action="新标签打开 PDF"
-          >
-            <Icon name="file-text" size={16} /> 新标签打开简历 PDF
-          </a>
-          <a
             class="btn btn-primary pv-fake-download"
-            href={href('/preview-assets/resume/li-jingtao-resume-correct.pdf')}
-            download="李京涛-游戏策划-简历.pdf"
-            data-cur-action="下载简历 PDF"
+            href={href('/preview/detail/?slug=sunset')}
+            data-cur-action="立即跳转作品详情（零延迟）"
           >
-            <Icon name="download" size={16} /> 下载 PDF（原地瓦解）
+            立即跳转作品详情（测试不阻塞） <Icon name="arrow-right" size={15} />
           </a>
-          <button type="button" class="btn btn-ghost" data-demo-toast="演示视频已在后台就绪，可自动静音播放" data-cur-action="播放演示">
-            <Icon name="play" size={16} /> 播放演示
+          <button type="button" class="btn btn-ghost" data-demo-count data-cur-action="立即执行操作">
+            <Icon name="play" size={16} /> 播放演示（原地测试）
           </button>
           <a
             class="btn btn-ghost"
-            href={href('/preview/detail/?slug=sunset')}
-            data-cur-action="跳转作品详情（延迟 0.2s）"
+            href="https://github.com/a7T7o"
+            target="_blank"
+            rel="noopener"
+            data-cur-action="新标签打开 GitHub"
           >
-            跳转作品详情（真延迟跳转） <Icon name="arrow-right" size={15} />
+            新标签打开 GitHub <Icon name="arrow-up-right" size={14} />
           </a>
         </div>
 
         <div style="margin-top:22px; padding-top:18px; border-top:1px solid var(--line);">
-          <p class="lead">原地试手神器（点多少下都不会跳走，专门看瓦解与语义提示）：</p>
+          <p class="lead">下载安全测试（点这个按钮无论点多少次都不会直接下载，只会弹一次确认框）：</p>
           <div class="pv-btn-cloud" style="margin-top:12px;">
-            <button type="button" class="pv-inline-feedback" data-sim-click="▶ 播放完整演示">
-              <span class="ico-badge">▶</span> 播放演示 · 原地演示瓦解
-            </button>
-            <button type="button" class="pv-inline-feedback" data-sim-click="↓ 下载简历 PDF">
-              <span class="ico-badge">↓</span> 下载按钮 · 原地演示瓦解
-            </button>
-            <button type="button" class="pv-inline-feedback" data-sim-click="↗ 在新标签打开试玩">
-              <span class="ico-badge">↗</span> 外部试玩 · 原地演示瓦解
+            <a
+              class="btn pv-btn-play"
+              href={href('/preview-assets/resume/li-jingtao-resume-correct.pdf')}
+              download="李京涛-游戏策划-简历.pdf"
+              data-cur-action="下载简历（先弹确认）"
+            >
+              <Icon name="download" size={16} /> 下载简历 PDF（会先问你）
+            </a>
+            <button type="button" class="btn btn-ghost" data-open-dl-modal data-no-cur-delay>
+              直接弹一次「确认是否再次下载」看看
             </button>
           </div>
-          <p style="margin-top:10px; font-size:12px; color:var(--ink-3);">
-            * 上面三颗按钮加了 data-no-cur-delay，点下去后本组件模拟 210ms 延迟并在下方日志计数「已放行跳转 / 动作」。
+          <p style="margin-top:10px; font-size:12.5px; color:var(--ink-3);">
+            弹窗里点「确认下载」才会真正发起 <strong>1 次</strong> 浏览器下载；点「取消」不会有任何文件下载。连续狂点下载按钮也只会弹出一个对话框。
           </p>
         </div>
       </section>
@@ -81,63 +75,33 @@ import { href } from '../../../utils/url';
       <!-- B 组：不可点击 -->
       <section class="pv-lab-card" aria-labelledby="text-h">
         <h3 id="text-h">B · 不可点击的文本与信息框</h3>
-        <p class="lead">放上去也有小方框贴合；按住时跟现在线上保留的收紧一致；<strong>默认不显示“点击预览”标签</strong>。</p>
+        <p class="lead">绿色四角框也会贴住文字块（和你说的“我本身要的点击也是这样贴住的”一致），但<strong>按住会变白（无效）</strong>。</p>
 
         <div class="pv-text-sample">
-          <h4>动态日程设计案 · 章节摘要（纯文本框，不可点击）</h4>
+          <h4>动态日程设计案 · 章节摘要（纯文本块，不可点击）</h4>
           <p>
-            围绕 AI NPC 的一天建立“计划—感知—记忆—修正”的闭环：日程给出初始意图，环境事件触发局部重排，记忆写入长期偏好并影响下一次决策权重。这里是一段纯说明文字，鼠标放上来会有小方框贴合，但按下去不会跳转，也不会冒出一个假装能点的按钮提示。
+            围绕 AI NPC 的一天建立“计划—感知—记忆—修正”的闭环：日程给出初始意图，环境事件触发局部重排，记忆写入长期偏好并影响下一次决策权重。把鼠标停在这段文字上，四角框会贴上来、保持绿色；但你按住鼠标左键时它会变成白色，松手不会跳转。
           </p>
         </div>
 
         <div class="pv-point-card" style="margin-top:14px;">
           <span class="idx">INFO CARD · 只读卡片</span>
-          <h3>规则说明 / 数值备注（不可点击块）</h3>
-          <p>把鼠标停在这段标题或正文上，观察四角框会贴住文字块；按住不放时只是收紧，不会变绿、不会泛白、松开后也没有任何跳转。</p>
+          <h3>说明备注块（按住它试试 → 变白）</h3>
+          <p>这段文字本身没有链接。悬停是绿色，按住变白色，告诉你“点了也不会发生跳转”。</p>
         </div>
 
-        <div class="pv-sort-row" style="margin-top:18px;">
-          <label class="pv-sort-label" for="pv-text-hint-toggle" style="cursor:pointer;">
-            <input type="checkbox" id="pv-text-hint-toggle" data-text-hint-toggle data-no-cur-delay />
-            在不可点击文本上显示淡灰「仅阅读 · 不可点击」提示（默认关）
-          </label>
-        </div>
+        <p style="margin-top:16px; font-size:12.5px; color:var(--ink-3);">
+          对比记忆：<strong style="color:#c8ee58;">绿色 = 点了有用</strong> ｜ <strong style="color:#ffffff;">白色 = 点了没反应</strong>
+        </p>
       </section>
     </div>
 
-    <!-- 移出归还演示区 -->
+    <!-- 实时日志面板 -->
     <div class="pv-lab-card" style="margin-top:22px;">
-      <h3>移出浏览器范围 · 系统光标归还测试</h3>
-      <p class="lead">
-        现在把鼠标慢慢移向屏幕最上方（浏览器标签栏方向），或者直接甩出浏览器窗口外。观察右下角状态面板里的 <strong>insideWindow</strong> 变成 <strong>false</strong> 时：取景小方框已消失、原生鼠标箭头已恢复。再把鼠标移回页面正文，小方框直接在当前位置出现，不会从左上角飞过来。
-      </p>
+      <h3>实时状态与下载计数</h3>
+      <p class="lead">把鼠标移出浏览器窗口（比如移到屏幕最上方的浏览器标签栏）试试：取景框会消失，系统鼠标一直都在。</p>
       <div class="pv-status-panel" data-cursor-log aria-live="polite">
-        <div><span class="k">[init]</span> 等待鼠标移动进入页面…</div>
-      </div>
-    </div>
-
-    <!-- 卡片区整卡吸附测试 -->
-    <div class="pv-cursor-grid" style="margin-top:22px;">
-      <a class="pv-pcard" style="text-decoration:none;" href={href('/preview/detail/?slug=cat-hero')} data-cur-card data-cur-action="查看猫咪英雄详情">
-        <div class="pv-pcard-media">
-          <img src={href('/media/cat-hero/cover.webp')} alt="猫咪英雄战斗画面" width="1280" height="800" loading="lazy" />
-        </div>
-        <div class="pv-pcard-body">
-          <span class="pv-pcard-meta">整卡吸附演示 · 链接卡片</span>
-          <h3 class="pv-pcard-name">鼠标放在图片或文字上都框整张卡</h3>
-          <p class="pv-pcard-sum">左上角提示「查看猫咪英雄详情」。按住整张卡会变深绿压缩，松开 0.2s 瓦解后跳到预览详情页（可用浏览器后退键回来）。</p>
-        </div>
-      </a>
-
-      <div class="pv-lab-card" style="display:flex; flex-direction:column; justify-content:center;">
-        <h3>对“长按变白”的根除验证</h3>
-        <p class="lead">试着在上面那行文字或这个面板上按住鼠标左键画圈拖拽，或者按住超过 3 秒：</p>
-        <div class="pv-text-sample" style="margin-top:14px;">
-          <p><strong>拖拽选中测试文字：</strong>即使选中文字，底色也是低饱和深绿（#2e7d46 半透明），不再是原来的亮黄绿刺眼白底；按钮和卡片上的文字干脆禁止选中，按多久都不会白。</p>
-        </div>
-        <div style="margin-top:16px;">
-          <button type="button" class="btn btn-ghost btn-sm" data-no-cur-delay data-reset-trace>清掉背景余晖 / 复位演示状态</button>
-        </div>
+        <div><span class="k">[init]</span> 等待鼠标移动…</div>
       </div>
     </div>
   </div>
@@ -162,19 +126,19 @@ import { href } from '../../../utils/url';
   <script>
     const logEl = document.querySelector<HTMLElement>('[data-cursor-log]');
     const lines: string[] = [];
-    const stats = { pressAction: 0, pressText: 0, pressNone: 0, burst: 0, nav: 0, leave: 0 };
+    const stats = { pressAction: 0, pressText: 0, burst: 0, leave: 0, dlConfirmAsked: 0, dlPerformed: 0 };
 
     const pushLog = (tag: string, msg: string) => {
       const t = new Date().toLocaleTimeString('zh-CN', { hour12: false });
       lines.unshift(`<div><span class="k">[${t}] ${tag}</span> ${msg}</div>`);
-      if (lines.length > 10) lines.length = 10;
+      if (lines.length > 9) lines.length = 9;
       render();
     };
 
     const render = () => {
       if (!logEl) return;
       const summary = `<div style="margin-bottom:6px;color:#e8f4e5;border-bottom:1px solid rgba(241,239,233,.1);padding-bottom:6px;">
-        计数 → 按住可点击 <b>${stats.pressAction}</b> 次 ｜ 按住文本 <b>${stats.pressText}</b> 次 ｜ 按住空白 <b>${stats.pressNone}</b> 次 ｜ 瓦解动效 <b>${stats.burst}</b> 次 ｜ 延迟跳转放行 <b>${stats.nav}</b> 次 ｜ 移出归还光标 <b>${stats.leave}</b> 次
+        按住可点击(绿) <b>${stats.pressAction}</b> ｜ 按住不可点击(白) <b>${stats.pressText}</b> ｜ 松开视觉回弹 <b>${stats.burst}</b> ｜ 弹出下载确认 <b>${stats.dlConfirmAsked}</b> ｜ 实际发起下载 <b>${stats.dlPerformed}</b> 份
       </div>`;
       logEl.innerHTML = summary + lines.join('');
     };
@@ -183,27 +147,17 @@ import { href } from '../../../utils/url';
       const d = (ev as CustomEvent).detail as { kind: string; label: string };
       if (d.kind === 'action') {
         stats.pressAction += 1;
-        pushLog('按住·可点击', `进入深绿压缩态（目标：${d.label || '按钮'}）`);
-      } else if (d.kind === 'text') {
-        stats.pressText += 1;
-        pushLog('按住·不可点击文本', '保持线上收紧反馈，不泛白、不变深绿、不延迟');
+        pushLog('按住·有效', `框变鲜绿（目标：${d.label || '按钮'}）`);
       } else {
-        stats.pressNone += 1;
-        pushLog('按住·空白处', '普通小方框收紧');
+        stats.pressText += 1;
+        pushLog('按住·无效', '框变白（不可点击，不会跳转）');
       }
       render();
     });
 
     window.addEventListener('pv-cursor-burst', () => {
       stats.burst += 1;
-      pushLog('瓦解释放', '四角外散 + 12 粒碎屑 + 虚线环外扩（约 0.2s）');
-      render();
-    });
-
-    window.addEventListener('pv-cursor-nav', (ev) => {
-      const d = (ev as CustomEvent).detail as { mode: string; url?: string };
-      stats.nav += 1;
-      pushLog('0.2s 后执行', `${d.mode}${d.url ? ' → ' + d.url : ''}`);
+      pushLog('松开回弹', '四角外扩回弹约 0.2s（纯视觉，跳转不延迟）');
       render();
     });
 
@@ -211,64 +165,46 @@ import { href } from '../../../utils/url';
       const d = (ev as CustomEvent).detail as { inside: boolean };
       if (!d.inside) {
         stats.leave += 1;
-        pushLog('移出窗口', '小方框隐藏 · 原生系统光标已恢复');
-        render();
-      } else {
-        pushLog('回到窗口', '原生光标隐藏 · 小方框在当前位置直接接管');
+        pushLog('移出窗口', '取景框收起（系统鼠标一直在）');
         render();
       }
     });
 
-    // 原地演示按钮：拦截掉全局 button 立即播的额外干扰，统一在本地计时 210ms 给出反馈
-    document.querySelectorAll<HTMLElement>('[data-sim-click]').forEach((btn) => {
-      btn.setAttribute('data-no-cur-delay', '');
-      const baseLabel = btn.getAttribute('data-cur-action') || btn.textContent?.trim() || '操作';
-      const icon = btn.getAttribute('data-sim-click')?.slice(0, 1) || '▶';
-      btn.setAttribute('data-cur-action', baseLabel);
-      let busy = false;
-      btn.addEventListener('click', () => {
-        if (busy) return;
-        busy = true;
-        const originalHTML = btn.innerHTML;
-        btn.classList.add('is-clicked');
-        // 手动触发一次视觉提示更新
-        window.setTimeout(() => {
-          btn.innerHTML = `<span class="ico-badge" style="background:#2e7d46;color:#fff;">✓</span> 已执行「${icon}」· 延迟 210ms 手感完成`;
-          pushLog('原地模拟完成', `${baseLabel}：按住深绿 → 松开瓦解 → 210ms 后执行业务`);
-          render();
-          window.setTimeout(() => {
-            btn.innerHTML = originalHTML;
-            btn.classList.remove('is-clicked');
-            busy = false;
-          }, 1200);
-        }, 210);
-      });
+    document.querySelectorAll<HTMLDialogElement>('[data-pv-dl-dialog]').forEach(() => {});
+
+    // 观察确认弹窗打开计数
+    const obs = new MutationObserver(() => {
+      const dlg = document.querySelector<HTMLDialogElement>('[data-pv-dl-dialog]');
+      if (dlg && dlg.open && dlg.dataset.counted !== '1') {
+        dlg.dataset.counted = '1';
+        stats.dlConfirmAsked += 1;
+        pushLog('下载保护', dlg.querySelector('h3')?.textContent || '弹出确认框');
+        render();
+        dlg.addEventListener('close', () => { delete dlg.dataset.counted; }, { once: true });
+      }
+    });
+    obs.observe(document.body, { subtree: true, attributes: true, attributeFilter: ['open'], childList: true });
+
+    window.addEventListener('pv-single-download', (ev) => {
+      const d = (ev as CustomEvent).detail as { filename: string };
+      stats.dlPerformed += 1;
+      pushLog('确认后下载', `已发起 1 次下载：${d.filename}`);
+      render();
     });
 
-    // 上面三颗模拟按钮的 label 使用语义前缀（含图标字符）
-    document.querySelectorAll<HTMLElement>('[data-sim-click]').forEach((btn) => {
-      const txt = btn.getAttribute('data-sim-click') || '点击';
-      btn.setAttribute('data-cur-action', txt);
-    });
-
-    document.querySelectorAll<HTMLElement>('[data-demo-toast]').forEach((btn) => {
+    document.querySelectorAll<HTMLElement>('[data-demo-count]').forEach((btn) => {
+      let n = 0;
       btn.addEventListener('click', () => {
-        pushLog('按钮业务执行', btn.getAttribute('data-demo-toast') || '完成');
+        n += 1;
+        pushLog('按钮立即执行', `点击即刻生效，第 ${n} 次（0ms 延迟）`);
         render();
       });
     });
 
-    const hintToggle = document.querySelector<HTMLInputElement>('[data-text-hint-toggle]');
-    hintToggle?.addEventListener('change', () => {
-      const api = (window as unknown as { __pvCursor?: { setTextHint: (v: boolean) => void } }).__pvCursor;
-      api?.setTextHint(hintToggle.checked);
-    });
-
-    document.querySelector<HTMLElement>('[data-reset-trace]')?.addEventListener('click', () => {
-      window.scrollBy(0, 1);
-      window.scrollBy(0, -1);
-      pushLog('状态复位', '演示面板已复位');
-      render();
+    document.querySelector<HTMLElement>('[data-open-dl-modal]')?.addEventListener('click', () => {
+      const api = (window as unknown as { __pvCursor?: { downloadUrlOnce: (u: string, n: string) => void } }).__pvCursor;
+      const url = new URL('/personal-homepage/preview-assets/resume/li-jingtao-resume-correct.pdf', window.location.origin).toString();
+      api?.downloadUrlOnce(url, '李京涛-游戏策划-简历.pdf');
     });
 
     render();

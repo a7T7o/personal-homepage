@@ -3,33 +3,33 @@ import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
 import ReturnHome from '../components/ReturnHome.astro';
 import VideoDialog from '../components/VideoDialog.astro';
-import { PROJECTS } from '../data/projects';
+import { FEATURED_PROJECTS } from '../data/featured-projects';
 import { href } from '../utils/url';
 import { WORK_ENTRY_SIZES, imageSrcSet } from '../utils/images';
 ---
 
 <Base
   title="作品"
-  description="李京涛的四个独立项目：循声者、全员内鬼、最后一帧·岔路、Sunset。每个项目保留真实画面、设计摘要与独立仓库入口。"
+  description="李京涛的六个独立设计与开发项目：Sunset、循声者、全员内鬼、岔路、夺械·谷道、猫咪英雄。"
   current="works"
   motion
 >
   <div class="works-page">
     <div class="container page-head">
       <div class="page-topline">
-        <p class="kicker"><span class="kicker-num">Works</span> Four Independent Projects</p>
+        <p class="kicker"><span class="kicker-num">Works</span> Six Independent Projects</p>
         <ReturnHome />
       </div>
       <h1 class="page-title">作品</h1>
       <p class="page-sub">
-        四个项目均由我独立设计与开发，覆盖 UE5 战斗解谜与潜入解谜、AIGC 互动影游和 Unity 生活模拟 RPG。每个项目保留真实画面、设计摘要与独立仓库入口。
+        六个项目均由我独立设计与开发，覆盖 Unity 生活模拟 RPG、UE5 战斗解谜与潜入解谜、AIGC 互动影游、Three.js 3D 班组护送与回合制策略卡牌。可先看演示视频，也可直接在网页里试玩。
       </p>
     </div>
 
     <div class="container">
       <div class="works-list">
         {
-          PROJECTS.map((p, i) => (
+          FEATURED_PROJECTS.map((p, i) => (
             <article class:list={['work-entry', { 'is-flip': i % 2 === 1 }]} style={`--proj:${p.accent}`} data-reveal>
               <a
                 class="work-entry-media"
