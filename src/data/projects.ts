@@ -59,6 +59,8 @@ export type Project = {
   accent: string;
   tags: string[];
   links: ProjectLink[];
+  /** 策划/技术文档 PDF（站内预览 + 下载） */
+  docPdf?: { title: string; pages: number; file: string };
 };
 
 export const PROJECTS: Project[] = [
@@ -387,6 +389,11 @@ export const PROJECTS: Project[] = [
       '学习与复刻《星露谷物语》的核心系统与部分玩法构建，主导复杂系统设计、开发整合、完整流程落地。',
     coreGameplay:
       '以采集、耕种与制作为核心，配合剧情教学与任务引导，让玩家在轻松游玩节奏中探索聚落与养成。',
+    docPdf: {
+      title: 'Sunset 系统设计与实现 · 技术策划文档',
+      pages: 18,
+      file: 'files/design/00-sunset/sunset-system-design.pdf',
+    },
     groups: [
       {
         title: '生活模拟系统',

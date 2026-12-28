@@ -7,6 +7,8 @@ import { FEATURED_PROJECTS, nextFeaturedProject, getRepoUrl, type FeaturedProjec
 import { href } from '../../utils/url';
 import { WORK_WIDE_SIZES, imageSrcSet } from '../../utils/images';
 
+const docPdfPreview = (file: string) => href('/files/previews/' + file.replace(/^files\//, '').replace(/\.pdf$/i, '') + '/');
+
 export function getStaticPaths() {
   return FEATURED_PROJECTS.map((p) => ({ params: { slug: p.slug }, props: { project: p } }));
 }
@@ -89,6 +91,19 @@ const SIB_NAMES: Record<string, string> = {
           <a class="btn btn-ghost" href={repoUrl} target="_blank" rel="noopener">
             <Icon name="github" size={16} /> 查看仓库
           </a>
+          {project.docPdf && (
+            <button
+              type="button"
+              class="btn work-doc-btn"
+              data-pdf-open
+              data-pdf-title={project.docPdf.title}
+              data-pdf-src={href(project.docPdf.file)}
+              data-pdf-preview={docPdfPreview(project.docPdf.file)}
+              data-pdf-pages={project.docPdf.pages}
+            >
+              <Icon name="file-text" size={15} /> 策划文档（{project.docPdf.pages} 页）
+            </button>
+          )}
           {releaseLink && (
             <a class="btn btn-ghost" href={releaseLink.href} target="_blank" rel="noopener">
               下载试玩包 <Icon name="arrow-up-right" size={14} />
@@ -281,9 +296,24 @@ const SIB_NAMES: Record<string, string> = {
         <section class="work-section" id="repo-guide" aria-labelledby="repo-guide-h">
           <h2 id="repo-guide-h">仓库与说明</h2>
           <p class="exits-note">
-            本页为统一的图文说明页，汇总玩法规则、系统设计与实机画面。源码工程、README 说明{releaseLink ? '与试玩包版本' : ''}托管在 GitHub 仓库中维护。
+            本页汇总玩法规则、系统设计与实机画面。{project.docPdf ? '完整《技术策划文档》可直接在线预览或下载。' : ''}源码工程与 README 说明{releaseLink ? '、试玩包版本' : ''}托管在 GitHub 仓库中维护。
           </p>
-          <div class="repo-guide-grid">
+          <div class:list={['repo-guide-grid', { 'has-doc': Boolean(project.docPdf) }]}>
+            {project.docPdf && (
+              <button
+                type="button"
+                class="repo-guide-card is-doc"
+                data-pdf-open
+                data-pdf-title={project.docPdf.title}
+                data-pdf-src={href(project.docPdf.file)}
+                data-pdf-preview={docPdfPreview(project.docPdf.file)}
+                data-pdf-pages={project.docPdf.pages}
+              >
+                <div class="rgc-top"><Icon name="file-text" size={18} /><span>策划文档 PDF</span><Icon name="arrow-up-right" size={15} class="rgc-arrow" /></div>
+                <strong>在线预览策划文档</strong>
+                <p>{project.docPdf.title} · 共 {project.docPdf.pages} 页</p>
+              </button>
+            )}
             <a class="repo-guide-card" href={repoUrl} target="_blank" rel="noopener">
               <div class="rgc-top"><Icon name="github" size={18} /><span>GitHub 仓库</span><Icon name="arrow-up-right" size={15} class="rgc-arrow" /></div>
               <strong>查看仓库</strong>
@@ -382,6 +412,12 @@ const SIB_NAMES: Record<string, string> = {
             {releaseLink && (
               <a href={releaseLink.href} target="_blank" rel="noopener">
                 <span>下载试玩包</span>
+                <Icon name="download" size={15} />
+              </a>
+            )}
+            {project.docPdf && (
+              <a href={href(project.docPdf.file)} download aria-label={`下载 ${project.docPdf.title} PDF`}>
+                <span>下载策划文档</span>
                 <Icon name="download" size={15} />
               </a>
             )}
@@ -751,7 +787,30 @@ const SIB_NAMES: Record<string, string> = {
     gap: 14px;
     margin-top: 16px;
   }
+  .work-doc-btn {
+    background: rgba(200, 238, 88, 0.12);
+    border: 1px solid rgba(200, 238, 88, 0.55);
+    color: #d9f89c;
+  }
+  .work-doc-btn:hover {
+    background: #c8ee58;
+    border-color: #c8ee58;
+    color: #0c0e08;
+  }
+  .repo-guide-grid.has-doc {
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  }
+  .repo-guide-card.is-doc {
+    text-align: left;
+    cursor: pointer;
+    border-color: rgba(200, 238, 88, 0.45) !important;
+    background: rgba(200, 238, 88, 0.06) !important;
+    font-family: inherit;
+    color: inherit;
+  }
+  .repo-guide-card.is-doc strong { color: #d9f89c; }
   .repo-guide-card {
+
     display: flex;
     flex-direction: column;
     padding: 16px 18px;

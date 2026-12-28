@@ -151,6 +151,26 @@ const workHref = (slug: string) => href(`/work/${slug}/`);
         查看仓库 <Icon name="arrow-up-right" size={14} />
       </a>
     </div>
+    {sunset.docPdf && (
+      <div class="hp-doc-bar">
+        <button
+          type="button"
+          class="hp-doc-open"
+          data-pdf-open
+          data-pdf-title={sunset.docPdf.title}
+          data-pdf-src={href(sunset.docPdf.file)}
+          data-pdf-preview={href('/files/previews/' + sunset.docPdf.file.replace(/^files\//, '').replace(/\.pdf$/i, '') + '/')}
+          data-pdf-pages={sunset.docPdf.pages}
+        >
+          <Icon name="file-text" size={15} />
+          <span class="hp-doc-title">策划文档 · {sunset.docPdf.title}</span>
+          <span class="hp-doc-meta">{sunset.docPdf.pages} 页 · 在线预览</span>
+        </button>
+        <a class="hp-doc-dl" href={href(sunset.docPdf.file)} download data-no-pdf-dialog>
+          下载 <Icon name="download" size={13} />
+        </a>
+      </div>
+    )}
   </div>
 
   <!-- 演示视频作品 -->

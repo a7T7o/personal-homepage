@@ -1056,3 +1056,72 @@
     min-height: 38px;
   }
 }
+
+/* Sunset 策划文档入口（位于三主按钮下方，同级绿/金语言） */
+.hp-doc-bar {
+  margin-top: 10px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+}
+.hp-doc-open {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 9px;
+  border: 1px solid rgba(200, 238, 88, 0.42);
+  background: rgba(200, 238, 88, 0.08);
+  color: #d9f89c;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
+  text-align: left;
+  min-width: 0;
+}
+.hp-doc-open:hover {
+  background: #c8ee58;
+  border-color: #c8ee58;
+  color: #0c0e08;
+}
+.hp-doc-open .hp-doc-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.hp-doc-open .hp-doc-meta {
+  flex-shrink: 0;
+  font-size: 12px;
+  font-weight: 500;
+  opacity: 0.85;
+}
+.hp-doc-dl {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 9px;
+  border: 1px solid rgba(255, 196, 107, 0.48);
+  background: rgba(255, 196, 107, 0.1);
+  color: #ffc46b;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  text-decoration: none;
+  transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
+}
+.hp-doc-dl:hover {
+  background: #ffc46b;
+  border-color: #ffc46b;
+  color: #1c1404;
+}
+@media (max-width: 640px) {
+  .hp-doc-open .hp-doc-meta { display: none; }
+  .hp-doc-open { font-size: 12.5px; padding: 0 10px; }
+  .hp-doc-dl { padding: 0 11px; }
+}
