@@ -265,7 +265,7 @@ const ambushRoomPath = '/personal-homepage/preview/ambush-room/';
           </div>
               </div>
               <p class="hp-intro-line">
-                我是李京涛，计算机科学与技术在读，曾在腾讯光子工作室群参与在研 AI 原生 RPG 的 NPC 记忆与交互设计。这里收录 6 个独立设计与开发的项目、18 份策划与拆解文档。
+                我是李京涛，计算机科学与技术在读，曾在腾讯光子工作室群参与在研 AI 原生 RPG 的 NPC 记忆与交互设计。这里收录 6 个独立设计与开发的项目、19 份策划与拆解文档。
               </p>
               <div class="hp-cta-row">
                 <button type="button" class="btn btn-primary hp-cta-primary" data-hp-enter>
@@ -311,16 +311,16 @@ const ambushRoomPath = '/personal-homepage/preview/ambush-room/';
     <section class="lab-pane" data-lab-pane="buddy" role="tabpanel" aria-label="小游戏" hidden>
       <div class="container lab-page">
         <p class="kicker"><span class="kicker-num">04</span> Pixel Companion</p>
-        <h1 class="page-title lab-title">像素小狗「阿柴」· 你的跟屁虫小玩具</h1>
+        <h1 class="page-title lab-title">像素小狗「阿柴」· 有手感、有花样的桌面小生命</h1>
         <p class="page-sub lab-sub">
-          这一版它有自己的想法，不再是一个粘着你的跟屁虫：它会自己闲逛、坐下摇尾巴、趴下打盹；鼠标动了它过零点几秒才好奇地跑过来看，还会自己跳进你框住的按钮正中间；趁你不注意它会把你的光标叼走跑开（但你鼠标一动它马上吐出来还给你）。
-          <strong>点它不会闪开</strong>——第一次就能摸到它；<strong>右键它</strong>可以打开菜单。
+          延续「有自己的想法、不一直粘着鼠标」的方向：它会自己闲逛、坐下摇尾巴、趴下打盹、追光标玩；拎起来有果冻一样的拉伸感，甩出去会旋转、撞墙贴一下、落地按冲击力度挤压回弹，落定后用它自己的花样跑回来。
+          <strong>单击摸头冒爱心</strong>，<strong>拖拽甩出去</strong>（飞的时候把鼠标伸过去还能接住它），<strong>右键它</strong>打开菜单（还能让它翻肚皮、撒爱心，或者问它「你真的忍心把它关闭吗？」）。
         </p>
 
         <div class="bd-why-box">
           <strong>为什么做成一只小狗？（设计想法）</strong>
           <p>
-            延续的是你说的 Claude 桌面桌宠方向：它不该是一个等你命令才动的工具，而是一个「有自己节奏的小生命」。这跟游戏交互最核心的道理一样——好玩来自「它在回应你，但它不完全服从你」：你点它，它有情绪回应；你不理它，它自己找乐子；你把它丢进文字里，它会被漩涡卷走；你在另一个页面找到它，它会像破墙而出一样扑向你。所以它的形态选一只圆润亲切的小狗玩偶，用最轻的矢量绘制让它在页面上跑来跑去也不耗性能。
+            好的桌面小生命来自「它在回应你，但它不完全服从你」：它有自己的作息，也会对你的动作给出有物理质感的回应。这一版保留了漩涡吸文字、藏进房间、撞散文字、破墙埋伏、叼光标和冒爱心这些玩法，重点把稳定性和动作手感做扎实：每次回来可以有十种不同的出场方式，平时还会偷偷给你来点小花样——而且所有动作都尊重你的操作，鼠标要干活时它绝不挡路。
           </p>
         </div>
 
@@ -335,11 +335,54 @@ const ambushRoomPath = '/personal-homepage/preview/ambush-room/';
             </div>
           </div>
           <div class="bd-console-group">
-            <span class="bd-cg-label">跨页 / 跨页签埋伏</span>
+            <span class="bd-cg-label">跨页 / 跨页签埋伏（藏进指定页签，切过去它就跳出来）</span>
             <div class="bd-btn-row">
               <button type="button" class="btn btn-ghost btn-sm" data-buddy-action="edgePeekNow">让它去屏幕边缘躲着（马上破墙）</button>
               <button type="button" class="btn btn-ghost btn-sm" data-buddy-drop-path={ambushRoomPath}>丢进「隔壁小屋」页面埋伏</button>
+              <button type="button" class="btn btn-ghost btn-sm" data-buddy-drop-tab="analysis">藏进「拆解案」页签</button>
+              <button type="button" class="btn btn-ghost btn-sm" data-buddy-drop-tab="cursor">藏进「特效演示」页签</button>
+              <button type="button" class="btn btn-ghost btn-sm" data-buddy-drop-tab="home">藏进「开始部分」页签</button>
             </div>
+          </div>
+        </div>
+
+        <!-- 十套回来动画点播 -->
+        <div class="bd-lab-block">
+          <h2 class="lc-h" style="margin:0;">不同情境的「回来动画」· 一键点播</h2>
+          <p class="bd-sub-note">平时召回、甩出去落地后、从房间里蹦出来，它会按情境自己挑不同的回来方式。这里可以把十种出场方式逐个点播看效果（全程静音，随点随看）：</p>
+          <div class="bd-chip-grid" data-buddy-return-grid>
+            <button type="button" class="btn btn-ghost btn-sm bd-kind-btn" data-buddy-return="arc"><span class="bkb-no">01</span>弧线空翻回来</button>
+            <button type="button" class="btn btn-ghost btn-sm bd-kind-btn" data-buddy-return="parachute"><span class="bkb-no">02</span>降落伞空降</button>
+            <button type="button" class="btn btn-ghost btn-sm bd-kind-btn" data-buddy-return="mole"><span class="bkb-no">03</span>地底钻地鼠</button>
+            <button type="button" class="btn btn-ghost btn-sm bd-kind-btn" data-buddy-return="spring"><span class="bkb-no">04</span>弹簧三连跳</button>
+            <button type="button" class="btn btn-ghost btn-sm bd-kind-btn" data-buddy-return="ball"><span class="bkb-no">05</span>缩成球滚回来</button>
+            <button type="button" class="btn btn-ghost btn-sm bd-kind-btn" data-buddy-return="slingshot"><span class="bkb-no">06</span>蓄力弹弓弹射</button>
+            <button type="button" class="btn btn-ghost btn-sm bd-kind-btn" data-buddy-return="box"><span class="bkb-no">07</span>快递箱拆箱蹦出</button>
+            <button type="button" class="btn btn-ghost btn-sm bd-kind-btn" data-buddy-return="portal"><span class="bkb-no">08</span>传送门跃出</button>
+            <button type="button" class="btn btn-ghost btn-sm bd-kind-btn" data-buddy-return="climb"><span class="bkb-no">09</span>爬墙翻身跃入</button>
+            <button type="button" class="btn btn-ghost btn-sm bd-kind-btn" data-buddy-return="dash"><span class="bkb-no">10</span>残影闪电疾冲</button>
+            <button type="button" class="btn btn-primary btn-sm" data-buddy-return="random">随机来一种</button>
+          </div>
+        </div>
+
+        <!-- 十二种猎奇互动彩蛋点播 -->
+        <div class="bd-lab-block">
+          <h2 class="lc-h" style="margin:0;">猎奇互动 & 彩蛋小剧场 · 一键点播</h2>
+          <p class="bd-sub-note">这些花样平时只在它自己想找乐子（或你翻右键菜单）时偶尔出现，不会打断你点按钮。点下面任意一种直接看它表演；在表演途中拎起它或点召回，它会立刻停演听你的：</p>
+          <div class="bd-chip-grid" data-buddy-easter-grid>
+            <button type="button" class="btn btn-ghost btn-sm bd-kind-btn" data-buddy-easter="tailSpin"><span class="bkb-no">E1</span>追尾巴转到晕</button>
+            <button type="button" class="btn btn-ghost btn-sm bd-kind-btn" data-buddy-easter="bellyRub"><span class="bkb-no">E2</span>翻肚皮求摸摸</button>
+            <button type="button" class="btn btn-ghost btn-sm bd-kind-btn" data-buddy-easter="sunglasses"><span class="bkb-no">E3</span>墨镜酷狗摇摆</button>
+            <button type="button" class="btn btn-ghost btn-sm bd-kind-btn" data-buddy-easter="magnifier"><span class="bkb-no">E4</span>放大镜侦察</button>
+            <button type="button" class="btn btn-ghost btn-sm bd-kind-btn" data-buddy-easter="boxStealth"><span class="bkb-no">E5</span>纸箱潜行突击</button>
+            <button type="button" class="btn btn-ghost btn-sm bd-kind-btn" data-buddy-easter="peekaboo"><span class="bkb-no">E6</span>捂眼躲猫猫</button>
+            <button type="button" class="btn btn-ghost btn-sm bd-kind-btn" data-buddy-easter="yawnSleep"><span class="bkb-no">E7</span>打哈欠睡着你叫醒</button>
+            <button type="button" class="btn btn-ghost btn-sm bd-kind-btn" data-buddy-easter="laserChase"><span class="bkb-no">E8</span>狂追激光红点</button>
+            <button type="button" class="btn btn-ghost btn-sm bd-kind-btn" data-buddy-easter="trampoline"><span class="bkb-no">E9</span>借文字当蹦床</button>
+            <button type="button" class="btn btn-ghost btn-sm bd-kind-btn" data-buddy-easter="heartFountain"><span class="bkb-no">E10</span>爱心喷泉</button>
+            <button type="button" class="btn btn-ghost btn-sm bd-kind-btn" data-buddy-easter="spinJump"><span class="bkb-no">E11</span>蓄力二连空翻</button>
+            <button type="button" class="btn btn-ghost btn-sm bd-kind-btn" data-buddy-easter="sneeze"><span class="bkb-no">E12</span>憋不住大喷嚏</button>
+            <button type="button" class="btn btn-primary btn-sm" data-buddy-easter="random">随机来一个彩蛋</button>
           </div>
         </div>
 
@@ -405,7 +448,7 @@ const ambushRoomPath = '/personal-homepage/preview/ambush-room/';
         <div class="bd-break-header">
           <div>
             <h2 class="lc-h" style="margin:0;">玩法三 · 文本「击溃」与打乱试验（3.5 秒后自动恢复，也可立即复原）</h2>
-            <p class="bd-sub-note">单击下面任意一段文字把字撞散，或点按钮打乱字序——文字底部会出现 3.5 秒倒计时细条，时间一到自动飞回原位并恢复原文，绝不会恢复不了；也可以随时点「立即复原」。</p>
+            <p class="bd-sub-note">单击下面任意一段文字立即把它撞散，或点按钮打乱字序——文字底部会出现 3.5 秒倒计时细条，时间一到自动飞回原位并恢复原文；就算连续撞好几次，最后也会完整复原。也可随时点「立即复原」。</p>
           </div>
           <div class="bd-btn-row">
             <button type="button" class="btn btn-ghost btn-sm" data-buddy-action="smash">让它撞散一段</button>
@@ -774,19 +817,46 @@ const ambushRoomPath = '/personal-homepage/preview/ambush-room/';
     });
     document.querySelectorAll('[data-buddy-drop-tab]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        const tab = btn.getAttribute('data-buddy-drop-tab');
-        // 点按钮时先把小狗藏进指定页签（跨页签埋伏闭环）
-        api()?.dropTab(tab);
+        const a = api();
+        if (!a) return;
+        a.dropTab(btn.getAttribute('data-buddy-drop-tab'));
       });
     });
     document.querySelectorAll('[data-buddy-zone-drop]').forEach((btn) => {
-      btn.addEventListener('click', () => api()?.dropZone(btn.getAttribute('data-buddy-zone-drop')));
+      btn.addEventListener('click', () => {
+        const a = api();
+        if (a) a.dropZone(btn.getAttribute('data-buddy-zone-drop'));
+      });
     });
     document.querySelectorAll('[data-buddy-zone-enter]').forEach((btn) => {
-      btn.addEventListener('click', () => api()?.enterZone(btn.getAttribute('data-buddy-zone-enter')));
+      btn.addEventListener('click', () => {
+        const a = api();
+        if (a) a.enterZone(btn.getAttribute('data-buddy-zone-enter'));
+      });
     });
     document.querySelectorAll('[data-buddy-drop-path-btn]').forEach((btn) => {
-      btn.addEventListener('click', () => api()?.dropPath(btn.getAttribute('data-buddy-drop-path-btn') || ambushRoomPath));
+      btn.addEventListener('click', () => {
+        const a = api();
+        if (a) a.dropPath(btn.getAttribute('data-buddy-drop-path-btn') || ambushRoomPath);
+      });
+    });
+    document.querySelectorAll('[data-buddy-return]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const a = api();
+        if (!a) return;
+        const k = btn.getAttribute('data-buddy-return');
+        a.playReturn(k === 'random' ? undefined : k);
+        document.querySelectorAll('[data-buddy-return]').forEach((b) => b.classList.toggle('is-playing', b === btn && k !== 'random'));
+      });
+    });
+    document.querySelectorAll('[data-buddy-easter]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const a = api();
+        if (!a) return;
+        const id = btn.getAttribute('data-buddy-easter');
+        a.triggerEasterEgg(id === 'random' ? undefined : id);
+        document.querySelectorAll('[data-buddy-easter]').forEach((b) => b.classList.toggle('is-playing', b === btn && id !== 'random'));
+      });
     });
 
     const smashToggle = document.querySelector('[data-buddy-smash-toggle]');
@@ -807,6 +877,9 @@ const ambushRoomPath = '/personal-homepage/preview/ambush-room/';
     const origTip = tip ? tip.textContent : '';
     box.addEventListener('buddy-vortex-absorbed', () => {
       if (tip) tip.textContent = '阿柴已经被卷进这段文字里啦 · 点击这段文字把它叫出来' + (box.hasAttribute('data-vortex-href') ? '（并一起跳转）' : '');
+    });
+    box.addEventListener('buddy-vortex-released', () => {
+      if (tip && box.getAttribute('data-vortex-has-buddy') !== '1') tip.textContent = origTip;
     });
     // 小狗从文字里出来时复原提示
     box.addEventListener('click', () => {
