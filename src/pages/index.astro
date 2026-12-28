@@ -83,9 +83,13 @@ const TOC_ITEMS = [
           <h1 id="hero-title" class="hp-quote-text" data-quote-text>{HERO_QUOTES[0].lines.map((line, i) => (<span class="hp-q-line">{line}</span>))}</h1>
           <p class="hp-quote-source" data-quote-source>{HERO_QUOTES[0].source}</p>
           <div class="hp-quote-dots" role="group" aria-label="切换金句">
+            <button type="button" class="hp-qnav" data-quote-prev aria-label="上一句名言" title="上一句">‹</button>
+            <span class="hp-q-sep" aria-hidden="true"></span>
             {HERO_QUOTES.map((q, i) => (
-              <button type="button" class:list={['hp-qdot', { 'is-active': i === 0 }]} data-quote-dot={i} aria-label={`第 ${i + 1} 句`} aria-pressed={i === 0 ? 'true' : 'false'}></button>
+              <button type="button" class:list={['hp-qdot', { 'is-active': i === 0 }]} data-quote-dot={i} aria-label={`第 ${i + 1} 句名言`} aria-pressed={i === 0 ? 'true' : 'false'}><i aria-hidden="true"></i></button>
             ))}
+            <span class="hp-q-sep" aria-hidden="true"></span>
+            <button type="button" class="hp-qnav" data-quote-next aria-label="下一句名言" title="下一句">›</button>
           </div>
         </div>
 

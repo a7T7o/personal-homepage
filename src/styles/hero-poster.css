@@ -99,21 +99,59 @@
   transition: opacity 220ms ease;
 }
 .hp-quote-dots {
-  margin-top: 18px;
-  display: flex;
-  gap: 8px;
+  margin-top: 20px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 6px;
+  border-radius: 999px;
+  background: rgba(20, 23, 27, 0.7);
+  border: 1px solid rgba(241, 239, 233, 0.1);
 }
 .hp-qdot {
-  width: 22px;
-  height: 4px;
+  width: 34px;
+  height: 28px;
   padding: 0;
   border: 0;
-  border-radius: 3px;
-  background: rgba(241, 239, 233, 0.2);
+  border-radius: 8px;
+  background: transparent;
   cursor: pointer;
-  transition: background-color 180ms ease, width 180ms ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 160ms ease;
 }
-.hp-qdot.is-active { background: var(--accent); width: 34px; }
+.hp-qdot i {
+  display: block;
+  width: 18px;
+  height: 4px;
+  border-radius: 3px;
+  background: rgba(241, 239, 233, 0.26);
+  transition: background-color 160ms ease, width 180ms ease;
+}
+.hp-qdot:hover { background: rgba(200, 238, 88, 0.1); }
+.hp-qdot:hover i { background: rgba(200, 238, 88, 0.65); }
+.hp-qdot.is-active i { background: var(--accent); width: 26px; }
+.hp-qnav {
+  width: 32px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink-2);
+  font-size: 19px;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 160ms ease, color 160ms ease;
+}
+.hp-qnav:hover { background: rgba(200, 238, 88, 0.14); color: var(--accent); }
+.hp-q-sep { width: 1px; height: 16px; background: rgba(241, 239, 233, 0.14); margin: 0 2px; }
+.hp-quote-text { cursor: pointer; }
+.hp-quote-text:hover { color: #ffffff; }
 
 .hp-intro-line {
   margin-top: clamp(20px, 3vh, 32px);

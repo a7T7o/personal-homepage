@@ -67,6 +67,8 @@ if (finePointer.matches) {
   let vh = window.innerHeight;
   let activeDialog = null;
   const activeRings = [];
+  let cursorStolenByBuddy = false;
+  let buddyCursorPos = null;
 
   function isHiddenOrDisabled(el) {
     if (!(el instanceof HTMLElement)) return true;
@@ -156,8 +158,10 @@ if (finePointer.matches) {
     }
     ensureInTopLayer();
 
-    // 随身小框永远精确贴在系统鼠标坐标（零插值、绝不飞到其它元素上）
-    follow.style.transform = `translate3d(${px.toFixed(1)}px, ${py.toFixed(1)}px, 0)`;
+    // 随身小框永远精确贴在系统鼠标坐标；若正被小狗叼走，则跟小狗嘴的位置走
+    const rx = cursorStolenByBuddy && buddyCursorPos ? buddyCursorPos.x : px;
+    const ry = cursorStolenByBuddy && buddyCursorPos ? buddyCursorPos.y : py;
+    follow.style.transform = `translate3d(${rx.toFixed(1)}px, ${ry.toFixed(1)}px, 0)`;
 
     const goal = computeTargetGeom();
     if (goal) {
@@ -247,6 +251,28 @@ if (finePointer.matches) {
     dlg.append(follow, targetBox);
   }
 
+  function endBuddySteal() {
+    if (!cursorStolenByBuddy) return;
+    cursorStolenByBuddy = false;
+    buddyCursorPos = null;
+    document.documentElement.classList.remove('buddy-carrying-cursor');
+    syncClasses();
+    wake();
+  }
+
+  window.addEventListener('buddy-cursor-steal', () => {
+    cursorStolenByBuddy = true;
+    target = null;
+    syncClasses();
+    wake();
+  });
+  window.addEventListener('buddy-cursor-move', (e) => {
+    if (!cursorStolenByBuddy || !e.detail) return;
+    buddyCursorPos = { x: e.detail.x, y: e.detail.y };
+    wake();
+  });
+  window.addEventListener('buddy-cursor-release', endBuddySteal);
+
   window.addEventListener('pointermove', (e) => {
     if (e.pointerType === 'touch' || !finePointer.matches) return;
     if (e.clientX <= 0 || e.clientY <= 0 || e.clientX >= window.innerWidth || e.clientY >= window.innerHeight) {
@@ -288,6 +314,7 @@ if (finePointer.matches) {
     const wasInert = down && !movedAway && downMode === 'inert';
     const wasAction = down && !movedAway && downMode === 'action';
     down = false;
+    if (cursorStolenByBuddy) endBuddySteal();
     if (movedAway) suppressClickUntil = performance.now() + 320;
     movedAway = false;
     downStart = null;
@@ -358,6 +385,7 @@ if (finePointer.matches) {
     downActionClass: follow.classList.contains('is-down-action'),
     downInertClass: follow.classList.contains('is-down-inert'),
     targetVisible: targetBox.classList.contains('is-visible'),
+    stolenByBuddy: cursorStolenByBuddy,
     rings: activeRings.length,
   });
 }

@@ -11,36 +11,34 @@ import { href } from '../../../utils/url';
       <a class="arrow-link" href={href('/preview/?tab=buddy')}>回到实验室小狗页 <Icon name="arrow-left" size={14} /></a>
     </div>
     <h1 class="page-title">隔壁小屋</h1>
-    <p class="page-sub" style="max-width:74ch;">
-      这是一个真实的独立网址（和实验室主页不是同一个页面），专门用来验证小狗「跨页面跟随」和「页面投放埋伏」：
+    <p class="page-sub" style="max-width:76ch;">
+      这是一个真实的独立网址（和实验室主页不是同一个页面），专门用来演示小狗「跨页跟随」与「破墙埋伏」。
+      <strong>如果你把它埋伏在这里了</strong>：推开门进来时它先躲在屏幕右侧边缘偷看；你去找它（鼠标靠近它、点它，或点下方「去找找它」按钮），它会先在边缘稍微变大蓄力，接着猛地放大冲破墙面蹦到你面前吓你一跳！你摸它一下跟它互动完，它就心满意足地缩回屏幕边缘继续守着——你可以反复找它玩。
     </p>
+
+    <div class="ar-lab-actions">
+      <button type="button" class="btn btn-primary" data-ar-find-buddy>去找找它藏在哪（触发破墙）</button>
+      <button type="button" class="btn btn-ghost" data-ar-retreat>让它回屏幕边缘重新埋伏</button>
+      <button type="button" class="btn btn-ghost" data-ar-drop-me>把阿柴埋伏在这间小屋</button>
+    </div>
 
     <div class="ar-lab-grid">
       <div class="ar-lab-card">
-        <span class="ar-lab-no">情景 A</span>
-        <h2>你没丢它，自己走进来</h2>
-        <p>
-          如果你在实验室里没把小狗丢掉，只是直接点了「开门去隔壁小屋」走过来——它会记住上一页所在的位置，从上个页面的相对位置跑过来找你，接着跟着你逛这间屋子。
-        </p>
+        <span class="ar-lab-no">情景 A · 没丢它自己进来</span>
+        <h2>它从上一页的相对位置跑过来</h2>
+        <p>如果你在实验室里没把它丢去埋伏，只是直接点链接推开这间屋子的门——它会记住上一页所在的位置，从对应的相对位置跑进来找你，随后在这里自己玩耍。</p>
       </div>
       <div class="ar-lab-card">
-        <span class="ar-lab-no">情景 B</span>
-        <h2>你先把它丢进了这间屋子</h2>
-        <p>
-          如果你在实验室里点过「丢进隔壁小屋埋伏」（或把小狗拖进隔壁小屋卡片里），当你再推开这个页面的门进来时，阿柴会先躲起来，下一秒猛地蹦出来吓你一跳！
-        </p>
+        <span class="ar-lab-no">情景 B · 先埋伏再推门</span>
+        <h2>边缘蓄力 → 破墙而出 → 回边缘</h2>
+        <p>被丢进这间屋子埋伏后，它先缩在屏幕右侧边缘暗中观察。你来找它时，它先变大蓄力、再猛地放大破墙冲到你面前；跟你互动（点它摸它）后，它就飞回边缘变小继续等你。</p>
       </div>
       <div class="ar-lab-card">
-        <span class="ar-lab-no">情景 C</span>
-        <h2>把它再丢去另一个真实页面</h2>
-        <p>
-          在实验室「开始部分」页签里也可以把它丢进这里。反过来，现在就可以把它丢回实验室的「小游戏」页签，你点右上角返回时它就会在那儿等你。
-        </p>
-        <div style="margin-top:16px; display:flex; gap:10px; flex-wrap:wrap;">
-          <button type="button" class="btn btn-ghost btn-sm" data-ar-drop-lab>把它丢进实验室「小游戏」页签埋伏</button>
-          <button type="button" class="btn btn-primary btn-sm" data-ar-go-lab>
-            带着小狗回实验室 <Icon name="arrow-right" size={14} />
-          </button>
+        <span class="ar-lab-no">情景 C · 带回实验室</span>
+        <h2>不带它，你自己回也行</h2>
+        <p>点下面按钮回到实验室「小游戏」页签。如果你没把它丢去别处，它也会记住这边的位置在实验室里跟你汇合。</p>
+        <div style="margin-top:16px;">
+          <a class="btn btn-ghost btn-sm" href={href('/preview/?tab=buddy')}>带着小狗回实验室 <Icon name="arrow-right" size={14} /></a>
         </div>
       </div>
     </div>
@@ -48,11 +46,12 @@ import { href } from '../../../utils/url';
 </LabLayout>
 
 <style>
-  .lab-page { padding-top: 48px; padding-bottom: 80px; }
+  .lab-page { padding-top: 44px; padding-bottom: 120px; }
   .page-topline { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
   .arrow-link { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; }
   .page-title { margin-top: 14px; }
-  .ar-lab-grid { margin-top: 32px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+  .ar-lab-actions { margin-top: 24px; display: flex; flex-wrap: wrap; gap: 12px; }
+  .ar-lab-grid { margin-top: 30px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
   .ar-lab-card { padding: 24px; border: 1px solid var(--line-2); border-radius: 16px; background: rgba(18, 21, 26, 0.75); }
   .ar-lab-no { font-family: var(--font-mono); font-size: 12px; color: var(--accent); }
   .ar-lab-card h2 { margin-top: 10px; font-size: 20px; color: var(--ink); }
@@ -62,11 +61,23 @@ import { href } from '../../../utils/url';
 
 <script>
   import '../../../scripts/buddy.js';
-  document.querySelector('[data-ar-drop-lab]')?.addEventListener('click', () => {
-    window.__buddyApi?.dropTab('buddy');
+  // 让隔壁小屋页面与实验室共享同一个根容器约定：buddy.js 读取的是第一个 [data-buddy-root]
+  document.querySelector('[data-ar-find-buddy]')?.addEventListener('click', () => {
+    const st = window.__buddyApi?.getState();
+    if (st && st.mode === 'edge_peek') {
+      window.__buddyWallBreak?.trigger();
+    } else if (st && st.stashScarePhase === 2) {
+      // 已经出来了就再玩一轮：先缩回再马上破墙
+      window.__buddyWallBreak?.retreat();
+      setTimeout(() => window.__buddyWallBreak?.trigger(), 850);
+    } else {
+      window.__buddyApi?.stashHereEdge('right');
+    }
   });
-  document.querySelector('[data-ar-go-lab]')?.addEventListener('click', () => {
-    // 如果小狗正埋伏在实验室 buddy 页签，点「带着小狗回实验室」会直接去触发它的埋伏惊喜
-    window.location.href = '/personal-homepage/preview/?tab=buddy';
+  document.querySelector('[data-ar-retreat]')?.addEventListener('click', () => {
+    window.__buddyWallBreak?.retreat();
+  });
+  document.querySelector('[data-ar-drop-me]')?.addEventListener('click', () => {
+    window.__buddyApi?.stashHereEdge('right');
   });
 </script>

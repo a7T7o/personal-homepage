@@ -579,7 +579,7 @@
   font-weight: 600;
 }
 
-/* 小类 A：视频作品 */
+/* 演示视频作品：视频作品 */
 .hp-video-grid {
   margin-top: 26px;
   display: grid;
@@ -771,7 +771,7 @@
   gap: 10px;
 }
 
-/* 小类 B：试玩三卡 */
+/* 网页试玩作品：试玩三卡 */
 .hp-trio {
   margin-top: 28px;
   display: grid;

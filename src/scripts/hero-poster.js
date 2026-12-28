@@ -94,10 +94,25 @@ export function initHeroPoster(scope, quotes) {
     setTimeout(apply, 220);
   }
   const dotHandlers = qDots.map((d, i) => {
-    const fn = () => { showQuote(i); restartTimer(); };
+    const fn = (e) => { e.stopPropagation(); showQuote(i); restartTimer(); };
     d.addEventListener('click', fn);
     return [d, fn];
   });
+  scope.querySelectorAll('[data-quote-prev]').forEach((btn) => {
+    const fn = (e) => { e.stopPropagation(); showQuote(qi - 1); restartTimer(); };
+    btn.addEventListener('click', fn);
+    dotHandlers.push([btn, fn]);
+  });
+  scope.querySelectorAll('[data-quote-next]').forEach((btn) => {
+    const fn = (e) => { e.stopPropagation(); showQuote(qi + 1); restartTimer(); };
+    btn.addEventListener('click', fn);
+    dotHandlers.push([btn, fn]);
+  });
+  if (qText) {
+    const fn = () => { showQuote(qi + 1); restartTimer(); };
+    qText.addEventListener('click', fn);
+    dotHandlers.push([qText, fn]);
+  }
   function restartTimer() {
     clearInterval(qTimer);
     if (reduce) return;

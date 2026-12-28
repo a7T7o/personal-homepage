@@ -108,7 +108,7 @@ const ambushRoomPath = '/personal-homepage/preview/ambush-room/';
         <p class="kicker"><span class="kicker-num">02</span> Cursor Shutter</p>
         <h1 class="page-title lab-title">光标交互 · 双层快门设计</h1>
         <p class="page-sub lab-sub">
-          这套光标已经同步到全站正式页面。核心改动：随身小框死死跟在指尖绝不飞去别处；悬停只出现干净的细线框、绝不弹重复文字；按住按钮绿框收紧、按住纯文本变白；快速连点时反馈只留在你指尖原地，绝不会满屏乱飞。
+          上半部分说明线上正式光标规则；下方新增一块「点击成功反馈」试验台（只在本 Lab 生效，不改变正式页）：专门解决你说的「按钮有可交互的感觉，但点下去成功后的反馈不够明显」。
         </p>
 
         <div class="lab-rules">
@@ -184,7 +184,38 @@ const ambushRoomPath = '/personal-homepage/preview/ambush-room/';
           </div>
         </div>
       </div>
-      <div style="height:420px; padding: 30px; color: var(--ink-3); font-size: 13px;" class="container">
+      <!-- 只在 Lab 生效的「点击成功确认反馈」试验台 -->
+      <div class="container lab-page" style="padding-top:0;" data-fx-lab>
+        <div class="fx-head">
+          <div>
+            <h2 class="fx-title">试验：点击成功的「三重确认」反馈</h2>
+            <p class="fx-sub">反馈必须发生在「被点的按钮本身」，而不只是鼠标旁边：① 按下瞬间指尖中心亮起实心绿芯 ② 松手时被点的按钮自身四角弹出「确认框」合拢贴边 ③ 按钮本身闪一次鲜绿确认底色并原地轻震回弹。全程 0ms 响应，绝不延迟跳转，也绝不弹勾或重复文字。</p>
+          </div>
+          <button type="button" class="btn btn-primary" data-fx-toggle aria-pressed="true">试验反馈：开启（在下方对比区点按钮体验）</button>
+        </div>
+
+        <div class="fx-compare-grid">
+          <div class="fx-col">
+            <h3 class="lc-h">A 组 · 现在的线上反馈（只有指尖小细环）</h3>
+            <div class="fx-stage" data-fx-zone="off">
+              <button type="button" class="btn btn-primary" data-fx-counter="a">点我 +1（<span data-fx-val="a">0</span>）</button>
+              <button type="button" class="btn btn-ghost" data-fx-action-btn="a">原地动作按钮</button>
+              <a class="btn btn-ghost" href={href('/work/cat-hero/')}>跳转链接（立即跳）</a>
+            </div>
+          </div>
+          <div class="fx-col is-exp">
+            <h3 class="lc-h">B 组 · 试验三重确认反馈（打开开关后点这里）</h3>
+            <div class="fx-stage is-exp" data-fx-zone="on">
+              <button type="button" class="btn btn-primary" data-fx-counter="b">点我 +1（<span data-fx-val="b">0</span>）</button>
+              <button type="button" class="btn btn-ghost" data-fx-action-btn="b">原地动作按钮</button>
+              <a class="btn btn-ghost" href={href('/work/cat-hero/')}>跳转链接（立即跳）</a>
+            </div>
+            <p class="fx-hint" data-fx-status>就绪：点 B 组任意按钮，观察按钮自身的外框收束和确认底色。</p>
+          </div>
+        </div>
+      </div>
+
+      <div style="height:260px; padding: 30px; color: var(--ink-3); font-size: 13px;" class="container">
         <h3 id="lc-anchor-1" style="scroll-margin-top:150px; color: var(--ink);">目录锚点一段落</h3>
         <p>验证目录点击后立即滚动到此处，没有长特效阻塞。</p>
         <h3 id="lc-anchor-2" style="margin-top:260px; scroll-margin-top:150px; color: var(--ink);">目录锚点二段落</h3>
@@ -223,10 +254,14 @@ const ambushRoomPath = '/personal-homepage/preview/ambush-room/';
                 <h2 class="hp-quote-text" data-quote-text>{HERO_QUOTES[0].lines.map((line, i) => (<span class="hp-q-line">{line}</span>))}</h2>
                 <p class="hp-quote-source" data-quote-source>{HERO_QUOTES[0].source}</p>
                 <div class="hp-quote-dots" role="group" aria-label="切换金句">
+                  <button type="button" class="hp-qnav" data-quote-prev aria-label="上一句名言" title="上一句">‹</button>
+                  <span class="hp-q-sep" aria-hidden="true"></span>
                   {HERO_QUOTES.map((q, i) => (
-                    <button type="button" class:list={['hp-qdot', { 'is-active': i === 0 }]} data-quote-dot={i} aria-label={`第 ${i + 1} 句`} aria-pressed={i === 0 ? 'true' : 'false'}></button>
+                    <button type="button" class:list={['hp-qdot', { 'is-active': i === 0 }]} data-quote-dot={i} aria-label={`第 ${i + 1} 句名言`} aria-pressed={i === 0 ? 'true' : 'false'}><i aria-hidden="true"></i></button>
                   ))}
-                </div>
+                  <span class="hp-q-sep" aria-hidden="true"></span>
+                  <button type="button" class="hp-qnav" data-quote-next aria-label="下一句名言" title="下一句">›</button>
+          </div>
               </div>
               <p class="hp-intro-line">
                 我是李京涛，计算机科学与技术在读，曾在腾讯光子工作室群参与在研 AI 原生 RPG 的 NPC 记忆与交互设计。这里收录 6 个独立设计与开发的项目、18 份策划与拆解文档。
@@ -277,8 +312,16 @@ const ambushRoomPath = '/personal-homepage/preview/ambush-room/';
         <p class="kicker"><span class="kicker-num">04</span> Pixel Companion</p>
         <h1 class="page-title lab-title">像素小狗「阿柴」· 你的跟屁虫小玩具</h1>
         <p class="page-sub lab-sub">
-          参考 Claude 桌面桌宠的手感做的小玩偶：它会追着你鼠标蹦跳、站在你框住的按钮角上、被你拎起来甩到墙上再弹回来；你不丢它，切页签、切页面它都会跟着你；你要是把它丢进某个房间或某个页面，它就躲在那里等你——你一进那个页面，它突然蹦出来吓你一跳！
+          这一版它有自己的想法，不再是一个粘着你的跟屁虫：它会自己闲逛、坐下摇尾巴、趴下打盹；鼠标动了它过零点几秒才好奇地跑过来看，还会自己跳进你框住的按钮正中间；趁你不注意它会把你的光标叼走跑开（但你鼠标一动它马上吐出来还给你）。
+          <strong>点它不会闪开</strong>——第一次就能摸到它；<strong>右键它</strong>可以打开菜单。
         </p>
+
+        <div class="bd-why-box">
+          <strong>为什么做成一只小狗？（设计想法）</strong>
+          <p>
+            延续的是你说的 Claude 桌面桌宠方向：它不该是一个等你命令才动的工具，而是一个「有自己节奏的小生命」。这跟游戏交互最核心的道理一样——好玩来自「它在回应你，但它不完全服从你」：你点它，它有情绪回应；你不理它，它自己找乐子；你把它丢进文字里，它会被漩涡卷走；你在另一个页面找到它，它会像破墙而出一样扑向你。所以它的形态选一只圆润亲切的小狗玩偶，用最轻的矢量绘制让它在页面上跑来跑去也不耗性能。
+          </p>
+        </div>
 
         <!-- 控制台 -->
         <div class="bd-console">
@@ -287,13 +330,13 @@ const ambushRoomPath = '/personal-homepage/preview/ambush-room/';
             <div class="bd-btn-row">
               <button type="button" class="btn btn-primary btn-sm" data-buddy-action="callHome">召回小狗到身边</button>
               <button type="button" class="btn btn-ghost btn-sm" data-buddy-action="throw">把它甩出去（会弹回来）</button>
-              <button type="button" class="btn btn-ghost btn-sm" data-buddy-action="edge">往屏幕边缘丢（探头吓人）</button>
+              <button type="button" class="btn btn-ghost btn-sm" data-buddy-action="edgePeekNow">让它去屏幕边缘埋伏</button>
             </div>
           </div>
           <div class="bd-console-group">
             <span class="bd-cg-label">跨页 / 跨页签埋伏</span>
             <div class="bd-btn-row">
-              <button type="button" class="btn btn-ghost btn-sm" data-buddy-drop-tab="cursor">丢进「特效演示」页签埋伏</button>
+              <button type="button" class="btn btn-ghost btn-sm" data-buddy-action="edgePeekNow">让它去屏幕边缘躲着（马上破墙）</button>
               <button type="button" class="btn btn-ghost btn-sm" data-buddy-drop-path={ambushRoomPath}>丢进「隔壁小屋」页面埋伏</button>
             </div>
           </div>
@@ -308,7 +351,7 @@ const ambushRoomPath = '/personal-homepage/preview/ambush-room/';
               <span class="bd-inside-badge" data-buddy-inside-badge hidden>小狗正躲在里面！</span>
             </div>
             <h3>设计档案室</h3>
-            <p>把阿柴拖进这张卡片里松手，它会藏起来。等你把鼠标移进这张卡片，或者点击下方「进房间看看」，它突然蹦出来吓你一跳！</p>
+            <p>把阿柴拖进这张卡片里松手，它会藏起来。等你把鼠标移进这张卡片，或者点击下方「进房间看看」，它突然蹦出来吓你一跳！（下方还有漩涡文字框可以直接吸走它）</p>
             <div class="bd-room-actions">
               <button type="button" class="btn btn-ghost btn-sm" data-buddy-zone-drop="archive-room">把它藏进这个房间</button>
               <button type="button" class="btn btn-primary btn-sm" data-buddy-zone-enter="archive-room">进房间看看</button>
@@ -321,7 +364,7 @@ const ambushRoomPath = '/personal-homepage/preview/ambush-room/';
               <span class="bd-inside-badge" data-buddy-inside-badge hidden>小狗正躲在里面！</span>
             </div>
             <h3>游戏经历馆</h3>
-            <p>小狗在不同页面之间会记住上一页的相对位置：只要你不把它丢出去藏好，你去哪一页，它都会屁颠屁颠跟过来找你。</p>
+            <p>小狗不会一直粘在鼠标上：它有自己的闲逛节奏，也会过一会儿才跑来找你。你可以在这里测试它跳来跳去、丢出去弹回来。</p>
             <div class="bd-room-actions">
               <button type="button" class="btn btn-ghost btn-sm" data-buddy-zone-drop="games-room">把它藏进这个房间</button>
               <button type="button" class="btn btn-primary btn-sm" data-buddy-zone-enter="games-room">进房间看看</button>
@@ -341,17 +384,33 @@ const ambushRoomPath = '/personal-homepage/preview/ambush-room/';
           </article>
         </div>
 
+        <!-- 文字漩涡吸入与呼唤试验 -->
+        <h2 class="lc-h" style="margin-top:34px;">玩法二 · 文字漩涡：把它吸进文字里，再点击文字把它叫出来</h2>
+        <p class="bd-sub-note" style="margin-top:4px;">
+          玩法：用鼠标<strong>拎起小狗拖到下面任意一个文字框上</strong>——靠近时框会放大、文字开始抖动，松手文字就变成漩涡把它吸进去（很快，不到 1 秒）！吸进去之后你随便去点别的按钮都正常；想叫它出来时<strong>点击那个文字框</strong>即可。下面第二个框本身带跳转链接：点它时你和小狗会一起跳到对应详情页。
+        </p>
+        <div class="bd-vortex-grid">
+          <div class="vortex-box" data-buddy-vortex data-vortex-label="普通文本漩涡框">
+            <span class="b-vortex-tip" data-vortex-tip>漩涡文字框 A · 把小狗拖进来松手试试</span>
+            <span data-vortex-body>好的交互像有生命的东西：它不是每次都被动地执行命令，而是会观察、会好奇，偶尔也调皮一下。</span>
+          </div>
+          <a class="vortex-box" href={href('/work/cat-hero/')} data-buddy-vortex data-vortex-href={href('/work/cat-hero/')}>
+            <span class="b-vortex-tip" data-vortex-tip>漩涡文字框 B（带跳转）· 吸进去后点我 = 叫它出来 + 一起去猫咪详情</span>
+            <span data-vortex-body>每一次按下的动作都值得一次清晰的回应——这一点，在战斗与卡牌里最重要。</span>
+          </a>
+        </div>
+
         <!-- 文本击溃试验 -->
         <div class="bd-break-header">
           <div>
-            <h2 class="lc-h" style="margin:0;">玩法二 · 文本「击溃」与打乱试验（只拆这个沙盒里的字，不碰正式简历和作品内容）</h2>
-            <p class="bd-sub-note">单击下面任意一段文字，小狗会立刻扑上去把字撞飞散落；也可以点按钮让它撞、把字序打乱，玩完一键完整复原。</p>
+            <h2 class="lc-h" style="margin:0;">玩法三 · 文本「击溃」与打乱试验（3.5 秒后自动恢复，也可立即复原）</h2>
+            <p class="bd-sub-note">单击下面任意一段文字把字撞散，或点按钮打乱字序——文字底部会出现 3.5 秒倒计时细条，时间一到自动飞回原位并恢复原文，绝不会恢复不了；也可以随时点「立即复原」。</p>
           </div>
           <div class="bd-btn-row">
             <button type="button" class="btn btn-ghost btn-sm" data-buddy-action="smash">让它撞散一段</button>
             <button type="button" class="btn btn-ghost btn-sm" data-buddy-action="scramble">打乱字序</button>
             <button type="button" class="btn btn-ghost btn-sm" data-buddy-smash-toggle aria-pressed="false">自动冲撞：关</button>
-            <button type="button" class="btn btn-primary btn-sm" data-buddy-action="restore">一键复原全部文字</button>
+            <button type="button" class="btn btn-primary btn-sm" data-buddy-action="restore">立即复原</button>
           </div>
         </div>
 
@@ -705,8 +764,8 @@ const ambushRoomPath = '/personal-homepage/preview/ambush-room/';
         if (!a) return;
         const act = btn.getAttribute('data-buddy-action');
         if (act === 'callHome') a.callHome();
-        else if (act === 'throw') a.throwTest('bounce');
-        else if (act === 'edge') a.throwTest('edge');
+        else if (act === 'throw') a.throwTest();
+        else if (act === 'edgePeekNow') a.stashHereEdge('right');
         else if (act === 'smash') a.smashOnce();
         else if (act === 'scramble') a.scrambleOnce();
         else if (act === 'restore') a.restoreText();
@@ -741,6 +800,166 @@ const ambushRoomPath = '/personal-homepage/preview/ambush-room/';
     });
   })();
 
+  // 漩涡文字框吸进去后更新提示文案（在捕获阶段先于跳转监听更新 UI，跳转后文字框由浏览器离开）
+  document.querySelectorAll('[data-buddy-vortex]').forEach((box) => {
+    const tip = box.querySelector('[data-vortex-tip]');
+    const origTip = tip ? tip.textContent : '';
+    box.addEventListener('buddy-vortex-absorbed', () => {
+      if (tip) tip.textContent = '阿柴已经被卷进这段文字里啦 · 点击这段文字把它叫出来' + (box.hasAttribute('data-vortex-href') ? '（并一起跳转）' : '');
+    });
+    // 小狗从文字里出来时复原提示
+    box.addEventListener('click', () => {
+      setTimeout(() => {
+        if (box.getAttribute('data-vortex-has-buddy') !== '1' && tip) tip.textContent = origTip;
+      }, 60);
+    });
+  });
+
+  // ================= 只在 Lab 生效的「点击成功三重确认」试验 =================
+  (() => {
+    let fxEnabled = true;
+    const toggle = document.querySelector('[data-fx-toggle]');
+    const statusEl = document.querySelector('[data-fx-status]');
+    toggle?.addEventListener('click', () => {
+      fxEnabled = !fxEnabled;
+      toggle.setAttribute('aria-pressed', String(fxEnabled));
+      toggle.textContent = fxEnabled ? '试验反馈：开启（在下方对比区点按钮体验）' : '试验反馈：已关闭（看裸效果）';
+      toggle.classList.toggle('btn-primary', fxEnabled);
+      toggle.classList.toggle('btn-ghost', !fxEnabled);
+    });
+
+    // B 组试验反馈：在按钮本体上做三重确认
+    document.querySelectorAll('[data-fx-zone="on"]').forEach((stage) => {
+      const inStage = (el) => stage.contains(el) && el.closest('a, button') && stage.contains(el.closest('a, button'));
+
+      // 按下：中心亮实心绿芯
+      stage.addEventListener('pointerdown', (e) => {
+        if (!fxEnabled || e.button !== 0) return;
+        const targetBtn = e.target instanceof Element ? e.target.closest('a, button') : null;
+        if (!inStage(e.target)) return;
+        const core = document.createElement('i');
+        core.className = 'fx-press-core';
+        core.style.left = (e.clientX - 4) + 'px';
+        core.style.top = (e.clientY - 4) + 'px';
+        document.body.appendChild(core);
+        core.animate([{ transform: 'scale(0.6)', opacity: 1 }, { transform: 'scale(1.25)', opacity: 0.95 }], { duration: 90, fill: 'forwards' });
+        const cleanCore = () => { core.remove(); window.removeEventListener('pointerup', cleanCore); window.removeEventListener('pointercancel', cleanCore); };
+        window.addEventListener('pointerup', cleanCore);
+        window.addEventListener('pointercancel', cleanCore);
+      });
+
+      // 松开在按钮上：按钮自身四角外框合拢 + 按钮本体确认脉冲
+      stage.addEventListener('click', (e) => {
+        if (!fxEnabled) return;
+        const btn = e.target instanceof Element ? e.target.closest('a, button') : null;
+        if (!btn) return;
+
+        // 1) 目标自身四角外框收束（不改变按钮布局，纯 fixed 覆盖层）
+        const r = btn.getBoundingClientRect();
+        const pad = 9;
+        const confirmFrame = document.createElement('div');
+        confirmFrame.className = 'fx-confirm-frame';
+        confirmFrame.style.left = (r.left - pad) + 'px';
+        confirmFrame.style.top = (r.top - pad) + 'px';
+        confirmFrame.style.width = (r.width + pad * 2) + 'px';
+        confirmFrame.style.height = (r.height + pad * 2) + 'px';
+        confirmFrame.innerHTML = '<i class="ffc-0"></i><i class="ffc-1"></i><i class="ffc-2"></i><i class="ffc-3"></i>';
+        document.body.appendChild(confirmFrame);
+        const expandX = r.width * 0.5 + pad;
+        const expandY = r.height * 0.5 + pad;
+        confirmFrame.animate([
+          { transform: `translate(${-expandX * 0.08}px, ${-expandY * 0.08}px) scale(1.08)`, opacity: 1 },
+          { transform: `translate(${pad * 0.85}px, ${pad * 0.85}px) scale(1)`, opacity: 1, offset: 0.55 },
+          { transform: `translate(${pad * 0.85}px, ${pad * 0.85}px) scale(1)`, opacity: 0, offset: 1 },
+        ], { duration: 360, easing: 'cubic-bezier(0.2, 0.9, 0.3, 1)' }).onfinish = () => confirmFrame.remove();
+
+        // 2) 按钮本体确认脉冲（绿底色闪一下 + 轻微回弹，在跳转前瞬间生效）
+        btn.classList.remove('fx-btn-ack');
+        void btn.offsetWidth;
+        btn.classList.add('fx-btn-ack');
+        setTimeout(() => btn.classList.remove('fx-btn-ack'), 420);
+
+        if (statusEl && btn.hasAttribute('data-fx-action-btn')) {
+          statusEl.textContent = '已触发原地动作 · 时间 ' + new Date().toLocaleTimeString('zh-CN', { hour12: false }) + '（无跳转、无多余文字气泡，按钮自己告诉你它接住了）';
+        }
+      }, true);
+    });
+
+    // A/B 计数器
+    const counts = { a: 0, b: 0 };
+    document.querySelectorAll('[data-fx-counter]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const k = btn.getAttribute('data-fx-counter');
+        counts[k] += 1;
+        const span = document.querySelector(`[data-fx-val="${k}"]`);
+        if (span) span.textContent = String(counts[k]);
+      });
+    });
+  })();
+
   // 异步加载小狗引擎（只在 Lab 页面按需 import，绝不进正式主页首屏）
   import('../../scripts/buddy.js');
 </script>
+
+<style is:global>
+  /* 设计想法说明框 */
+  .bd-why-box {
+    margin-top: 18px;
+    padding: 18px 22px;
+    border: 1px solid rgba(200, 238, 88, 0.22);
+    border-radius: 14px;
+    background: rgba(16, 21, 14, 0.62);
+  }
+  .bd-why-box strong { display: block; font-size: 14px; color: var(--accent); }
+  .bd-why-box p { margin-top: 8px; font-size: 13.5px; line-height: 1.85; color: var(--ink-2); }
+  .bd-vortex-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 16px; }
+  @media (max-width: 860px) { .bd-vortex-grid { grid-template-columns: 1fr; } }
+
+  /* 点击成功反馈试验台（仅 Lab） */
+  .fx-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 18px; flex-wrap: wrap; }
+  .fx-title { font-size: 21px; color: var(--ink); font-weight: 600; }
+  .fx-sub { margin-top: 8px; font-size: 13.5px; line-height: 1.85; color: var(--ink-3); max-width: 78ch; }
+  .fx-compare-grid { margin-top: 18px; display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .fx-col { padding: 20px; border: 1px solid var(--line-2); border-radius: 14px; background: rgba(20, 23, 27, 0.55); }
+  .fx-col.is-exp { border-color: rgba(200, 238, 88, 0.38); background: rgba(18, 24, 14, 0.6); }
+  .fx-stage { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .fx-hint { margin-top: 14px; font-size: 12.5px; color: var(--accent); line-height: 1.7; }
+  @media (max-width: 860px) { .fx-compare-grid { grid-template-columns: 1fr; } }
+
+  /* 试验：按钮自身的确认反馈（不占布局、不延迟跳转） */
+  .fx-press-core {
+    position: fixed;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #c8ee58;
+    box-shadow: 0 0 12px rgba(200, 238, 88, 0.9);
+    pointer-events: none;
+    z-index: 2147483005;
+  }
+  .fx-confirm-frame {
+    position: fixed;
+    pointer-events: none;
+    z-index: 2147483004;
+  }
+  .fx-confirm-frame i {
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    border: 0 solid #c8ee58;
+  }
+  .fx-confirm-frame .ffc-0 { left: 0; top: 0; border-top-width: 2.5px; border-left-width: 2.5px; }
+  .fx-confirm-frame .ffc-1 { right: 0; top: 0; border-top-width: 2.5px; border-left-width: 0; border-right-width: 2.5px; border-top-width: 2.5px; }
+  .fx-confirm-frame .ffc-1 { left: auto; border-left-width: 0; }
+  .fx-confirm-frame .ffc-2 { right: 0; bottom: 0; left: auto; top: auto; border-right-width: 2.5px; border-bottom-width: 2.5px; border-top-width: 0; border-left-width: 0; }
+  .fx-confirm-frame .ffc-3 { left: 0; bottom: 0; top: auto; right: auto; border-left-width: 2.5px; border-bottom-width: 2.5px; border-top-width: 0; border-right-width: 0; }
+  .fx-btn-ack {
+    animation: fx-btn-ack-pulse 420ms cubic-bezier(0.2, 0.9, 0.3, 1) !important;
+    box-shadow: 0 0 0 3px rgba(200, 238, 88, 0.42), 0 0 26px rgba(200, 238, 88, 0.45) !important;
+  }
+  @keyframes fx-btn-ack-pulse {
+    0% { filter: brightness(1.55); transform: scale(0.965); }
+    40% { filter: brightness(1.35); transform: scale(1.025); }
+    100% { filter: brightness(1); transform: scale(1); }
+  }
+</style>
