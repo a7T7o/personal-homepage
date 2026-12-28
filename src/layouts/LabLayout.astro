@@ -44,5 +44,11 @@ const { title = '设计实验室' } = Astro.props;
     <PdfDialog />
     <script>import '../scripts/cursor.js';</script>
     <script>import '../scripts/loader-queue.js';</script>
+    <script>
+      (function () {
+        document.body.setAttribute('data-buddy-root', '');
+        import('../scripts/buddy.js');
+      })();
+    </script>
   </body>
 </html>

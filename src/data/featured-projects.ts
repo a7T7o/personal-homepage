@@ -1,3 +1,4 @@
+import { PROJECT_DOCS, type ProjectDoc } from './project-docs';
 import { PROJECTS, type Project, type ProjectLink, type ProjectImage, type DesignGroup, type ProjectVideo } from './projects';
 
 export type FeaturedProject = {
@@ -18,6 +19,7 @@ export type FeaturedProject = {
   video?: ProjectVideo;
   playUrl?: string;
   playNote?: string;
+  docPdf?: ProjectDoc;
   accent: string;
   tags: string[];
   links: ProjectLink[];
@@ -158,6 +160,7 @@ const catRaw = {
     ],
     playUrl: 'https://a7t7o.github.io/cat-hero-demo/',
     playNote: '电脑与手机浏览器均可直接点玩',
+    docPdf: PROJECT_DOCS['cat-hero'],
     playBadge: '手机 / 电脑都能玩',
     accent: '#F59E5B',
     tags: ['回合制策略卡牌', '三猫技能分工', 'Boss 意图读招'],
@@ -281,6 +284,7 @@ const gudaoRaw = {
     playUrl: 'https://a7t7o.github.io/gudao-play/',
     playNote: '需电脑键盘鼠标（含指针锁定），新标签打开',
     playBadge: '建议电脑键鼠游玩',
+    docPdf: PROJECT_DOCS.gudao,
     accent: '#E0B15C',
     tags: ['四向刀盾与弹反', '班组 AI 与器械争夺', 'Three.js 单文件'],
     links: [

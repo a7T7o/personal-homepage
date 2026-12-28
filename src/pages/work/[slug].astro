@@ -92,17 +92,22 @@ const SIB_NAMES: Record<string, string> = {
             <Icon name="github" size={16} /> 查看仓库
           </a>
           {project.docPdf && (
-            <button
-              type="button"
-              class="btn work-doc-btn"
-              data-pdf-open
-              data-pdf-title={project.docPdf.title}
-              data-pdf-src={href(project.docPdf.file)}
-              data-pdf-preview={docPdfPreview(project.docPdf.file)}
-              data-pdf-pages={project.docPdf.pages}
-            >
-              <Icon name="file-text" size={15} /> 策划文档（{project.docPdf.pages} 页）
-            </button>
+            <span class="work-doc-pair">
+              <button
+                type="button"
+                class="btn work-doc-btn"
+                data-pdf-open
+                data-pdf-title={project.docPdf.title}
+                data-pdf-src={href(project.docPdf.file)}
+                data-pdf-preview={docPdfPreview(project.docPdf.file)}
+                data-pdf-pages={project.docPdf.pages}
+              >
+                <Icon name="file-text" size={15} /> 在线预览{project.docPdf.catLabel}
+              </button>
+              <a class="btn work-doc-dl-btn" href={href(project.docPdf.file)} download data-no-pdf-dialog title={`下载 ${project.docPdf.title} PDF`}>
+                <Icon name="download" size={14} /> 下载{project.docPdf.catLabel} PDF
+              </a>
+            </span>
           )}
           {releaseLink && (
             <a class="btn btn-ghost" href={releaseLink.href} target="_blank" rel="noopener">
@@ -296,7 +301,7 @@ const SIB_NAMES: Record<string, string> = {
         <section class="work-section" id="repo-guide" aria-labelledby="repo-guide-h">
           <h2 id="repo-guide-h">仓库与说明</h2>
           <p class="exits-note">
-            本页汇总玩法规则、系统设计与实机画面。{project.docPdf ? '完整《技术策划文档》可直接在线预览或下载。' : ''}源码工程与 README 说明{releaseLink ? '、试玩包版本' : ''}托管在 GitHub 仓库中维护。
+            本页汇总玩法规则、系统设计与实机画面。{project.docPdf ? `完整《${project.docPdf.shortTitle}》可在线预览，也可在右侧直接下载 PDF 原件。` : ''}源码工程与 README 说明{releaseLink ? '、试玩包版本' : ''}托管在 GitHub 仓库中维护。
           </p>
           <div class:list={['repo-guide-grid', { 'has-doc': Boolean(project.docPdf) }]}>
             {project.docPdf && (
@@ -309,10 +314,17 @@ const SIB_NAMES: Record<string, string> = {
                 data-pdf-preview={docPdfPreview(project.docPdf.file)}
                 data-pdf-pages={project.docPdf.pages}
               >
-                <div class="rgc-top"><Icon name="file-text" size={18} /><span>策划文档 PDF</span><Icon name="arrow-up-right" size={15} class="rgc-arrow" /></div>
-                <strong>在线预览策划文档</strong>
+                <div class="rgc-top"><Icon name="file-text" size={18} /><span>{project.docPdf.catLabel} PDF</span><Icon name="arrow-up-right" size={15} class="rgc-arrow" /></div>
+                <strong>在线预览{project.docPdf.catLabel}</strong>
                 <p>{project.docPdf.title} · 共 {project.docPdf.pages} 页</p>
               </button>
+            )}
+            {project.docPdf && (
+              <a class="repo-guide-card is-doc-dl" href={href(project.docPdf.file)} download data-no-pdf-dialog>
+                <div class="rgc-top"><Icon name="download" size={18} /><span>PDF 原件</span><Icon name="download" size={14} class="rgc-arrow" /></div>
+                <strong>下载{project.docPdf.catLabel} PDF</strong>
+                <p>{project.docPdf.pages} 页 · {project.docPdf.shortTitle}.pdf</p>
+              </a>
             )}
             <a class="repo-guide-card" href={repoUrl} target="_blank" rel="noopener">
               <div class="rgc-top"><Icon name="github" size={18} /><span>GitHub 仓库</span><Icon name="arrow-up-right" size={15} class="rgc-arrow" /></div>
@@ -448,6 +460,20 @@ const SIB_NAMES: Record<string, string> = {
   </article>
 
   <VideoDialog />
+
+<style is:global>
+  .work-doc-pair { display: inline-flex; align-items: stretch; gap: 8px; flex-wrap: wrap; }
+  .work-doc-dl-btn {
+    border-color: rgba(255, 196, 107, 0.55);
+    background: rgba(255, 196, 107, 0.1);
+    color: #ffc46b;
+  }
+  .work-doc-dl-btn:hover { background: #ffc46b; border-color: #ffc46b; color: #1c1404; }
+  .work-doc-btn { border-color: rgba(201, 179, 255, 0.5); background: rgba(201, 179, 255, 0.1); color: #d5c3ff; }
+  .work-doc-btn:hover { background: #c9b3ff; border-color: #c9b3ff; color: #191127; }
+  .repo-guide-card.is-doc-dl { border-color: rgba(255, 196, 107, 0.4); background: rgba(255, 196, 107, 0.06); }
+  .repo-guide-card.is-doc-dl strong { color: #ffc46b; }
+</style>
 </Base>
 
 <script>

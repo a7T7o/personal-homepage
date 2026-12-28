@@ -31,17 +31,16 @@ const ambushRoomPath = '/personal-homepage/preview/ambush-room/';
           <span class="lab-brand-sub">Lab</span>
         </div>
         <nav class="lab-tabs" role="tablist" aria-label="实验室页签">
-          <button type="button" role="tab" class="lab-tab is-active" data-lab-tab="analysis" aria-selected="true">拆解案</button>
-          <button type="button" role="tab" class="lab-tab" data-lab-tab="cursor" aria-selected="false">特效演示</button>
+          <button type="button" role="tab" class="lab-tab is-active" data-lab-tab="buddy" aria-selected="true">小游戏</button>
+          <button type="button" role="tab" class="lab-tab" data-lab-tab="analysis" aria-selected="false">拆解案</button>
           <button type="button" role="tab" class="lab-tab" data-lab-tab="home" aria-selected="false">开始部分</button>
-          <button type="button" role="tab" class="lab-tab" data-lab-tab="buddy" aria-selected="false">小游戏</button>
         </nav>
         <a class="lab-back" href={href('/')}>返回正式主页 <Icon name="arrow-up-right" size={13} /></a>
       </div>
     </div>
 
     <!-- 页签 1：拆解案（正式档案页样式 + 换序动效复刻） -->
-    <section class="lab-pane is-active" data-lab-pane="analysis" role="tabpanel" aria-label="拆解案">
+    <section class="lab-pane" data-lab-pane="analysis" role="tabpanel" aria-label="拆解案" hidden>
       <div class="container page-head">
         <p class="kicker"><span class="kicker-num">01</span> Archive Motion</p>
         <h1 class="page-title">拆解案 · 上下换序演示</h1>
@@ -90,7 +89,7 @@ const ambushRoomPath = '/personal-homepage/preview/ambush-room/';
                         <span class="archive-pages">{item.pages} 页</span>
                         <span class="archive-actions">
                           <span class="archive-open ar-btn-preview">预览 PDF <Icon name="file-text" size={13} /></span>
-                          <a class="archive-dl ar-btn-download" href={href(item.file)} download aria-label={`下载 ${item.title} PDF`} data-no-pdf-dialog>下载 <Icon name="download" size={13} /></a>
+                          <a class="archive-dl ar-btn-download" href={href(item.file)} download aria-label={`下载 ${item.title} PDF`} data-no-pdf-dialog>下载 PDF <Icon name="download" size={13} /></a>
                         </span>
                       </li>
                     ))}
@@ -103,128 +102,6 @@ const ambushRoomPath = '/personal-homepage/preview/ambush-room/';
       </div>
     </section>
 
-    <!-- 页签 2：特效演示（新版双层快门光标） -->
-    <section class="lab-pane" data-lab-pane="cursor" role="tabpanel" aria-label="特效演示" hidden>
-      <div class="container lab-page">
-        <p class="kicker"><span class="kicker-num">02</span> Cursor Shutter</p>
-        <h1 class="page-title lab-title">光标交互 · 双层快门设计</h1>
-        <p class="page-sub lab-sub">
-          上半部分说明线上正式光标规则。你认可的「按钮自身确认反馈」已经落到全站正式页面——下面这个对照台保留给你单独开关体验对比。
-        </p>
-
-        <div class="lab-rules">
-          <div class="lab-rule is-a">
-            <span class="lr-tag">规则一 · 指尖快门</span>
-            <strong>随身小框永不离开指尖</strong>
-            <p>鼠标到哪，指尖 24px 的四角小框就在哪。按住可执行按钮向内收拢成鲜绿 16px，松手只在指尖扩散一圈细环。</p>
-          </div>
-          <div class="lab-rule">
-            <span class="lr-tag">规则二 · 纯线框预览</span>
-            <strong>只画框，不重复按钮文案</strong>
-            <p>悬停按钮或卡片时，外框只套一层细绿线预览它可点击，绝不再弹出「查看详情」「打开」等和按钮一模一样的字。</p>
-          </div>
-          <div class="lab-rule is-c">
-            <span class="lr-tag">规则三 · 立即响应</span>
-            <strong>不跳延时舞，白色代表无效</strong>
-            <p>点击链接 0 毫秒立即跳转；按住纯文本或空白处，指尖框变白提示「点这里没反应」，按住拖开再松手不会误触。</p>
-          </div>
-        </div>
-
-        <div class="lab-cursor-grid">
-          <div class="lc-col">
-            <h2 class="lc-h">可执行目标（按住变绿收紧 · 松手原地细环）</h2>
-            <div class="lc-box">
-              <div class="lc-row">
-                <button type="button" class="btn btn-primary" data-cursor-hit>连点我试试（计数 <span data-cursor-count>0</span>）</button>
-                <button type="button" class="btn btn-ghost" data-cursor-reset>计数清零</button>
-              </div>
-              <div class="lc-row">
-                <a class="btn btn-ghost" href={href('/works/')}>查看全部作品（点击即跳）</a>
-                <a class="btn btn-ghost" href={href('/work/cat-hero/')}>猫咪英雄详情（点击即跳）</a>
-              </div>
-              <p class="lc-small-note">连续快速点击上方「连点我试试」20 次：计数每次都加 1，但画面上绝不会出现来回飞的图形。</p>
-            </div>
-
-            <h2 class="lc-h" style="margin-top:22px;">悬停卡片 / 目录链接</h2>
-            <div class="lc-card-demo-row">
-              <a class="lc-mini-card" href={href('/work/sunset/')}>
-                <strong>Sunset</strong>
-                <span>卡片本身可点，只有细线外框，不弹文字</span>
-              </a>
-            </div>
-            <nav class="side-nav lc-nav" aria-label="页内目录演示">
-              <a href="#lc-anchor-1">目录锚点一 · 按住变白无环</a>
-              <a href="#lc-anchor-2">目录锚点二 · 点击立即滚动</a>
-            </nav>
-          </div>
-
-          <div class="lc-col">
-            <h2 class="lc-h">不可点击内容（按住变白）</h2>
-            <div class="lc-inert-cards">
-              <div class="lc-fact">
-                <b>290 血鼠王 · 普攻 68 · 3 点火籽 / 回合</b>
-                <span>纯数据展示：悬停无外框，按住左键指尖框变白，松手无反馈环</span>
-              </div>
-              <div class="lc-fact">
-                <b>规则、状态、界面、原型验证</b>
-                <span>普通文本：它只供阅读，不会被包装成「可点按钮」的样子</span>
-              </div>
-            </div>
-
-            <h2 class="lc-h" style="margin-top:22px;">点击非链接图片直接放大</h2>
-            <div class="lc-imgs">
-              <figure class="lc-fig">
-                <img src={href('/media/cat-hero/cover.webp')} alt="猫咪英雄实机" loading="lazy" width="1280" height="800" />
-                <figcaption>点图片放大，Esc 关闭</figcaption>
-              </figure>
-              <figure class="lc-fig">
-                <img src={href('/media/gudao/cover.webp')} alt="谷道实机" loading="lazy" width="1280" height="800" />
-                <figcaption>点图片放大，Esc 关闭</figcaption>
-              </figure>
-            </div>
-          </div>
-        </div>
-      </div>
-      <!-- 只在 Lab 生效的「点击成功确认反馈」试验台 -->
-      <div class="container lab-page" style="padding-top:0;" data-fx-lab>
-        <div class="fx-head">
-          <div>
-            <h2 class="fx-title">试验：点击成功的「三重确认」反馈</h2>
-            <p class="fx-sub">反馈必须发生在「被点的按钮本身」，而不只是鼠标旁边：① 按下瞬间指尖中心亮起实心绿芯 ② 松手时被点的按钮自身四角弹出「确认框」合拢贴边 ③ 按钮本身闪一次鲜绿确认底色并原地轻震回弹。全程 0ms 响应，绝不延迟跳转，也绝不弹勾或重复文字。</p>
-          </div>
-          <button type="button" class="btn btn-primary" data-fx-toggle aria-pressed="true">试验反馈：开启（在下方对比区点按钮体验）</button>
-        </div>
-
-        <div class="fx-compare-grid">
-          <div class="fx-col">
-            <h3 class="lc-h">A 组 · 现在的线上反馈（只有指尖小细环）</h3>
-            <div class="fx-stage" data-fx-zone="off">
-              <button type="button" class="btn btn-primary" data-fx-counter="a">点我 +1（<span data-fx-val="a">0</span>）</button>
-              <button type="button" class="btn btn-ghost" data-fx-action-btn="a">原地动作按钮</button>
-              <a class="btn btn-ghost" href={href('/work/cat-hero/')}>跳转链接（立即跳）</a>
-            </div>
-          </div>
-          <div class="fx-col is-exp">
-            <h3 class="lc-h">B 组 · 三重确认反馈（已同步正式页的效果，也可在这里开关对比）</h3>
-            <div class="fx-stage is-exp" data-fx-zone="on">
-              <button type="button" class="btn btn-primary" data-fx-counter="b">点我 +1（<span data-fx-val="b">0</span>）</button>
-              <button type="button" class="btn btn-ghost" data-fx-action-btn="b">原地动作按钮</button>
-              <a class="btn btn-ghost" href={href('/work/cat-hero/')}>跳转链接（立即跳）</a>
-            </div>
-            <p class="fx-hint" data-fx-status>就绪：点 B 组任意按钮，观察按钮自身的外框收束和确认底色。</p>
-          </div>
-        </div>
-      </div>
-
-      <div style="height:260px; padding: 30px; color: var(--ink-3); font-size: 13px;" class="container">
-        <h3 id="lc-anchor-1" style="scroll-margin-top:150px; color: var(--ink);">目录锚点一段落</h3>
-        <p>验证目录点击后立即滚动到此处，没有长特效阻塞。</p>
-        <h3 id="lc-anchor-2" style="margin-top:260px; scroll-margin-top:150px; color: var(--ink);">目录锚点二段落</h3>
-        <p>目录与按钮的规则清晰分离：目录只管定位，按钮只管执行。</p>
-      </div>
-    </section>
-
-    <!-- 页签 3：开始部分（与正式主页同步的产品首屏收拢，独立滚动台方便对照） -->
     <section class="lab-pane" data-lab-pane="home" role="tabpanel" aria-label="开始部分" hidden>
       <div class="container lab-page hs-lab-intro">
         <p class="kicker"><span class="kicker-num">03</span> First Screen</p>
@@ -265,7 +142,7 @@ const ambushRoomPath = '/personal-homepage/preview/ambush-room/';
           </div>
               </div>
               <p class="hp-intro-line">
-                我是李京涛，计算机科学与技术在读，曾在腾讯光子工作室群参与在研 AI 原生 RPG 的 NPC 记忆与交互设计。这里收录 6 个独立设计与开发的项目、19 份策划与拆解文档。
+                我是李京涛，计算机科学与技术在读，曾在腾讯光子工作室群参与在研 AI 原生 RPG 的 NPC 记忆与交互设计。这里收录 6 个独立设计与开发的项目、24 份策划与拆解文档。
               </p>
               <div class="hp-cta-row">
                 <button type="button" class="btn btn-primary hp-cta-primary" data-hp-enter>
@@ -308,10 +185,10 @@ const ambushRoomPath = '/personal-homepage/preview/ambush-room/';
     </section>
 
     <!-- 页签 4：小游戏（像素小狗玩偶阿柴） -->
-    <section class="lab-pane" data-lab-pane="buddy" role="tabpanel" aria-label="小游戏" hidden>
+    <section class="lab-pane is-active" data-lab-pane="buddy" role="tabpanel" aria-label="小游戏">
       <div class="container lab-page">
         <p class="kicker"><span class="kicker-num">04</span> Pixel Companion</p>
-        <h1 class="page-title lab-title">像素小狗「阿柴」· 有手感、有花样的桌面小生命</h1>
+        <h1 class="page-title lab-title">像素小狗「阿柴」· 已经正式住进主页啦</h1>
         <p class="page-sub lab-sub">
           延续「有自己的想法、不一直粘着鼠标」的方向：它会自己闲逛、坐下摇尾巴、趴下打盹、追光标玩；拎起来有果冻一样的拉伸感，甩出去会旋转、撞墙贴一下、落地按冲击力度挤压回弹，落定后用它自己的花样跑回来。
           <strong>单击摸头冒爱心</strong>，<strong>拖拽甩出去</strong>（飞的时候把鼠标伸过去还能接住它），<strong>右键它</strong>打开菜单（还能让它翻肚皮、撒爱心，或者问它「你真的忍心把它关闭吗？」）。
@@ -349,19 +226,23 @@ const ambushRoomPath = '/personal-homepage/preview/ambush-room/';
         <!-- 十套回来动画点播 -->
         <div class="bd-lab-block">
           <h2 class="lc-h" style="margin:0;">不同情境的「回来动画」· 一键点播</h2>
-          <p class="bd-sub-note">平时召回、甩出去落地后、从房间里蹦出来，它会按情境自己挑不同的回来方式。这里可以把十种出场方式逐个点播看效果（全程静音，随点随看）：</p>
+          <p class="bd-sub-note">平时召回、甩出去落地后、从房间里蹦出来，它会按下面的顺序依次轮着回来，绝不连着重复同一个。你也可以在下面一键点播某一种，或点「一键轮播全部 12 种」从头看一整轮：</p>
           <div class="bd-chip-grid" data-buddy-return-grid>
-            <button type="button" class="btn btn-ghost btn-sm bd-kind-btn" data-buddy-return="arc"><span class="bkb-no">01</span>弧线空翻回来</button>
-            <button type="button" class="btn btn-ghost btn-sm bd-kind-btn" data-buddy-return="parachute"><span class="bkb-no">02</span>降落伞空降</button>
-            <button type="button" class="btn btn-ghost btn-sm bd-kind-btn" data-buddy-return="mole"><span class="bkb-no">03</span>地底钻地鼠</button>
-            <button type="button" class="btn btn-ghost btn-sm bd-kind-btn" data-buddy-return="spring"><span class="bkb-no">04</span>弹簧三连跳</button>
-            <button type="button" class="btn btn-ghost btn-sm bd-kind-btn" data-buddy-return="ball"><span class="bkb-no">05</span>缩成球滚回来</button>
+            <button type="button" class="btn btn-ghost btn-sm bd-kind-btn" data-buddy-return="box"><span class="bkb-no">01</span>快递箱拆箱蹦出</button>
+            <button type="button" class="btn btn-ghost btn-sm bd-kind-btn" data-buddy-return="portal"><span class="bkb-no">02</span>传送门跃出</button>
+            <button type="button" class="btn btn-ghost btn-sm bd-kind-btn" data-buddy-return="spring"><span class="bkb-no">03</span>弹簧三连跳</button>
+            <button type="button" class="btn btn-ghost btn-sm bd-kind-btn" data-buddy-return="climb"><span class="bkb-no">04</span>爬墙翻身跃入</button>
+            <button type="button" class="btn btn-ghost btn-sm bd-kind-btn" data-buddy-return="parachute"><span class="bkb-no">05</span>降落伞空降</button>
             <button type="button" class="btn btn-ghost btn-sm bd-kind-btn" data-buddy-return="slingshot"><span class="bkb-no">06</span>蓄力弹弓弹射</button>
-            <button type="button" class="btn btn-ghost btn-sm bd-kind-btn" data-buddy-return="box"><span class="bkb-no">07</span>快递箱拆箱蹦出</button>
-            <button type="button" class="btn btn-ghost btn-sm bd-kind-btn" data-buddy-return="portal"><span class="bkb-no">08</span>传送门跃出</button>
-            <button type="button" class="btn btn-ghost btn-sm bd-kind-btn" data-buddy-return="climb"><span class="bkb-no">09</span>爬墙翻身跃入</button>
-            <button type="button" class="btn btn-ghost btn-sm bd-kind-btn" data-buddy-return="dash"><span class="bkb-no">10</span>残影闪电疾冲</button>
-            <button type="button" class="btn btn-primary btn-sm" data-buddy-return="random">随机来一种</button>
+            <button type="button" class="btn btn-ghost btn-sm bd-kind-btn" data-buddy-return="rocket"><span class="bkb-no">07</span>火箭背包喷射</button>
+            <button type="button" class="btn btn-ghost btn-sm bd-kind-btn" data-buddy-return="mole"><span class="bkb-no">08</span>地底钻地鼠</button>
+            <button type="button" class="btn btn-ghost btn-sm bd-kind-btn" data-buddy-return="ball"><span class="bkb-no">09</span>缩成球滚回来</button>
+            <button type="button" class="btn btn-ghost btn-sm bd-kind-btn" data-buddy-return="backflip"><span class="bkb-no">10</span>后空翻两周落</button>
+            <button type="button" class="btn btn-ghost btn-sm bd-kind-btn" data-buddy-return="dash"><span class="bkb-no">11</span>残影闪电疾冲</button>
+            <button type="button" class="btn btn-ghost btn-sm bd-kind-btn" data-buddy-return="arc"><span class="bkb-no">12</span>弧线空翻回来</button>
+            <button type="button" class="btn btn-primary btn-sm" data-buddy-action="tour">一键轮播全部 12 种</button>
+            <button type="button" class="btn btn-primary btn-sm" data-buddy-return="random">按顺序来下一种</button>
+            <button type="button" class="btn btn-ghost btn-sm" data-buddy-action="stopTour">停止连播（召回）</button>
           </div>
         </div>
 
@@ -395,7 +276,7 @@ const ambushRoomPath = '/personal-homepage/preview/ambush-room/';
               <span class="bd-inside-badge" data-buddy-inside-badge hidden>小狗正躲在里面！</span>
             </div>
             <h3>设计档案室</h3>
-            <p>把阿柴拖进这张卡片里松手，它会藏起来。等你把鼠标移进这张卡片，或者点击下方「进房间看看」，它突然蹦出来吓你一跳！（下方还有漩涡文字框可以直接吸走它）</p>
+            <p>把阿柴拖进这张卡片里松手，它就会安静藏好——鼠标移过来、等再久都不会自己跑出来。只有你主动点击这张卡片（或点「进房间看看」），它才会跳出来找你玩。</p>
             <div class="bd-room-actions">
               <button type="button" class="btn btn-ghost btn-sm" data-buddy-zone-drop="archive-room">把它藏进这个房间</button>
               <button type="button" class="btn btn-primary btn-sm" data-buddy-zone-enter="archive-room">进房间看看</button>
@@ -686,15 +567,15 @@ const ambushRoomPath = '/personal-homepage/preview/ambush-room/';
   const ambushRoomPath = '/personal-homepage/preview/ambush-room/';
 
   // ================= 1. 唯一 Lab 页签切换 =================
-  const VALID_TABS = ['analysis', 'cursor', 'home', 'buddy'];
-  const LEGACY_TAB_MAP = { compare: 'analysis', game: 'buddy' };
+  const VALID_TABS = ['buddy', 'analysis', 'home'];
+  const LEGACY_TAB_MAP = { compare: 'analysis', game: 'buddy', cursor: 'buddy', effect: 'buddy' };
   const tabBtns = Array.from(document.querySelectorAll('[data-lab-tab]'));
   const panes = Array.from(document.querySelectorAll('[data-lab-pane]'));
 
   function normalizeTab(k) {
-    if (!k) return 'analysis';
+    if (!k) return 'buddy';
     if (LEGACY_TAB_MAP[k]) return LEGACY_TAB_MAP[k];
-    return VALID_TABS.includes(k) ? k : 'analysis';
+    return VALID_TABS.includes(k) ? k : 'buddy';
   }
 
   function switchLabTab(rawKey, pushHistory = true) {
@@ -722,7 +603,7 @@ const ambushRoomPath = '/personal-homepage/preview/ambush-room/';
   tabBtns.forEach((b) => b.addEventListener('click', () => switchLabTab(b.dataset.labTab)));
   const initialTab = new URL(location.href).searchParams.get('tab');
   if (initialTab) switchLabTab(initialTab, false);
-  else document.body.dataset.labActiveTab = 'analysis';
+  else document.body.dataset.labActiveTab = 'buddy';
   window.addEventListener('popstate', () => switchLabTab(new URL(location.href).searchParams.get('tab'), false));
   window.__labSwitch = (t) => switchLabTab(t);
 
@@ -776,16 +657,6 @@ const ambushRoomPath = '/personal-homepage/preview/ambush-room/';
     });
   })();
 
-  // ================= 3. 特效演示：连点计数 =================
-  (() => {
-    const hitBtn = document.querySelector('[data-cursor-hit]');
-    const countEl = document.querySelector('[data-cursor-count]');
-    const resetBtn = document.querySelector('[data-cursor-reset]');
-    let n = 0;
-    if (hitBtn && countEl) hitBtn.addEventListener('click', () => { n += 1; countEl.textContent = String(n); });
-    if (resetBtn && countEl) resetBtn.addEventListener('click', () => { n = 0; countEl.textContent = '0'; });
-  })();
-
   // ================= 4. 开始部分演示窗：与正式主页同脚本 =================
   (() => {
     const scope = document.querySelector('[data-lab-home-scope]');
@@ -813,6 +684,8 @@ const ambushRoomPath = '/personal-homepage/preview/ambush-room/';
         else if (act === 'smash') a.smashOnce();
         else if (act === 'scramble') a.scrambleOnce();
         else if (act === 'restore') a.restoreText();
+        else if (act === 'tour' && a.playReturnTour) a.playReturnTour();
+        else if (act === 'stopTour') a.callHome('arc');
       });
     });
     document.querySelectorAll('[data-buddy-drop-tab]').forEach((btn) => {
@@ -889,151 +762,6 @@ const ambushRoomPath = '/personal-homepage/preview/ambush-room/';
     });
   });
 
-  // ================= 只在 Lab 生效的「点击成功三重确认」试验 =================
-  (() => {
-    let fxEnabled = true;
-    const toggle = document.querySelector('[data-fx-toggle]');
-    const statusEl = document.querySelector('[data-fx-status]');
-    toggle?.addEventListener('click', () => {
-      fxEnabled = !fxEnabled;
-      toggle.setAttribute('aria-pressed', String(fxEnabled));
-      toggle.textContent = fxEnabled ? '试验反馈：开启（在下方对比区点按钮体验）' : '试验反馈：已关闭（看裸效果）';
-      toggle.classList.toggle('btn-primary', fxEnabled);
-      toggle.classList.toggle('btn-ghost', !fxEnabled);
-    });
-
-    // B 组试验反馈：在按钮本体上做三重确认
-    document.querySelectorAll('[data-fx-zone="on"]').forEach((stage) => {
-      const inStage = (el) => stage.contains(el) && el.closest('a, button') && stage.contains(el.closest('a, button'));
-
-      // 按下：中心亮实心绿芯
-      stage.addEventListener('pointerdown', (e) => {
-        if (!fxEnabled || e.button !== 0) return;
-        const targetBtn = e.target instanceof Element ? e.target.closest('a, button') : null;
-        if (!inStage(e.target)) return;
-        const core = document.createElement('i');
-        core.className = 'fx-press-core';
-        core.style.left = (e.clientX - 4) + 'px';
-        core.style.top = (e.clientY - 4) + 'px';
-        document.body.appendChild(core);
-        core.animate([{ transform: 'scale(0.6)', opacity: 1 }, { transform: 'scale(1.25)', opacity: 0.95 }], { duration: 90, fill: 'forwards' });
-        const cleanCore = () => { core.remove(); window.removeEventListener('pointerup', cleanCore); window.removeEventListener('pointercancel', cleanCore); };
-        window.addEventListener('pointerup', cleanCore);
-        window.addEventListener('pointercancel', cleanCore);
-      });
-
-      // 松开在按钮上：按钮自身四角外框合拢 + 按钮本体确认脉冲
-      stage.addEventListener('click', (e) => {
-        if (!fxEnabled) return;
-        const btn = e.target instanceof Element ? e.target.closest('a, button') : null;
-        if (!btn) return;
-
-        // 1) 目标自身四角外框收束（不改变按钮布局，纯 fixed 覆盖层）
-        const r = btn.getBoundingClientRect();
-        const pad = 9;
-        const confirmFrame = document.createElement('div');
-        confirmFrame.className = 'fx-confirm-frame';
-        confirmFrame.style.left = (r.left - pad) + 'px';
-        confirmFrame.style.top = (r.top - pad) + 'px';
-        confirmFrame.style.width = (r.width + pad * 2) + 'px';
-        confirmFrame.style.height = (r.height + pad * 2) + 'px';
-        confirmFrame.innerHTML = '<i class="ffc-0"></i><i class="ffc-1"></i><i class="ffc-2"></i><i class="ffc-3"></i>';
-        document.body.appendChild(confirmFrame);
-        const expandX = r.width * 0.5 + pad;
-        const expandY = r.height * 0.5 + pad;
-        confirmFrame.animate([
-          { transform: `translate(${-expandX * 0.08}px, ${-expandY * 0.08}px) scale(1.08)`, opacity: 1 },
-          { transform: `translate(${pad * 0.85}px, ${pad * 0.85}px) scale(1)`, opacity: 1, offset: 0.55 },
-          { transform: `translate(${pad * 0.85}px, ${pad * 0.85}px) scale(1)`, opacity: 0, offset: 1 },
-        ], { duration: 360, easing: 'cubic-bezier(0.2, 0.9, 0.3, 1)' }).onfinish = () => confirmFrame.remove();
-
-        // 2) 按钮本体确认脉冲（绿底色闪一下 + 轻微回弹，在跳转前瞬间生效）
-        btn.classList.remove('fx-btn-ack');
-        void btn.offsetWidth;
-        btn.classList.add('fx-btn-ack');
-        setTimeout(() => btn.classList.remove('fx-btn-ack'), 420);
-
-        if (statusEl && btn.hasAttribute('data-fx-action-btn')) {
-          statusEl.textContent = '已触发原地动作 · 时间 ' + new Date().toLocaleTimeString('zh-CN', { hour12: false }) + '（无跳转、无多余文字气泡，按钮自己告诉你它接住了）';
-        }
-      }, true);
-    });
-
-    // A/B 计数器
-    const counts = { a: 0, b: 0 };
-    document.querySelectorAll('[data-fx-counter]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const k = btn.getAttribute('data-fx-counter');
-        counts[k] += 1;
-        const span = document.querySelector(`[data-fx-val="${k}"]`);
-        if (span) span.textContent = String(counts[k]);
-      });
-    });
-  })();
-
-  // 异步加载小狗引擎（只在 Lab 页面按需 import，绝不进正式主页首屏）
-  import('../../scripts/buddy.js');
 </script>
 
-<style is:global>
-  /* 设计想法说明框 */
-  .bd-why-box {
-    margin-top: 18px;
-    padding: 18px 22px;
-    border: 1px solid rgba(200, 238, 88, 0.22);
-    border-radius: 14px;
-    background: rgba(16, 21, 14, 0.62);
-  }
-  .bd-why-box strong { display: block; font-size: 14px; color: var(--accent); }
-  .bd-why-box p { margin-top: 8px; font-size: 13.5px; line-height: 1.85; color: var(--ink-2); }
-  .bd-vortex-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 16px; }
-  @media (max-width: 860px) { .bd-vortex-grid { grid-template-columns: 1fr; } }
 
-  /* 点击成功反馈试验台（仅 Lab） */
-  .fx-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 18px; flex-wrap: wrap; }
-  .fx-title { font-size: 21px; color: var(--ink); font-weight: 600; }
-  .fx-sub { margin-top: 8px; font-size: 13.5px; line-height: 1.85; color: var(--ink-3); max-width: 78ch; }
-  .fx-compare-grid { margin-top: 18px; display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-  .fx-col { padding: 20px; border: 1px solid var(--line-2); border-radius: 14px; background: rgba(20, 23, 27, 0.55); }
-  .fx-col.is-exp { border-color: rgba(200, 238, 88, 0.38); background: rgba(18, 24, 14, 0.6); }
-  .fx-stage { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
-  .fx-hint { margin-top: 14px; font-size: 12.5px; color: var(--accent); line-height: 1.7; }
-  @media (max-width: 860px) { .fx-compare-grid { grid-template-columns: 1fr; } }
-
-  /* 试验：按钮自身的确认反馈（不占布局、不延迟跳转） */
-  .fx-press-core {
-    position: fixed;
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: #c8ee58;
-    box-shadow: 0 0 12px rgba(200, 238, 88, 0.9);
-    pointer-events: none;
-    z-index: 2147483005;
-  }
-  .fx-confirm-frame {
-    position: fixed;
-    pointer-events: none;
-    z-index: 2147483004;
-  }
-  .fx-confirm-frame i {
-    position: absolute;
-    width: 12px;
-    height: 12px;
-    border: 0 solid #c8ee58;
-  }
-  .fx-confirm-frame .ffc-0 { left: 0; top: 0; border-top-width: 2.5px; border-left-width: 2.5px; }
-  .fx-confirm-frame .ffc-1 { right: 0; top: 0; border-top-width: 2.5px; border-left-width: 0; border-right-width: 2.5px; border-top-width: 2.5px; }
-  .fx-confirm-frame .ffc-1 { left: auto; border-left-width: 0; }
-  .fx-confirm-frame .ffc-2 { right: 0; bottom: 0; left: auto; top: auto; border-right-width: 2.5px; border-bottom-width: 2.5px; border-top-width: 0; border-left-width: 0; }
-  .fx-confirm-frame .ffc-3 { left: 0; bottom: 0; top: auto; right: auto; border-left-width: 2.5px; border-bottom-width: 2.5px; border-top-width: 0; border-right-width: 0; }
-  .fx-btn-ack {
-    animation: fx-btn-ack-pulse 420ms cubic-bezier(0.2, 0.9, 0.3, 1) !important;
-    box-shadow: 0 0 0 3px rgba(200, 238, 88, 0.42), 0 0 26px rgba(200, 238, 88, 0.45) !important;
-  }
-  @keyframes fx-btn-ack-pulse {
-    0% { filter: brightness(1.55); transform: scale(0.965); }
-    40% { filter: brightness(1.35); transform: scale(1.025); }
-    100% { filter: brightness(1); transform: scale(1); }
-  }
-</style>

@@ -135,7 +135,7 @@ const workHref = (slug: string) => href(`/work/${slug}/`);
       </div>
     </div>
 
-    <div class="hp-actions hp-actions-three">
+    <div class="hp-actions hp-actions-three hp-actions-four">
       <a class="btn btn-primary hp-btn-detail" href={workHref('sunset')}>
         查看详情 <Icon name="arrow-right" size={15} />
       </a>
@@ -150,27 +150,22 @@ const workHref = (slug: string) => href(`/work/${slug}/`);
       <a class="btn hp-btn-repo" href="https://github.com/a7T7o/Sunset" target="_blank" rel="noopener">
         查看仓库 <Icon name="arrow-up-right" size={14} />
       </a>
-    </div>
-    {sunset.docPdf && (
-      <div class="hp-doc-bar">
+      {sunset.docPdf && (
         <button
           type="button"
-          class="hp-doc-open"
+          class="btn hp-btn-doc"
           data-pdf-open
           data-pdf-title={sunset.docPdf.title}
           data-pdf-src={href(sunset.docPdf.file)}
           data-pdf-preview={href('/files/previews/' + sunset.docPdf.file.replace(/^files\//, '').replace(/\.pdf$/i, '') + '/')}
           data-pdf-pages={sunset.docPdf.pages}
+          aria-label={`在线预览 ${sunset.docPdf.title}（共 ${sunset.docPdf.pages} 页）`}
+          title={`${sunset.docPdf.title} · 共 ${sunset.docPdf.pages} 页（点击在线预览，弹窗右上角可下载 PDF）`}
         >
-          <Icon name="file-text" size={15} />
-          <span class="hp-doc-title">策划文档 · {sunset.docPdf.title}</span>
-          <span class="hp-doc-meta">{sunset.docPdf.pages} 页 · 在线预览</span>
+          <Icon name="file-text" size={14} /> 策划文档
         </button>
-        <a class="hp-doc-dl" href={href(sunset.docPdf.file)} download data-no-pdf-dialog>
-          下载 <Icon name="download" size={13} />
-        </a>
-      </div>
-    )}
+      )}
+    </div>
   </div>
 
   <!-- 演示视频作品 -->
@@ -250,7 +245,7 @@ const workHref = (slug: string) => href(`/work/${slug}/`);
               <ul class="hp-points">
                 {p.cardPoints.map((pt) => <li>{pt}</li>)}
               </ul>
-              <div class="hp-card-actions hp-actions-three">
+              <div class="hp-card-actions hp-actions-three hp-actions-four">
                 <a class="btn btn-primary btn-sm hp-btn-detail" href={workHref(p.slug)}>
                   查看详情
                 </a>
@@ -271,6 +266,21 @@ const workHref = (slug: string) => href(`/work/${slug}/`);
                   <a class="btn btn-sm hp-btn-repo" href={p.links.find((l) => l.kind === 'repo')!.href} target="_blank" rel="noopener">
                     查看仓库
                   </a>
+                )}
+                {p.docPdf && (
+                  <button
+                    type="button"
+                    class="btn btn-sm hp-btn-doc"
+                    data-pdf-open
+                    data-pdf-title={p.docPdf.title}
+                    data-pdf-src={href(p.docPdf.file)}
+                    data-pdf-preview={href('/files/previews/' + p.docPdf.file.replace(/^files\//, '').replace(/\.pdf$/i, '') + '/')}
+                    data-pdf-pages={p.docPdf.pages}
+                    aria-label={`在线预览 ${p.docPdf.title}（共 ${p.docPdf.pages} 页）`}
+                    title={`${p.docPdf.title} · 共 ${p.docPdf.pages} 页（点击在线预览）`}
+                  >
+                    <Icon name="file-text" size={13} /> 策划文档
+                  </button>
                 )}
               </div>
             </div>
@@ -323,7 +333,7 @@ const workHref = (slug: string) => href(`/work/${slug}/`);
                 <span class="hp-pcard-meta">{p.typeShort} · {p.periodShort}</span>
                 <h4 class="hp-pcard-name">{p.name}</h4>
                 <p class="hp-pcard-sum">{p.summary}</p>
-                <div class="hp-pcard-actions hp-actions-three">
+                <div class="hp-pcard-actions hp-actions-three hp-actions-four">
                   <a class="btn btn-sm hp-btn-detail" href={workHref(p.slug)}>
                     查看详情
                   </a>
@@ -334,6 +344,21 @@ const workHref = (slug: string) => href(`/work/${slug}/`);
                     <a class="btn btn-sm hp-btn-repo" href={repoUrl} target="_blank" rel="noopener" aria-label={`查看 ${p.name} 仓库`}>
                       查看仓库
                     </a>
+                  )}
+                  {p.docPdf && (
+                    <button
+                      type="button"
+                      class="btn btn-sm hp-btn-doc"
+                      data-pdf-open
+                      data-pdf-title={p.docPdf.title}
+                      data-pdf-src={href(p.docPdf.file)}
+                      data-pdf-preview={href('/files/previews/' + p.docPdf.file.replace(/^files\//, '').replace(/\.pdf$/i, '') + '/')}
+                      data-pdf-pages={p.docPdf.pages}
+                      aria-label={`在线预览 ${p.docPdf.title}（共 ${p.docPdf.pages} 页）`}
+                      title={`${p.docPdf.title} · 共 ${p.docPdf.pages} 页（点击在线预览）`}
+                    >
+                      <Icon name="file-text" size={13} /> {p.slug === 'chalu' ? '设计总结' : p.slug === 'cat-hero' ? '设计报告' : '策划文档'}
+                    </button>
                   )}
                 </div>
               </div>

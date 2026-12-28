@@ -1,787 +1,752 @@
 ---
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
-import ReturnHome from '../components/ReturnHome.astro';
 import { SITE } from '../data/site';
 import { GAME_GENRE_COUNT, GAME_TOTAL_TITLES } from '../data/games';
+import { PROJECT_DOCS, pdfPreviewBase } from '../data/project-docs';
 import { href } from '../utils/url';
+
+const AWARDS = [
+  { tag: '奖学金', title: '校级综合奖学金', meta: '2023–2024 学年 · 2024' },
+  { tag: '竞赛', title: 'ACM 校集训队成员', meta: '随队获程序设计天梯赛团体奖 · 2025.05' },
+  { tag: '竞赛', title: '蓝桥杯 C/C++ 湖南省三等奖', meta: '第十六届蓝桥杯 · 2025.05' },
+  { tag: '认证', title: 'CCF CSP 软件能力认证', meta: '已通过 · 2024.06' },
+];
+
+const INTERNSHIP_MODS = [
+  {
+    title: 'AI NPC 系统设计',
+    points: [
+      '主责 AI NPC 记忆系统框架与动态日程数据结构、规则设计，推动与周边系统对接。',
+      '参与感知、记忆、决策与行为规则衔接，推进两段式决策与行为失败回填。',
+      '推动人设、关系、情绪与人格进入决策权重，落地并调优第一版 MBTI Prompt 规范。',
+    ],
+  },
+  {
+    title: '场景规则与玩家交互',
+    points: [
+      '衔接 NPC 生活行为与场景对象，推进地图、场景物体及交互功能调整落地。',
+      '全面负责世界生成进度总览与记忆可视化面板 UI 设计迭代，推进原型与部分界面代码接入。',
+      '统一玩家 3C 与场景交互的输入、优先级与反馈逻辑，处理输入冲突与界面屏蔽。',
+    ],
+  },
+  {
+    title: '需求拆解与开发推进',
+    points: [
+      '用 TAPD 管理需求、任务与缺陷流转，拆解复杂板块，明确前置依赖与验收范围。',
+      '通过方案评审与策划讨论会对齐方向，跟进联调验收，动态调整优先级与排期。',
+    ],
+  },
+  {
+    title: '版本跑测与体验优化',
+    points: [
+      '跟进周迭代验收与月度集中跑测，覆盖 NPC 生活循环、场景交互、3C 与 UI 逻辑。',
+      '整理跑测问题并跟进修复复验，推动方案调整与关键问题闭环，持续优化核心操作流程。',
+    ],
+  },
+];
+
+const GAME_ROWS = [
+  {
+    label: '主机单机',
+    items: '通关 塞尔达传说：旷野之息、荒野大镖客 2、最后生还者 1/2、赛博朋克 2077、底特律：变人、黑神话：悟空、遗迹 1/2、影之刃零；深度体验 王国之泪、死亡搁浅 2、只狼、潜水员戴夫、星露谷物语、我的世界。',
+  },
+  {
+    label: '合作派对',
+    items: '深度游玩 双人成行、双影奇境、胡闹厨房；通关 Big Walk、PEAK、渔力全开。',
+  },
+  {
+    label: 'PC 网游',
+    items: '无畏契约 1100h（超凡）、CSGO 300h、云顶之弈 500h、英雄联盟 100h、永劫无间 100h、战地 1/5 300h、PUBG 200h、三角洲行动 50h、绝区零 1~2 月。',
+  },
+  {
+    label: '移动游戏',
+    items: '金铲铲之战 2000h（多赛季宗师）、王者荣耀 2000h（对抗路最高 54 段）、明日之后 2000h、英雄联盟手游 500h+（多国省标英雄）、原神 500h。',
+  },
+];
+
+const RESUME_PROJECTS = [
+  {
+    slug: 'xunshengzhe',
+    name: '循声者',
+    sub: 'UE5.8 · 第三人称战斗探索解谜',
+    date: '2026.11 – 2026.12',
+    core: '参考《最后生还者》的怪物与关卡设计，以「传波」这一核心动作贯穿开门、破障、引敌与击倒，完成可玩 Demo。',
+    points: [
+      { k: '策略循环', v: '观察遮挡与目标状态 → 预览传波路线 → 发波验证后按反馈调整站位与接力点。' },
+      { k: '关卡与怪物', v: '视觉/听声敌人差异化行为可被利用或击败；跨区波联动水位、浮筏与供电推演远端通路。' },
+      { k: '工程落地', v: 'Blender 脚本生成地形与机关，经 FBX 导入 UE5.8 自动组装，搭建场景与机制并行管线。' },
+    ],
+    playUrl: '',
+  },
+  {
+    slug: 'quanyuanneigui',
+    name: '全员内鬼',
+    sub: 'UE5.8 · 办公室潜入剧情',
+    date: '2026.11 – 2026.12',
+    core: '借鉴《天国拯救》的剧情穿插与目击质问，玩家以策划日常工作掩护秘密委托，在身份危机中引导同事完成任务。',
+    points: [
+      { k: '剧情与关卡', v: '传话、催稿、会议与秘密委托互相打断，复用同一层办公楼随任务阶段更新目标与风险。' },
+      { k: 'NPC 与目击', v: '按剧情阶段编排同事日程与动线；依据位置、视线与遮挡判定目击，参考事实回应分支设计质问脱身。' },
+      { k: '原型与实现', v: 'HTML 全量交互原型与日程编排器验证流程；UE5.8 C++ + Slate + JSON 驱动界面与分支。' },
+    ],
+    playUrl: '',
+  },
+  {
+    slug: 'chalu',
+    name: '最后一帧·岔路',
+    sub: 'AIGC 互动影游 Demo',
+    date: '2026.10',
+    core: '融合《底特律：变人》的限时选择与《暴雨》的动作交互，讲述雨夜送药途中的选择与扶车挑战。',
+    points: [
+      { k: '分支与 QTE', v: '扶人影响后续车辆让行、带猫改变取药镜头；连续动作映射键鼠输入与松手失误回退。' },
+      { k: 'AI 视频管线', v: '10 小时跑通 AI 视频生成全流程：首尾帧连续性约束、接缝机检初筛与人工复核返修。' },
+      { k: '前端状态机', v: 'HTML/JavaScript 状态机管理分支与 QTE 阶段，双视频槽无缝衔接本地预生成素材。' },
+    ],
+    playUrl: 'https://a7t7o.github.io/chalu-play/',
+  },
+  {
+    slug: 'sunset',
+    name: 'Sunset',
+    sub: 'Unity 6 · 2D 像素生活模拟 RPG',
+    date: '2025.11 – 2026.04',
+    core: '学习并复刻《星露谷物语》核心系统，主导复杂系统设计、开发整合与首日完整流程落地。',
+    points: [
+      { k: '农田与储物', v: '开垦到收获全链路目标格预览与待做队列；背包堆叠/拆分与可敲动改变通路的箱子储物。' },
+      { k: '世界状态', v: '跨场景存档重建物件、树冠分级遮挡避让角色、物件变化实时更新导航，剧情导演协调首日事件。' },
+      { k: '多 Agent 协作', v: '按模块明确修改边界与共享区唯一写者，Git Worktree 隔离开发 + MCP/CLI 自动验收。' },
+    ],
+    playUrl: '',
+  },
+];
+
+const SKILL_CARDS = [
+  {
+    title: 'AI 工具协作与工作流',
+    points: [
+      '深度使用 Claude Code、Codex 等工具并主动探索新工具边界。',
+      '熟练编排多 AI 线程并行开发、执行与复核，用 Agent Team 承接复杂任务。',
+      '为引擎与编辑器搭建自动查错、调试、测试管线，沉淀自建规范与可复用 Skills。',
+    ],
+  },
+  {
+    title: '引擎、代码与工具基础',
+    points: [
+      '熟悉 Unity 6、UE5 的场景、数据、UI 与功能配置，能完成局部功能接入与调试。',
+      '具备 C#、C/C++ 与算法基础，熟悉 Git 分支协作与配置审核。',
+      '熟练使用 Figma、Axure、Aseprite、Photoshop、XMind 做原型与表达。',
+    ],
+  },
+  {
+    title: '策划设计与拆解',
+    points: [
+      '从机制问题出发定义状态、触发条件、输入输出与规则边界，补齐中断与恢复路径。',
+      '完成《荒野大镖客 2》《云顶之弈×金铲铲之战》《无畏契约》《星露谷物语》拆解。',
+      '从不同品类提炼核心循环与成长关系，转化为可配置规则与可玩原型。',
+    ],
+  },
+  {
+    title: '版本规划与交付',
+    points: [
+      '按版本目标、依赖与验收条件确定阶段范围，拆解为边界清楚的独立任务。',
+      '面对资源或优先级变化评估关键路径影响，调整排期与边界，保证关键成果落地。',
+    ],
+  },
+];
+
+const docFor = (slug: string) => PROJECT_DOCS[slug];
 ---
 
 <Base
   title="简历"
-  description="李京涛简历：腾讯光子工作室群游戏策划实习、湖南科技大学计算机本科、游戏经历与独立作品项目。"
+  description="李京涛简历：腾讯光子工作室群游戏策划实习、湖南科技大学计算机本科、独立游戏作品与游戏经历。"
   current="resume"
   motion
 >
-  <div class="container page-head about-head resume-page-head">
+  <div class="container rl-v2-head">
     <div class="page-topline">
-      <p class="kicker"><span class="kicker-num">Resume</span> {SITE.latin}</p>
-      <ReturnHome />
-    </div>
-    <div class="rl-name-row">
-      <h1 class="page-title rl-name">李京涛</h1>
-      <p class="rl-intent">求职意向：<strong>游戏策划 / 游戏设计</strong></p>
-    </div>
-    <div class="rl-contact-line">
-      <span>电话（微信）：<a href={`tel:${SITE.phone}`}>{SITE.phone}</a></span>
-      <span>邮箱：<a href={`mailto:${SITE.email}`}>{SITE.email}</a></span>
-      <span>GitHub：<a href={SITE.github} target="_blank" rel="noopener">{SITE.githubLabel}</a></span>
-      <span class="rl-avail">可尽快到岗提前实习 · 每周出勤 5 天 · 可实习三个月及以上</span>
-    </div>
-
-    <!-- 醒目主按钮区 -->
-    <div class="rl-cta-band">
-      <div class="rl-cta-text">
-        <b>简历 PDF 原件 · 共 2 页</b>
-        <span>默认下方为完整文字版（作品可直接点进详情）。点「预览简历」可将下方整块切换为 PDF 原版两页大图。</span>
-      </div>
-      <div class="rl-cta-btns">
-        <button
-          type="button"
-          class="btn btn-ghost rl-btn-lg"
-          data-resume-view-toggle
-          aria-pressed="false"
-        >
-          <Icon name="file-text" size={20} /> <span data-resume-toggle-text>预览简历</span>
-        </button>
-        <a class="btn btn-primary rl-btn-lg rl-btn-dl" href={href(SITE.resumePdf)} download={SITE.resumeFileName}>
-          <Icon name="download" size={21} /> 下载简历 PDF
-        </a>
+      <p class="kicker"><span class="kicker-num">Resume</span> Curriculum Vitae</p>
+      <div class="rl-v2-top-links">
+        <a class="arrow-link" href={href('/')}>返回主页 <Icon name="arrow-up-right" size={14} /></a>
       </div>
     </div>
   </div>
 
-  <div class="container about-layout rl-layout" data-resume-text-view>
-    <nav class="side-nav rl-sidenav" aria-label="简历目录">
-      <a href="#education">教育经历</a>
-      <a href="#internship">实习经历</a>
-      <a href="#games">游戏经历</a>
-      <a href="#projects">个人作品</a>
-      <a href="#skills">核心能力</a>
-    </nav>
-
-    <article class="resume-main rl-body">
-      <!-- 教育经历 -->
-      <section class="rl-section" id="education">
-        <h2 class="rl-h2">教育经历</h2>
-        <div class="rl-head-line">
-          <h3 class="rl-h3">湖南科技大学 <span class="rl-sub-inline">本科 · 计算机科学与技术</span></h3>
-          <span class="rl-date">2023.09 - 2027.06</span>
-        </div>
-        <p class="rl-p">在校主修课程：数据结构、软件工程、C++ 程序设计、面向对象程序设计、软件测试技术等相关专业课程</p>
-        <div class="rl-award-grid">
-          <div class="rl-award"><span class="rl-k">校级奖学金</span><span class="rl-v">获得 2023-2024 学年校级综合奖学金 · 2024</span></div>
-          <div class="rl-award"><span class="rl-k">ACM 集训</span><span class="rl-v">ACM 校集训队成员，随队获程序设计天梯赛团体奖 · 2025.05</span></div>
-          <div class="rl-award"><span class="rl-k">蓝桥杯</span><span class="rl-v">第十六届蓝桥杯 C/C++ 程序设计大赛湖南省三等奖 · 2025.05</span></div>
-          <div class="rl-award"><span class="rl-k">CSP 认证</span><span class="rl-v">通过 CCF 计算机软件能力认证（CSP） · 2024.06</span></div>
-        </div>
-      </section>
-
-      <!-- 实习经历 -->
-      <section class="rl-section" id="internship">
-        <h2 class="rl-h2">实习经历</h2>
-        <div class="rl-head-line">
-          <h3 class="rl-h3">
-            腾讯光子工作室群 <span class="rl-sub-inline">游戏策划实习生</span>
-            <span class="rl-tag-pill">在研 AI 原生 RPG</span>
-          </h3>
-          <span class="rl-date">2026.05 - 2026.08</span>
-        </div>
-        <p class="rl-p">
-          <strong>经历概述：</strong>参与从 0 到 1 搭建的在研 AI 原生 RPG 游戏项目，围绕 AI 驱动 NPC 生活循环开展系统策划，主责 AI NPC 记忆与动态日程设计，深度参与场景对象与交互、多界面 UI 设计落地，协同推进功能接入与版本验收。
-        </p>
-        <p class="rl-duty-lead">详细职责</p>
-
-        <div class="rl-mod">
-          <h4 class="rl-h4">AI NPC 系统设计</h4>
-          <div class="rl-lines">
-            <p class="rl-line"><strong>记忆与日程框架：</strong>主责完成 AI NPC 记忆系统框架设计，负责动态日程的数据结构与规则、推动记忆、日程与其他系统对接。</p>
-            <p class="rl-line"><strong>决策与行为衔接：</strong>深度参与 AI NPC 感知、记忆、决策与行为的规则衔接，推进两段式决策设计、行为失败回填。</p>
-            <p class="rl-line"><strong>权重与 Prompt：</strong>推动人设、关系、情绪和人格等信息进入决策权重与行为筛选，并参与第一版 MBTI Prompt 规范的落地与调优。</p>
+  <!-- 简历纸张主体：一份结构清晰、像真正简历的网页简历 -->
+  <div class="container rl-v2-wrap">
+    <article class="rl-paper" aria-label="李京涛个人简历">
+      <!-- 头部：姓名 + 求职意向 + 行动按钮（右上角对齐，不再悬在中间） -->
+      <header class="rl-paper-head">
+        <div class="rl-paper-id">
+          <div class="rl-paper-name-row">
+            <h1 class="rl-paper-name">李京涛</h1>
+            <span class="rl-intent-chip">求职意向：游戏策划 / 游戏设计</span>
           </div>
-        </div>
-
-        <div class="rl-mod">
-          <h4 class="rl-h4">场景规则与玩家交互设计</h4>
-          <div class="rl-lines">
-            <p class="rl-line"><strong>场景功能衔接：</strong>深度参与 AI NPC 生活行为与场景对象的功能衔接，推进相关地图、场景物体及交互功能的调整与落地。</p>
-            <p class="rl-line"><strong>可视化面板 UI：</strong>负责世界生成进度总览及记忆可视化面板的 UI 全面设计与迭代，推进核心体验、交互原型与部分界面代码接入。</p>
-            <p class="rl-line"><strong>3C 与交互优先级：</strong>统一玩家 3C 与场景交互的输入、优先级和反馈逻辑，处理输入冲突与界面屏蔽。</p>
+          <div class="rl-paper-contact">
+            <span>电话 / 微信：<a href={`tel:${SITE.phone}`}>{SITE.phone}</a></span>
+            <span class="rl-sep" aria-hidden="true"></span>
+            <span>邮箱：<a href={`mailto:${SITE.email}`}>{SITE.email}</a></span>
+            <span class="rl-sep" aria-hidden="true"></span>
+            <span>GitHub：<a href={SITE.github} target="_blank" rel="noopener">{SITE.githubLabel}</a></span>
           </div>
+          <p class="rl-paper-avail">可到岗时间：随时提前实习 · 每周出勤 5 天 · 可连续实习 3 个月及以上</p>
         </div>
-
-        <div class="rl-mod">
-          <h4 class="rl-h4">需求拆解与开发推进</h4>
-          <div class="rl-lines">
-            <p class="rl-line"><strong>需求与任务拆解：</strong>深度使用 TAPD 管理需求、任务、缺陷及其状态流转，将复杂板块拆解，明确前置依赖、阶段产出与验收范围。</p>
-            <p class="rl-line"><strong>评审与联调验收：</strong>通过方案评审和策划讨论会对齐方向与内容，推动需求落地、跟进联调验收，根据反馈调整范围、优先级与排期。</p>
-          </div>
-        </div>
-
-        <div class="rl-mod">
-          <h4 class="rl-h4">版本跑测与体验优化</h4>
-          <div class="rl-lines">
-            <p class="rl-line"><strong>迭代跑测覆盖：</strong>跟进周迭代验收与月度集中跑测，重点检查 NPC 生活循环、场景交互、玩家基础操作及 UI 交互逻辑。</p>
-            <p class="rl-line"><strong>问题闭环跟进：</strong>整理跑测结果并跟进问题，推动方案调整、功能修复与复验，确认关键问题解决情况并持续优化核心操作流程。</p>
-          </div>
-        </div>
-      </section>
-
-      <!-- 游戏经历 -->
-      <section class="rl-section" id="games">
-        <h2 class="rl-h2">游戏经历</h2>
-        <div class="rl-lines">
-          <p class="rl-line"><strong>主机端：</strong>通关 塞尔达传说：旷野之息、荒野大镖客 2、最后生还者 1/2、影之刃零、赛博朋克 2077、底特律：变人、遗迹 1/2、黑神话：悟空；深度体验 塞尔达传说：王国之泪、死亡搁浅 2、潜水员戴夫、只狼、星露谷物语、我的世界。</p>
-          <p class="rl-line"><strong>合作类：</strong>深度游玩 双人成行、双影奇境、胡闹厨房，通关 Big Walk、PEAK、渔力全开。</p>
-          <p class="rl-line"><strong>PC 端：</strong>绝区零（游玩 1~2 月）、无畏契约（1100h，超凡，1000 元+）、CSGO（300h，300 元+）、云顶之弈（500h）、英雄联盟（100h）、永劫无间（100h）、战地 1/5（300h）、PUBG（200h）、三角洲行动（50h）。</p>
-          <p class="rl-line"><strong>移动端：</strong>金铲铲之战（2000h，多赛季宗师，500 元+）、王者荣耀（2000h，对抗路最高 54 段，消费 500 元+）、原神（500h，200 元+）、明日之后（2000h，多区服深玩，200 元+）、英雄联盟手游（500h+，多国省标英雄）。</p>
-        </div>
-        <div class="rl-more-link">
-          <a class="arrow-link" href={href('/games/')}>
-            查看 {GAME_GENRE_COUNT} 个品类、{GAME_TOTAL_TITLES} 款详细时长与理解的完整游戏经历 <Icon name="arrow-up-right" size={15} />
+        <div class="rl-paper-actions">
+          <button type="button" class="btn btn-primary rl-v2-btn" data-resume-view-toggle aria-pressed="false">
+            <Icon name="file-text" size={16} /> <span data-resume-toggle-text>预览简历 PDF</span>
+          </button>
+          <a class="btn btn-ghost rl-v2-btn rl-v2-dl-btn" href={href(SITE.resumePdf)} download={SITE.resumeFileName}>
+            <Icon name="download" size={16} /> 下载简历 PDF
           </a>
         </div>
-      </section>
+      </header>
 
-      <!-- 个人作品项目 -->
-      <section class="rl-section" id="projects">
-        <h2 class="rl-h2">个人作品项目</h2>
+      <!-- 正文两栏：左窄目录（吸顶）+ 右主内容卡片流 -->
+      <div class="rl-paper-body" data-resume-text-view>
+        <aside class="rl-rail" aria-label="简历章节导航">
+          <nav class="rl-rail-nav">
+            <a href="#education" class="is-current"><span>01</span>教育经历</a>
+            <a href="#internship"><span>02</span>实习经历</a>
+            <a href="#projects"><span>03</span>个人作品</a>
+            <a href="#games"><span>04</span>游戏经历</a>
+            <a href="#skills"><span>05</span>核心能力</a>
+          </nav>
+          <div class="rl-rail-note">
+            <b>一页速览</b>
+            <ul>
+              <li>腾讯光子 AI RPG 实习</li>
+              <li>6 个独立游戏作品</li>
+              <li>24 份设计 / 拆解 PDF</li>
+              <li>多引擎可玩验证</li>
+            </ul>
+          </div>
+        </aside>
 
-        <div class="rl-proj">
-          <div class="rl-head-line rl-proj-headline">
-            <div class="rl-head-main">
-              <h3 class="rl-h3"><span class="rl-title-text">循声者</span> <span class="rl-sub-inline">UE5.8 第三人称战斗探索解谜</span></h3>
-              <div class="rl-head-cta">
-                <a class="btn btn-primary rl-proj-jump" href={href('/work/xunshengzhe/')}>查看详情</a>
+        <div class="rl-main">
+          <!-- 01 教育经历 -->
+          <section class="rl-sec" id="education">
+            <div class="rl-sec-head">
+              <span class="rl-sec-no">01</span>
+              <h2>教育经历</h2>
+            </div>
+            <div class="rl-exp-card">
+              <div class="rl-exp-top">
+                <div>
+                  <h3 class="rl-exp-title">湖南科技大学</h3>
+                  <p class="rl-exp-sub">本科 · 计算机科学与技术</p>
+                </div>
+                <span class="rl-date">2023.09 – 2027.06</span>
+              </div>
+              <p class="rl-course-line">主修课程：数据结构、软件工程、C++ 程序设计、面向对象程序设计、软件测试技术</p>
+              <div class="rl-award-grid-v2">
+                {AWARDS.map((a) => (
+                  <div class="rl-award-card">
+                    <span class="rl-mini-tag">{a.tag}</span>
+                    <strong>{a.title}</strong>
+                    <small>{a.meta}</small>
+                  </div>
+                ))}
               </div>
             </div>
-            <span class="rl-date">2026.11 - 2026.12</span>
-          </div>
-          <p class="rl-p"><strong>项目简介：</strong>参考《最后生还者》系列，学习其怪物设计、关卡动线等内容，加入新的战斗与解密手段并完成 Demo。</p>
-          <p class="rl-line rl-core-line"><strong>【核心玩法】</strong>玩家观察场景，规划波的发射、转接与命中路线，借场景道具或怪物来接力，解开机关、打通前路。</p>
-          <div class="rl-mod">
-            <p class="rl-cat-head"><strong>【游戏设计】</strong>参考《最后生还者》系列，以场景观察与战前规划设计关卡，串联教学、解谜、战斗与任务和剧情。</p>
-            <div class="rl-kv">
-              <div class="rl-kv-row"><span class="rl-k">策略循环</span><span class="rl-v">先观察距离、遮挡与目标状态，再规划并预览传波路线，接着发波验证后按反馈调整站位或接力点。</span></div>
-              <div class="rl-kv-row"><span class="rl-k">能力复用</span><span class="rl-v">逐步加入新规则、组合已学规则，让玩家迁移已有经验反复验证，完成机关解密、破障与应对敌人。</span></div>
-              <div class="rl-kv-row"><span class="rl-k">怪物巧用</span><span class="rl-v">视觉敌人追踪冲撞，听声敌人巡逻扑击；玩家可用选择多种手段，利用或者击败敌人完成解密。</span></div>
-              <div class="rl-kv-row"><span class="rl-k">动线与引导</span><span class="rl-v">按剧情目标编排区域开放与探索动线，结合 POI 地标、sequencer 镜头展示，引导观察和探索。</span></div>
-              <div class="rl-kv-row"><span class="rl-k">跨区机关</span><span class="rl-v">以传递波联动各区机关，让玩家根据水位、浮筏与供电状态推演一处操作如何改变远端通路。</span></div>
-              <div class="rl-kv-row"><span class="rl-k">任务与剧情</span><span class="rl-v">由末班车失联引出求援，沿断桥绕湖、井底探索、断崖追查线索，并亲手发出信号完成求救结局。</span></div>
-            </div>
-          </div>
-          <p class="rl-line rl-tail-line"><strong>【设计验证】</strong>由手绘地图、场景描述推进至白盒搭建，递进设计与验证区域目标、玩家动线与跨区机关解法。</p>
-          <p class="rl-line rl-tail-line"><strong>【技术落地】</strong>搭建支持场景与机制并行管线，用 Blender 脚本生成地形与机关，经 FBX 导入 UE5.8 自动组装。</p>
-        </div>
+          </section>
 
-        <div class="rl-proj">
-          <div class="rl-head-line rl-proj-headline">
-            <div class="rl-head-main">
-              <h3 class="rl-h3"><span class="rl-title-text">全员内鬼</span> <span class="rl-sub-inline">UE5.8 第三人称办公室潜入剧情</span></h3>
-              <div class="rl-head-cta">
-                <a class="btn btn-primary rl-proj-jump" href={href('/work/quanyuanneigui/')}>查看详情</a>
+          <!-- 02 实习经历 -->
+          <section class="rl-sec" id="internship">
+            <div class="rl-sec-head">
+              <span class="rl-sec-no">02</span>
+              <h2>实习经历</h2>
+            </div>
+            <div class="rl-exp-card rl-intern-card">
+              <div class="rl-exp-top">
+                <div>
+                  <h3 class="rl-exp-title">腾讯光子工作室群 <span class="rl-role-chip">游戏策划实习生</span></h3>
+                  <p class="rl-exp-sub">在研 AI 原生 RPG 项目 · 系统策划方向</p>
+                </div>
+                <span class="rl-date">2026.05 – 2026.08</span>
+              </div>
+              <p class="rl-summary-bar">
+                参与从 0 到 1 搭建的在研 AI 原生 RPG 项目，主责 AI NPC 记忆与动态日程设计，深度参与场景交互与多界面 UI 落地，协同推进功能接入与版本验收。
+              </p>
+              <div class="rl-duty-grid">
+                {INTERNSHIP_MODS.map((m) => (
+                  <div class="rl-duty-card">
+                    <h4>{m.title}</h4>
+                    <ul>
+                      {m.points.map((pt) => <li>{pt}</li>)}
+                    </ul>
+                  </div>
+                ))}
               </div>
             </div>
-            <span class="rl-date">2026.11 - 2026.12</span>
-          </div>
-          <p class="rl-p"><strong>项目简介：</strong>借鉴《天国拯救》的自由与剧情穿插节奏、目击质问设计，结合办公室工作与秘密委托构建可玩 Demo。</p>
-          <p class="rl-line rl-core-line"><strong>【核心玩法】</strong>玩家以策划工作掩护秘密委托，通过聊天与企微通讯，引导或利用同事完成任务、应对目击与质问。</p>
-          <div class="rl-mod">
-            <p class="rl-cat-head"><strong>【剧情与关卡设计】</strong>以梦境办公室为舞台，交织工作信息差、秘密委托与身份危机，完成传递、调查和潜入决策。</p>
-            <div class="rl-kv">
-              <div class="rl-kv-row"><span class="rl-k">剧情设定</span><span class="rl-v">疲惫策划加班入梦，从代人传话卷入身份被冒用的危机，最终由物件线索辨认委托者。</span></div>
-              <div class="rl-kv-row"><span class="rl-k">任务节奏</span><span class="rl-v">让交接，催稿、会议等正常工作与秘密委托相互打断，在危机与喘息之间形成紧张起伏。</span></div>
-              <div class="rl-kv-row"><span class="rl-k">关卡设计</span><span class="rl-v">复用同一层办公楼的工位、走廊和会议区，随任务、信息与人物关系变化更新目标和风险。</span></div>
-              <div class="rl-kv-row"><span class="rl-k">失败反馈</span><span class="rl-v">按超时、目击等失败原因提供针对性提示与重试方向，帮助玩家看懂问题、调整下一步。</span></div>
-            </div>
-          </div>
-          <div class="rl-mod">
-            <p class="rl-cat-head"><strong>【NPC设计】</strong>为策划组及跨岗位同事设计各自的职务背景、关系与个人事务。</p>
-            <div class="rl-kv">
-              <div class="rl-kv-row"><span class="rl-k">日程与交互</span><span class="rl-v">按剧情阶段编排工作、会议、离席与回座，玩家通过交付工作产出或企微，支开或引导关键同事。</span></div>
-              <div class="rl-kv-row"><span class="rl-k">目击与质问</span><span class="rl-v">依据人物位置、视线与遮挡安排发现条件，借座、取物等秘密行动可能引来质问或报告。</span></div>
-              <div class="rl-kv-row"><span class="rl-k">聊天与回应系统</span><span class="rl-v">参考《天国拯救》按目击事实设计回应分支，将获取信息、解释脱身或反击与任务风险相连。</span></div>
-            </div>
-          </div>
-          <p class="rl-line rl-tail-line"><strong>【原型验证】</strong>以 HTML 制作手机/电脑全量交互原型，并设计日程编排器，辅助验证消息流程与 NPC 行动安排。</p>
-          <p class="rl-line rl-tail-line"><strong>【工程实现】</strong>以 UE5.8 C++ 实现交互与阶段逻辑，用 Slate 搭建设备界面、JSON 驱动主要剧情条件与分支。</p>
-        </div>
+          </section>
 
-        <div class="rl-proj">
-          <div class="rl-head-line rl-proj-headline">
-            <div class="rl-head-main">
-              <h3 class="rl-h3"><span class="rl-title-text">岔路</span> <span class="rl-sub-inline">AIGC 互动影游 Demo</span></h3>
-              <div class="rl-head-cta">
-                <a class="btn btn-primary rl-proj-jump" href={href('/work/chalu/')}>查看详情</a>
-                <a class="btn btn-ghost rl-proj-miniplay" href="https://a7t7o.github.io/chalu-play/" target="_blank" rel="noopener">立即去玩</a>
+          <!-- 03 个人作品项目 -->
+          <section class="rl-sec" id="projects">
+            <div class="rl-sec-head">
+              <span class="rl-sec-no">03</span>
+              <h2>个人作品项目</h2>
+              <span class="rl-sec-note">代表作品 4 个（全部 6 个项目见作品页）</span>
+            </div>
+            <div class="rl-proj-grid-v2">
+              {RESUME_PROJECTS.map((p) => {
+                const doc = docFor(p.slug);
+                return (
+                  <article class="rl-pcard-v2">
+                    <div class="rl-pcard-top">
+                      <h3>{p.name}</h3>
+                      <span class="rl-date">{p.date}</span>
+                    </div>
+                    <p class="rl-pcard-sub">{p.sub}</p>
+                    <p class="rl-pcard-core">{p.core}</p>
+                    <ul class="rl-pcard-pts">
+                      {p.points.map((pt) => (
+                        <li><span class="rl-pt-k">{pt.k}</span><span class="rl-pt-v">{pt.v}</span></li>
+                      ))}
+                    </ul>
+                    <div class="rl-pcard-foot">
+                      <a class="rl-mini-btn is-primary" href={href(`/work/${p.slug}/`)}>查看详情</a>
+                      {p.playUrl && (
+                        <a class="rl-mini-btn is-gold" href={p.playUrl} target="_blank" rel="noopener">立即去玩</a>
+                      )}
+                      {doc && (
+                        <button
+                          type="button"
+                          class="rl-mini-btn is-doc"
+                          data-pdf-open
+                          data-pdf-title={doc.title}
+                          data-pdf-src={href(doc.file)}
+                          data-pdf-preview={href(pdfPreviewBase(doc.file))}
+                          data-pdf-pages={doc.pages}
+                        >{doc.catLabel}（{doc.pages} 页）</button>
+                      )}
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+            <p class="rl-all-works-link">
+              <a class="arrow-link" href={href('/works/')}>查看全部 6 个独立作品（含夺械·谷道、猫咪英雄） <Icon name="arrow-up-right" size={14} /></a>
+            </p>
+          </section>
+
+          <!-- 04 游戏经历 -->
+          <section class="rl-sec" id="games">
+            <div class="rl-sec-head">
+              <span class="rl-sec-no">04</span>
+              <h2>游戏经历</h2>
+              <span class="rl-sec-note">覆盖 {GAME_GENRE_COUNT} 个品类 · {GAME_TOTAL_TITLES} 款深度记录</span>
+            </div>
+            <div class="rl-exp-card">
+              <dl class="rl-game-dl">
+                {GAME_ROWS.map((g) => (
+                  <div class="rl-game-row">
+                    <dt>{g.label}</dt>
+                    <dd>{g.items}</dd>
+                  </div>
+                ))}
+              </dl>
+              <div class="rl-card-foot-link">
+                <a class="arrow-link" href={href('/games/')}>查看完整游戏时长与理解 <Icon name="arrow-up-right" size={14} /></a>
               </div>
             </div>
-            <span class="rl-date">2026.10 - 2026.10</span>
-          </div>
-          <p class="rl-p"><strong>项目简介：</strong>借鉴《底特律：变人》的限时选择与《暴雨》的动作交互，设计雨夜送药互动影游。</p>
-          <p class="rl-line rl-core-line"><strong>【核心玩法】</strong>玩家在雨夜送药途中作限时选择，以组合操作完成扶车，且先前行为会改变后续选项与镜头。</p>
-          <div class="rl-mod">
-            <p class="rl-cat-head"><strong>【互动设计】</strong>借鉴《底特律》类互动影游核心设计，设计限时决策窗口、连续QTE交互与分支后果。</p>
-            <div class="rl-kv">
-              <div class="rl-kv-row"><span class="rl-k">分支后果</span><span class="rl-v">剧情中扶人会影响后续车辆是否让行，带猫会改变取药时的镜头，不同选择均回归主线结局。</span></div>
-              <div class="rl-kv-row"><span class="rl-k">动作参与</span><span class="rl-v">将连续动作拆解映射为键鼠输入与鼠标移动，完整设计连续动作中松手失误、阶段回退的全量演出。</span></div>
+          </section>
+
+          <!-- 05 核心能力 -->
+          <section class="rl-sec" id="skills">
+            <div class="rl-sec-head">
+              <span class="rl-sec-no">05</span>
+              <h2>核心能力</h2>
             </div>
-          </div>
-          <div class="rl-mod">
-            <p class="rl-cat-head"><strong>【制作管线】</strong>10小时内搭建AI视频生成管线并跑通全流程，完成提示词架构优化与中间审核工具设计。</p>
-            <div class="rl-kv">
-              <div class="rl-kv-row"><span class="rl-k">分段与生成</span><span class="rl-v">按镜头、动作和首尾状态建立字段表并组合提示词，用参考图与首尾帧约束连续性。</span></div>
-              <div class="rl-kv-row"><span class="rl-k">审核与返修</span><span class="rl-v">逐段核对人物、车辆、天气与镜头接缝，标记问题、回查提示词并追踪返修复核。</span></div>
-              <div class="rl-kv-row"><span class="rl-k">机检与验收</span><span class="rl-v">人工制定内容与接缝标准，机器读图初筛、程序检查格式与解码，再由人工复核裁定。</span></div>
+            <div class="rl-skill-grid-v2">
+              {SKILL_CARDS.map((s) => (
+                <div class="rl-skill-card">
+                  <h4>{s.title}</h4>
+                  <ul>
+                    {s.points.map((pt) => <li>{pt}</li>)}
+                  </ul>
+                </div>
+              ))}
             </div>
-          </div>
-          <p class="rl-line rl-tail-line"><strong>【技术落地】</strong>用 HTML/JavaScript 状态机管理分支与QTE阶段，以双视频槽衔接本地预生成素材。</p>
+          </section>
         </div>
+      </div>
 
-        <div class="rl-proj">
-          <div class="rl-head-line rl-proj-headline">
-            <div class="rl-head-main">
-              <h3 class="rl-h3"><span class="rl-title-text">《Sunset》</span> <span class="rl-sub-inline">Unity6 2D 像素生活模拟 RPG</span></h3>
-              <div class="rl-head-cta">
-                <a class="btn btn-primary rl-proj-jump" href={href('/work/sunset/')}>查看详情</a>
-              </div>
-            </div>
-            <span class="rl-date">2025.11 - 2026.04</span>
-          </div>
-          <p class="rl-p"><strong>项目简介：</strong>学习与复刻《星露谷物语》的核心系统与部分玩法构建，主导复杂系统设计、开发整合、完整流程落地。</p>
-          <p class="rl-line rl-core-line"><strong>【核心玩法】</strong>以采集、耕种与制作为核心，配合剧情教学与任务引导，让玩家在轻松游玩节奏中探索聚落与养成。</p>
-          <div class="rl-mod">
-            <p class="rl-cat-head"><strong>【生活模拟系统】</strong>参考《星露谷物语》，把农田劳作、物品管理与聚落探索组织成首日体验。</p>
-            <div class="rl-kv">
-              <div class="rl-kv-row"><span class="rl-k">农田操作反馈</span><span class="rl-v">覆盖开垦、播种、浇水与收获；用目标格预览和待做队列，让操作的目标、顺序与结果可见。</span></div>
-              <div class="rl-kv-row"><span class="rl-k">背包与箱子</span><span class="rl-v">以堆叠、拆分与快捷转移衔接随身携带和集中储物；箱子可被敲动，移动后同步改变通路。</span></div>
-              <div class="rl-kv-row"><span class="rl-k">跨场景存档</span><span class="rl-v">保存玩家、背包、箱内物品与场景对象状态，读档重建增删物件，支持切场后接续已有进度。</span></div>
-              <div class="rl-kv-row"><span class="rl-k">天气与遮挡</span><span class="rl-v">联动天气、云影与树影，区分林外仅淡出挡视单树、林内整片渐隐，避免树冠遮住角色。</span></div>
-              <div class="rl-kv-row"><span class="rl-k">导航与剧情</span><span class="rl-v">物件变化后更新导航，避免沿旧路线受阻；剧情导演协调NPC引导、对话与首日事件。</span></div>
-            </div>
-          </div>
-          <div class="rl-mod">
-            <p class="rl-cat-head"><strong>【多Agent协作工作流】</strong>按模块组织分工，建立修改边界、共享区防冲突、隔离开发与统一验收流程。</p>
-            <div class="rl-kv">
-              <div class="rl-kv-row"><span class="rl-k">模块分工</span><span class="rl-v">将农田、NPC、导航等拆成有依赖的任务，明确修改范围，跟踪设计、实现、自测与返修。</span></div>
-              <div class="rl-kv-row"><span class="rl-k">共享区治理</span><span class="rl-v">共享场景保持唯一写者，将线程分级，总控统筹资源，按需用 Worktree 隔离、Git 留回退点。</span></div>
-              <div class="rl-kv-row"><span class="rl-k">工具与验收</span><span class="rl-v">搭建 MCP + Cli 高速工作流，配合脚本和编辑器工具完成重复批量工作、自检、返工与合入。</span></div>
-            </div>
+      <!-- PDF 原版预览：点「预览简历 PDF」时原位替换下方文字版 -->
+      <div class="rl-pdf-box" data-resume-pdf-view hidden aria-label="简历 PDF 原版预览">
+        <div class="rl-pdf-bar">
+          <b>简历 PDF 原版预览（共 2 页）</b>
+          <div class="rl-pdf-bar-btns">
+            <button type="button" class="btn btn-ghost btn-sm" data-resume-view-back>返回文字版</button>
+            <a class="btn btn-primary btn-sm" href={href(SITE.resumePdf)} download={SITE.resumeFileName}>下载简历 PDF</a>
           </div>
         </div>
-      </section>
-
-      <!-- 核心能力 -->
-      <section class="rl-section" id="skills">
-        <h2 class="rl-h2">核心能力</h2>
-
-        <div class="rl-mod">
-          <h4 class="rl-h4">AI 工具协作与工作流搭建</h4>
-          <div class="rl-lines">
-            <p class="rl-line">深度使用 Claude Code、Codex 等 AI 工具，高频与其他软件协同，主动了解新工具的能力与边界，并快速适应。</p>
-            <p class="rl-line">熟练编排多个 AI 线程并行推进，在不同场景下按任务分配执行与复核，并用 Agent Team 深度承接复杂任务。</p>
-            <p class="rl-line">为引擎与编辑器建立 AI 工作流，设计或借助成熟管线等工具让 AI 自行查错、调试、测试与运行，减少人工干预。</p>
-            <p class="rl-line">经多轮迭代，把多 AI 协作的实战经验沉淀为自建规范框架与可复用 Skills，覆盖协作纪律、状态追踪与交付自检。</p>
-          </div>
+        <div class="rl-pdf-pages-v2">
+          <figure class="rl-pdf-fig">
+            <img src={href('/files/previews/resume/li-jingtao-resume/01-lq.webp')} data-hq-src={href('/files/previews/resume/li-jingtao-resume/01.webp')} alt="李京涛简历第 1 页" width="1100" height="1554" loading="eager" decoding="async" />
+            <figcaption>第 1 页 / 共 2 页</figcaption>
+          </figure>
+          <figure class="rl-pdf-fig">
+            <img src={href('/files/previews/resume/li-jingtao-resume/02-lq.webp')} data-hq-src={href('/files/previews/resume/li-jingtao-resume/02.webp')} alt="李京涛简历第 2 页" width="1100" height="1554" loading="eager" decoding="async" />
+            <figcaption>第 2 页 / 共 2 页</figcaption>
+          </figure>
         </div>
-
-        <div class="rl-mod">
-          <h4 class="rl-h4">引擎、代码与工具基础</h4>
-          <div class="rl-lines">
-            <p class="rl-line">熟悉 Unity 6、UE5 的基础场景、数据、界面与功能配置，可完成局部功能开发与接入、验证与调试交互表现。</p>
-            <p class="rl-line">具备 C#、C/C++ 代码能力和一定算法基础，可调试局部逻辑，熟悉 Git 分支协作、配置项审核与开发环境联调。</p>
-            <p class="rl-line">熟悉 Figma、Axure、Aseprite、Photoshop、XMind，能够完成交互原型、素材处理和方案表达。</p>
-          </div>
-        </div>
-
-        <div class="rl-mod">
-          <h4 class="rl-h4">策划设计与玩法分析与拆解</h4>
-          <div class="rl-lines">
-            <p class="rl-line">从机制要解决的问题出发，定义状态、触发条件、输入输出和规则边界，补齐中断、失败与恢复路径。</p>
-            <p class="rl-line">完成《荒野大镖客 2》、《云顶之弈×金铲铲之战》、《无畏契约》、《星露谷物语》等多款游戏拆解和理解。</p>
-            <p class="rl-line">从不同品类提炼目标、核心循环与成长关系，结合项目条件完成玩法取舍，转化为可配置规则与交互原型。</p>
-          </div>
-        </div>
-
-        <div class="rl-mod">
-          <h4 class="rl-h4">版本规划与交付推进</h4>
-          <div class="rl-lines">
-            <p class="rl-line">从版本目标、前置依赖和验收条件确定阶段范围，将需求拆成边界清楚的独立任务，按依赖关系安排推进顺序。</p>
-            <p class="rl-line">在资源、优先级或实现条件变化时评估对关键路径的影响，调整排期与交付边界，保证关键成果按阶段落地。</p>
-          </div>
-        </div>
-      </section>
+      </div>
     </article>
-
   </div>
 
-  <!-- 点击「预览简历」：下方整块切换为 PDF 原版两页大图 -->
-  <section class="rl-pdf-view" data-resume-pdf-view hidden aria-label="简历 PDF 原版预览">
-      <div class="rl-pdf-head">
-        <b>简历原版预览（共 2 页）</b>
-        <button type="button" class="btn btn-ghost btn-sm" data-resume-view-back>返回文字版</button>
-      </div>
-      <figure class="rl-pdf-page">
-        <img src={href('/files/previews/resume/li-jingtao-resume/01-lq.webp')} data-hq-src={href('/files/previews/resume/li-jingtao-resume/01.webp')} alt="李京涛简历第 1 页" width="1100" height="1554" loading="eager" decoding="async" />
-        <figcaption>第 1 页 / 共 2 页</figcaption>
-      </figure>
-      <figure class="rl-pdf-page">
-        <img src={href('/files/previews/resume/li-jingtao-resume/02-lq.webp')} data-hq-src={href('/files/previews/resume/li-jingtao-resume/02.webp')} alt="李京涛简历第 2 页" width="1100" height="1554" loading="eager" decoding="async" />
-        <figcaption>第 2 页 / 共 2 页</figcaption>
-      </figure>
-  </section>
-
   <style is:global>
-    .rl-name-row {
-      margin-top: 14px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 12px 24px;
-    }
-    .rl-name {
-      font-size: clamp(42px, 5vw, 66px);
-      font-family: var(--font-serif-bold), var(--font-display);
-      font-weight: 700;
-    }
-    .rl-intent {
-      font-size: 17px;
-      color: var(--ink-2);
-    }
-    .rl-intent strong,
-    .rl-body strong {
-      font-family: var(--font-serif-semibold), var(--font-display);
-      font-weight: 600;
-      color: #fbfaf5;
-    }
-    .rl-contact-line {
-      margin-top: 14px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px 26px;
-      font-size: 14px;
-      color: var(--ink-2);
-    }
-    .rl-contact-line a {
-      color: var(--ink);
-      text-decoration: none;
-    }
-    .rl-contact-line a:hover { color: var(--accent); }
-    .rl-avail { color: #c9dda1; }
+    /* ================= 简历 v2：像一份排版精良的真实简历 ================= */
+    .rl-v2-head { padding-top: 96px; margin-top: 0; }
+    .rl-v2-top-links { display: flex; gap: 16px; align-items: center; }
+    .rl-v2-wrap { margin-top: 16px; margin-bottom: 56px; }
 
-    .rl-cta-band {
-      margin-top: 24px;
-      padding: 22px 24px;
-      border-radius: 16px;
-      border: 1px solid rgba(200, 238, 88, 0.3);
-      background: linear-gradient(180deg, rgba(200, 238, 88, 0.08) 0%, rgba(16, 20, 14, 0.6) 100%);
+    .rl-paper {
+      border: 1px solid rgba(241, 239, 233, 0.14);
+      border-radius: 18px;
+      background: linear-gradient(180deg, rgba(20, 23, 28, 0.96) 0%, rgba(14, 16, 20, 0.98) 100%);
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.42);
+      overflow: visible;
+    }
+
+    .rl-paper-head {
       display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 24px;
       flex-wrap: wrap;
+      padding: 34px 40px 28px;
+      border-bottom: 1px solid rgba(200, 238, 88, 0.22);
+      background: radial-gradient(circle at 12% 0%, rgba(200, 238, 88, 0.09), transparent 55%);
+      border-radius: 18px 18px 0 0;
+    }
+    .rl-paper-name-row { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; }
+    .rl-paper-name {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 44px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: #f7f6f0;
+      line-height: 1.15;
+    }
+    .rl-intent-chip {
+      display: inline-flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 18px 26px;
-    }
-    .rl-cta-text b {
-      display: block;
-      font-family: var(--font-serif-bold), var(--font-display);
-      font-size: 21px;
-      font-weight: 700;
-      color: var(--ink);
-    }
-    .rl-cta-text span {
-      display: block;
-      margin-top: 6px;
-      font-size: 13.5px;
-      color: var(--ink-2);
-    }
-    .rl-cta-btns {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 14px;
-    }
-    .rl-btn-lg {
-      min-height: 58px;
-      padding: 0 26px;
-      font-size: 16.5px;
-      font-weight: 600;
-      border-radius: 12px;
-    }
-
-    .rl-layout {
-      padding-top: 32px;
-      padding-bottom: 56px;
-      gap: clamp(32px, 4.5vw, 56px);
-    }
-    .rl-body { max-width: 100%; }
-    .rl-sidenav { top: 110px; }
-    .rl-sidenav a { font-size: 14px; }
-
-    .rl-section {
-      padding-top: 32px;
-      margin-top: 32px;
-      border-top: 1px solid var(--line-2);
-      scroll-margin-top: 88px;
-    }
-    .rl-section:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
-    .rl-h2 {
-      display: flex;
-      align-items: center;
-      gap: 16px;
-      font-family: var(--font-serif-bold), var(--font-display);
-      font-weight: 700;
-      font-size: 26px;
-      color: #f5f4ee;
-    }
-    .rl-h2::after { content: ''; flex: 1; height: 1px; background: var(--line-2); }
-    .rl-head-line {
-      margin-top: 18px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 8px 18px;
-    }
-    .rl-h3 {
-      font-family: var(--font-serif-bold), var(--font-display);
-      font-size: 20px;
-      font-weight: 700;
-      color: #f3f2ec;
-      line-height: 1.4;
-    }
-    .rl-sub-inline {
-      margin-left: 10px;
-      font-family: var(--font-sans);
-      font-size: 14px;
-      font-weight: 400;
-      color: var(--ink-2);
-    }
-    .rl-tag-pill {
-      display: inline-block;
-      margin-left: 10px;
-      padding: 2px 9px;
-      border-radius: 6px;
-      background: rgba(200, 238, 88, 0.1);
-      border: 1px solid rgba(200, 238, 88, 0.25);
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(200, 238, 88, 0.5);
+      background: rgba(200, 238, 88, 0.12);
       color: var(--accent);
-      font-family: var(--font-sans);
-      font-size: 11.5px;
-      font-weight: 500;
-      vertical-align: 2px;
+      font-size: 14px;
+      font-weight: 600;
     }
-    .rl-date { font-family: var(--font-mono); font-size: 13px; color: var(--ink-3); }
-    .rl-p { margin-top: 10px; font-size: 15px; line-height: 1.9; color: #d6d5ce; }
-    .rl-h4 {
+    .rl-paper-contact {
       margin-top: 16px;
-      font-family: var(--font-serif-bold), var(--font-display);
-      font-size: 16.5px;
-      font-weight: 700;
-      color: #e9eedf;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px 14px;
+      font-size: 14px;
+      color: #d4d3cc;
     }
-    .rl-h4::before { content: '【'; color: var(--accent); margin-right: 2px; }
-    .rl-h4::after { content: '】'; color: var(--accent); margin-left: 2px; }
-    .rl-duty-lead {
-      margin-top: 18px;
-      font-family: var(--font-mono);
-      font-size: 12px;
-      letter-spacing: 0.14em;
-      color: var(--ink-3);
-    }
-    .rl-mod {
-      margin-top: 18px;
-      padding: 15px 18px 16px;
-      border-radius: 12px;
-      border: 1px solid rgba(241, 239, 233, 0.075);
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.022) 0%, rgba(255, 255, 255, 0.008) 100%);
-    }
-    .rl-mod .rl-h4 { margin-top: 0; margin-bottom: 12px; padding-left: 10px; border-left: 2px solid var(--accent); }
-    .rl-mod .rl-h4::before, .rl-mod .rl-h4::after { content: none; }
-    .rl-cat-head {
-      font-size: 15px;
-      line-height: 1.85;
-      color: #e7e8df;
-      margin-bottom: 11px;
-      padding-left: 11px;
-      border-left: 2px solid rgba(200, 238, 88, 0.55);
-    }
-    .rl-cat-head strong, .rl-line strong, .rl-core-line strong, .rl-tail-line strong {
-      font-family: var(--font-serif-semibold), var(--font-display);
-      font-weight: 600;
-      color: #fbfaf5;
-    }
-    .rl-core-line, .rl-tail-line, .rl-line {
-      margin-top: 8px;
-      font-size: 14.5px;
-      line-height: 1.88;
-      color: #d5d4cd;
-      padding-left: 12px;
-      border-left: 2px solid rgba(200, 238, 88, 0.28);
-    }
-    .rl-tail-line { margin-top: 12px; border-left-color: rgba(200, 238, 88, 0.4); }
-    .rl-lines { display: flex; flex-direction: column; gap: 8px; }
-    .rl-lines .rl-line { margin-top: 0; }
-    .rl-kv {
+    .rl-paper-contact a { color: #eef8dc; text-decoration: none; border-bottom: 1px dashed rgba(200, 238, 88, 0.45); }
+    .rl-paper-contact a:hover { color: var(--accent); }
+    .rl-sep { width: 1px; height: 12px; background: rgba(241, 239, 233, 0.2); }
+    .rl-paper-avail { margin: 10px 0 0; font-size: 13px; color: var(--ink-3); }
+
+    .rl-paper-actions { display: flex; flex-direction: column; align-items: flex-end; gap: 10px; margin-top: 4px; }
+    .rl-v2-btn { min-height: 42px !important; padding: 0 20px !important; font-size: 14px !important; border-radius: 10px !important; justify-content: center; min-width: 196px; }
+    .rl-v2-dl-btn { border-color: rgba(255, 196, 107, 0.55); color: #ffc46b; background: rgba(255, 196, 107, 0.08); }
+    .rl-v2-dl-btn:hover { background: #ffc46b !important; color: #1c1404 !important; border-color: #ffc46b !important; }
+
+    .rl-paper-body {
       display: grid;
-      grid-template-columns: 1fr;
-      gap: 6px;
+      grid-template-columns: 188px minmax(0, 1fr);
+      gap: 34px;
+      padding: 30px 40px 44px;
     }
-    .rl-kv-row {
-      display: grid;
-      grid-template-columns: 106px minmax(0, 1fr);
-      gap: 14px;
-      align-items: baseline;
-      padding: 8px 12px;
-      border-radius: 8px;
-      background: rgba(9, 11, 14, 0.5);
-      border: 1px solid rgba(241, 239, 233, 0.05);
-    }
-    .rl-k {
-      display: inline-block;
-      font-size: 12.5px;
-      font-weight: 600;
-      color: var(--accent);
-      letter-spacing: 0.02em;
-      line-height: 1.5;
-      white-space: nowrap;
-    }
-    .rl-v {
-      font-size: 13.8px;
-      line-height: 1.82;
-      color: #d3d2cb;
-    }
-    .rl-award-grid {
-      margin-top: 12px;
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 8px;
-    }
-    .rl-award {
+
+    .rl-rail { position: relative; }
+    .rl-rail-nav {
+      position: sticky;
+      top: 96px;
       display: flex;
       flex-direction: column;
       gap: 4px;
-      padding: 10px 13px;
-      border-radius: 8px;
-      border: 1px solid rgba(241, 239, 233, 0.06);
-      background: rgba(9, 11, 14, 0.45);
     }
-    .rl-award .rl-v { font-size: 13.2px; line-height: 1.7; }
-    .rl-more-link { margin-top: 14px; }
-    .rl-proj {
-      margin-top: 24px;
-      padding-top: 18px;
-      border-top: 1px solid rgba(241, 239, 233, 0.08);
-    }
-    .rl-proj .rl-head-line { margin-top: 0; }
-    .rl-proj-btns {
-      margin-top: 10px;
+    .rl-rail-nav a {
       display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-
-    .rl-pdf-view {
-      margin: 24px auto 48px;
-      width: min(var(--max), calc(100% - var(--gutter) * 2));
-    }
-    .rl-pdf-head {
-      display: flex;
-      flex-wrap: wrap;
       align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 18px;
-      font-family: var(--font-serif-bold), var(--font-display);
-      font-size: 18px;
-    }
-    .rl-pdf-page {
-      margin: 0 0 26px;
-      border-radius: 10px;
-      overflow: hidden;
-      border: 1px solid var(--line-2);
-      background: #fff;
-      max-width: 900px;
-    }
-    .rl-pdf-page img { display: block; width: 100%; height: auto; }
-    .rl-pdf-page figcaption {
-      padding: 8px 12px;
-      background: #111418;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 9px;
+      font-size: 14px;
+      font-weight: 500;
       color: var(--ink-3);
+      text-decoration: none;
+      border: 1px solid transparent;
+      transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+    }
+    .rl-rail-nav a span { font-family: var(--font-mono); font-size: 11.5px; opacity: 0.7; }
+    .rl-rail-nav a:hover { color: var(--ink); background: rgba(241, 239, 233, 0.04); }
+    .rl-rail-nav a.is-current {
+      color: var(--accent);
+      background: rgba(200, 238, 88, 0.1);
+      border-color: rgba(200, 238, 88, 0.28);
+      font-weight: 600;
+    }
+    .rl-rail-note {
+      margin-top: 26px;
+      padding: 14px;
+      border-radius: 10px;
+      border: 1px dashed rgba(241, 239, 233, 0.15);
+      font-size: 12px;
+      color: var(--ink-3);
+    }
+    .rl-rail-note b { display: block; color: var(--ink-2); font-size: 12.5px; margin-bottom: 8px; }
+    .rl-rail-note ul { margin: 0; padding-left: 14px; line-height: 1.9; }
+
+    .rl-main { min-width: 0; }
+    .rl-sec { scroll-margin-top: 92px; }
+    .rl-sec + .rl-sec { margin-top: 36px; }
+    .rl-sec-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(241, 239, 233, 0.1);
+    }
+    .rl-sec-no {
       font-family: var(--font-mono);
       font-size: 12px;
-      text-align: center;
+      font-weight: 700;
+      color: #0c0e08;
+      background: var(--accent);
+      padding: 2px 7px;
+      border-radius: 5px;
+    }
+    .rl-sec-head h2 { margin: 0; font-family: var(--font-display); font-size: 22px; font-weight: 700; color: #f3f2ec; }
+    .rl-sec-note { margin-left: auto; font-size: 12.5px; color: var(--ink-3); }
+
+    .rl-exp-card {
+      border: 1px solid rgba(241, 239, 233, 0.11);
+      border-radius: 12px;
+      background: rgba(241, 239, 233, 0.018);
+      padding: 20px 22px;
+    }
+    .rl-exp-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    .rl-exp-title { margin: 0; font-size: 19px; font-weight: 700; color: #f6f5ef; display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+    .rl-role-chip {
+      font-size: 12.5px; font-weight: 600; color: var(--accent);
+      border: 1px solid rgba(200, 238, 88, 0.35); border-radius: 6px; padding: 2px 8px;
+    }
+    .rl-exp-sub { margin: 6px 0 0; font-size: 14px; color: #b9b8b0; }
+    .rl-date { font-family: var(--font-mono); font-size: 13px; color: #c5c4bc; white-space: nowrap; padding-top: 3px; }
+    .rl-course-line { margin: 12px 0 0; font-size: 13.5px; color: #c9c8c0; line-height: 1.7; }
+
+    .rl-award-grid-v2 { margin-top: 16px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .rl-award-card {
+      display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px;
+      padding: 10px 14px; border-radius: 9px;
+      background: rgba(200, 238, 88, 0.045);
+      border: 1px solid rgba(200, 238, 88, 0.14);
+    }
+    .rl-mini-tag { font-size: 11px; color: var(--accent); font-family: var(--font-mono); border: 1px solid rgba(200,238,88,0.28); padding: 1px 5px; border-radius: 4px; }
+    .rl-award-card strong { font-size: 13.5px; color: #efeee8; font-weight: 600; }
+    .rl-award-card small { flex-basis: 100%; font-size: 12px; color: var(--ink-3); }
+
+    .rl-summary-bar {
+      margin: 16px 0 0;
+      padding: 12px 16px;
+      border-left: 3px solid var(--accent);
+      border-radius: 0 8px 8px 0;
+      background: rgba(200, 238, 88, 0.06);
+      font-size: 14px;
+      line-height: 1.8;
+      color: #e8e7df;
+    }
+    .rl-duty-grid { margin-top: 14px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .rl-duty-card {
+      padding: 15px 16px;
+      border-radius: 10px;
+      border: 1px solid rgba(241, 239, 233, 0.1);
+      background: rgba(12, 14, 18, 0.55);
+    }
+    .rl-duty-card h4 { margin: 0 0 10px; font-size: 15px; font-weight: 700; color: var(--accent); }
+    .rl-duty-card ul, .rl-skill-card ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+    .rl-duty-card li, .rl-skill-card li {
+      position: relative;
+      padding-left: 13px;
+      font-size: 13.5px;
+      line-height: 1.78;
+      color: #d6d5cd;
+    }
+    .rl-duty-card li::before, .rl-skill-card li::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0.72em;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: rgba(200, 238, 88, 0.65);
     }
 
-    @media (max-width: 900px) {
-      .rl-kv-row { grid-template-columns: 1fr; gap: 4px; }
-      .rl-award-grid { grid-template-columns: 1fr; }
-      .rl-mod { padding: 13px 14px; }
-      .rl-cta-btns { width: 100%; }
-      .rl-btn-lg { flex: 1; padding: 0 14px; font-size: 15px; }
-      .rl-sub-inline { display: block; margin-left: 0; margin-top: 2px; }
-      .rl-pdf-view { grid-column: 1; }
+    .rl-proj-grid-v2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .rl-pcard-v2 {
+      display: flex;
+      flex-direction: column;
+      padding: 20px 20px 16px;
+      border-radius: 12px;
+      border: 1px solid rgba(241, 239, 233, 0.12);
+      background: rgba(14, 17, 22, 0.72);
+      transition: border-color 180ms ease, transform 180ms ease;
+    }
+    .rl-pcard-v2:hover { border-color: rgba(200, 238, 88, 0.38); }
+    .rl-pcard-top { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+    .rl-pcard-top h3 { margin: 0; font-size: 19px; font-weight: 700; color: #f6f5ef; }
+    .rl-pcard-sub { margin: 6px 0 0; font-size: 12.5px; color: #a9c77b; font-family: var(--font-mono); }
+    .rl-pcard-core { margin: 10px 0 0; font-size: 13.5px; line-height: 1.8; color: #e2e1d9; }
+    .rl-pcard-pts { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 8px; }
+    .rl-pcard-pts li { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 8px; align-items: baseline; font-size: 13px; line-height: 1.75; }
+    .rl-pt-k {
+      font-size: 11.5px; color: #d8f89c; text-align: center;
+      background: rgba(200, 238, 88, 0.09); border: 1px solid rgba(200, 238, 88, 0.2);
+      border-radius: 5px; padding: 1px 4px;
+    }
+    .rl-pt-v { color: #cbc9c0; }
+    .rl-pcard-foot {
+      margin-top: auto;
+      padding-top: 14px;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .rl-mini-btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-height: 32px; padding: 0 12px; border-radius: 7px;
+      font-size: 12.5px; font-weight: 600; cursor: pointer; text-decoration: none;
+      border: 1px solid transparent;
+      font-family: var(--font-sans);
+      transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+    }
+    .rl-mini-btn.is-primary { background: var(--accent); color: #0c0e08; border-color: var(--accent); }
+    .rl-mini-btn.is-primary:hover { background: #dcfa7d; }
+    .rl-mini-btn.is-gold { border-color: rgba(255, 196, 107, 0.5); color: #ffc46b; background: rgba(255, 196, 107, 0.08); }
+    .rl-mini-btn.is-gold:hover { background: #ffc46b; color: #1c1404; }
+    .rl-mini-btn.is-doc { border-color: rgba(201, 179, 255, 0.45); color: #d5c3ff; background: rgba(201, 179, 255, 0.08); margin-left: auto; }
+    .rl-mini-btn.is-doc:hover { background: #c9b3ff; color: #191127; border-color: #c9b3ff; }
+    .rl-all-works-link { margin: 16px 0 0; font-size: 13.5px; }
+
+    .rl-game-dl { margin: 0; display: grid; gap: 12px; }
+    .rl-game-row { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 12px; align-items: start; }
+    .rl-game-row dt {
+      font-size: 12.5px; font-weight: 600; color: var(--accent); text-align: center;
+      border: 1px solid rgba(200, 238, 88, 0.26); border-radius: 6px; padding: 3px 0; background: rgba(200, 238, 88, 0.06);
+    }
+    .rl-game-row dd { margin: 0; font-size: 13.5px; line-height: 1.82; color: #d8d7ce; }
+    .rl-card-foot-link { margin-top: 14px; }
+
+    .rl-skill-grid-v2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .rl-skill-card {
+      padding: 16px 18px; border-radius: 11px;
+      border: 1px solid rgba(241, 239, 233, 0.1);
+      background: rgba(241, 239, 233, 0.02);
+    }
+    .rl-skill-card h4 { margin: 0 0 10px; font-size: 14.5px; font-weight: 700; color: #f0efe9; }
+
+    /* PDF 预览面板 */
+    .rl-pdf-box { padding: 26px 40px 40px; }
+    .rl-pdf-bar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }
+    .rl-pdf-bar b { font-size: 16px; color: #f2f1eb; }
+    .rl-pdf-bar-btns { display: flex; gap: 10px; }
+    .rl-pdf-pages-v2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+    .rl-pdf-fig { margin: 0; background: #fff; border-radius: 8px; overflow: hidden; box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45); }
+    .rl-pdf-fig img { display: block; width: 100%; height: auto; }
+    .rl-pdf-fig figcaption { background: #14171c; color: #c7c6be; text-align: center; font-size: 12px; padding: 8px 0; }
+
+    @media (max-width: 1080px) {
+      .rl-paper-body { grid-template-columns: 1fr; gap: 20px; padding: 24px; }
+      .rl-rail-nav { position: static; flex-direction: row; flex-wrap: wrap; }
+      .rl-rail-note { display: none; }
+      .rl-paper-head { padding: 26px 24px 22px; }
+      .rl-paper-actions { flex-direction: row; align-items: center; flex-wrap: wrap; }
+      .rl-proj-grid-v2, .rl-duty-grid, .rl-skill-grid-v2 { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 680px) {
+      .rl-award-grid-v2, .rl-pdf-pages-v2 { grid-template-columns: 1fr; }
+      .rl-pcard-pts li { grid-template-columns: 1fr; gap: 3px; }
+      .rl-pt-k { justify-self: start; }
+      .rl-game-row { grid-template-columns: 1fr; gap: 6px; }
+      .rl-game-row dt { justify-self: start; padding: 2px 8px; }
+      .rl-mini-btn.is-doc { margin-left: 0; }
+      .rl-paper-name { font-size: 34px; }
+      .rl-pdf-box { padding: 20px; }
     }
   </style>
 
   <script>
-    const toggleBtn = document.querySelector<HTMLButtonElement>('[data-resume-view-toggle]');
-    const toggleText = document.querySelector<HTMLElement>('[data-resume-toggle-text]');
-    const backBtn = document.querySelector<HTMLButtonElement>('[data-resume-view-back]');
-    const textWrap = document.querySelector<HTMLElement>('[data-resume-text-view]');
-    const pdfWrap = document.querySelector<HTMLElement>('[data-resume-pdf-view]');
-    let showingPdf = false;
+    (() => {
+      const toggleBtn = document.querySelector<HTMLButtonElement>('[data-resume-view-toggle]');
+      const toggleText = document.querySelector<HTMLElement>('[data-resume-toggle-text]');
+      const backBtn = document.querySelector<HTMLButtonElement>('[data-resume-view-back]');
+      const textWrap = document.querySelector<HTMLElement>('[data-resume-text-view]');
+      const pdfWrap = document.querySelector<HTMLElement>('[data-resume-pdf-view]');
+      let showingPdf = false;
 
-    function setView(pdf: boolean) {
-      showingPdf = pdf;
-      if (pdf && typeof preloadPdfPages === 'function') preloadPdfPages();
-      if (textWrap) textWrap.hidden = pdf;
-      if (pdfWrap) pdfWrap.hidden = !pdf;
-      if (toggleText) toggleText.textContent = pdf ? '返回文字版' : '预览简历';
-      if (toggleBtn) toggleBtn.setAttribute('aria-pressed', String(pdf));
-      const anchor = document.querySelector('.rl-cta-band');
-      if (anchor) {
-        const y = anchor.getBoundingClientRect().top + window.scrollY - 96;
-        window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
-      }
-    }
-    toggleBtn?.addEventListener('click', () => setView(!showingPdf));
-    backBtn?.addEventListener('click', () => setView(false));
+      let hqPreloadStarted = false;
+      const preloadPdfPages = () => {
+        if (hqPreloadStarted) return;
+        hqPreloadStarted = true;
+        const imgs = Array.from(pdfWrap ? pdfWrap.querySelectorAll<HTMLImageElement>('img[data-hq-src]') : []);
+        imgs.forEach(async (img) => {
+          const hq = img.dataset.hqSrc || '';
+          if (!hq) return;
+          try {
+            const resp = await fetch(hq, { cache: 'force-cache' });
+            if (!resp.ok) return;
+            const blob = await resp.blob();
+            const objUrl = URL.createObjectURL(blob);
+            const hi = new Image();
+            hi.onload = () => { img.src = objUrl; };
+            hi.src = objUrl;
+          } catch { /* 低清占位图已在显示 */ }
+        });
+      };
 
-    // 立即并发预取高清原图（不等空闲回调），同时低清占位图本地秒显：点击「预览简历」永远 0ms 有图可看
-    let hqPreloadStarted = false;
-    const preloadPdfPages = () => {
-      if (hqPreloadStarted) return;
-      hqPreloadStarted = true;
-      const imgs = Array.from(pdfWrap ? pdfWrap.querySelectorAll<HTMLImageElement>('img[data-hq-src]') : []);
-      imgs.forEach(async (img) => {
-        const hq = img.dataset.hqSrc || '';
-        if (!hq) return;
-        try {
-          const resp = await fetch(hq, { cache: 'force-cache' });
-          if (!resp.ok) return;
-          const blob = await resp.blob();
-          const objUrl = URL.createObjectURL(blob);
-          const hi = new Image();
-          hi.onload = () => {
-            // 高清完全解码可用后再替换 src，无感替换低清占位图，不闪白
-            img.src = objUrl;
-          };
-          hi.src = objUrl;
-        } catch {
-          // 网络慢时低清占位图已在显示，不打断用户阅读
+      function setView(pdf: boolean) {
+        showingPdf = pdf;
+        if (pdf) preloadPdfPages();
+        if (textWrap) textWrap.hidden = pdf;
+        if (pdfWrap) pdfWrap.hidden = !pdf;
+        if (toggleText) toggleText.textContent = pdf ? '返回文字版' : '预览简历 PDF';
+        if (toggleBtn) toggleBtn.setAttribute('aria-pressed', String(pdf));
+        const head = document.querySelector('.rl-paper');
+        if (head) {
+          const y = head.getBoundingClientRect().top + window.scrollY - 84;
+          window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
         }
-      });
-    };
-    // 低清首屏图已内联秒显：高清原图延后到首屏完全加载 + 空闲后再预取（悬停或点击立即提前）
-    const scheduleHqPreload = () => {
-      const run = () => window.setTimeout(preloadPdfPages, 2200);
-      if (document.readyState === 'complete') {
-        if ('requestIdleCallback' in window) (window as unknown as { requestIdleCallback: (cb: () => void) => void }).requestIdleCallback(run, { timeout: 4000 });
-        else run();
-      } else {
-        window.addEventListener('load', () => run(), { once: true });
       }
-    };
-    scheduleHqPreload();
-    toggleBtn?.addEventListener('pointerenter', () => { preloadPdfPages(); }, { passive: true });
+      toggleBtn?.addEventListener('click', () => setView(!showingPdf));
+      backBtn?.addEventListener('click', () => setView(false));
+      toggleBtn?.addEventListener('pointerenter', () => { preloadPdfPages(); }, { passive: true });
 
-    // 左侧 side-nav 当前章节高亮（与全站其它页一致）
-    const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('.rl-sidenav a'));
-    const updateNav = () => {
-      const y = window.scrollY + 140;
-      let cur = links[0]?.getAttribute('href') || '';
-      links.forEach((a) => {
-        const el = document.getElementById((a.getAttribute('href') || '').slice(1));
-        if (el && el.getBoundingClientRect().top + window.scrollY <= y) cur = a.getAttribute('href') || '';
-      });
-      links.forEach((a) => a.classList.toggle('is-current', a.getAttribute('href') === cur));
-    };
-    window.addEventListener('scroll', updateNav, { passive: true });
-    updateNav();
+      // 左侧目录高亮
+      const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('.rl-rail-nav a'));
+      const updateNav = () => {
+        if (showingPdf) return;
+        const y = window.scrollY + 130;
+        let cur = links[0]?.getAttribute('href') || '';
+        links.forEach((a) => {
+          const el = document.getElementById((a.getAttribute('href') || '').slice(1));
+          if (el && el.getBoundingClientRect().top + window.scrollY <= y) cur = a.getAttribute('href') || '';
+        });
+        links.forEach((a) => a.classList.toggle('is-current', a.getAttribute('href') === cur));
+      };
+      window.addEventListener('scroll', updateNav, { passive: true });
+      updateNav();
+    })();
   </script>
 </Base>
-
-<style is:global>
-  /* 标题行布局：项目名+副标题在左，「查看详情」在标题行中间（用户红框位置），日期在右 */
-  .rl-head-line.rl-proj-headline {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 12px 20px;
-  }
-  .rl-proj-headline .rl-head-main {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 12px 28px;
-    flex: 1;
-    min-width: 0;
-  }
-  .rl-proj-headline .rl-h3 {
-    margin: 0;
-    display: inline-flex;
-    align-items: baseline;
-    flex-wrap: wrap;
-    gap: 0 10px;
-  }
-  .rl-proj-headline .rl-sub-inline {
-    margin-left: 0;
-  }
-  .rl-head-cta {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    margin-left: 8px;
-  }
-  .rl-proj-jump {
-    min-height: 36px !important;
-    padding: 0 16px !important;
-    font-size: 13.5px !important;
-    font-weight: 600 !important;
-    border-radius: 8px !important;
-  }
-  .rl-proj-miniplay {
-    min-height: 34px !important;
-    padding: 0 12px !important;
-    font-size: 13px !important;
-    border-radius: 8px !important;
-  }
-  .rl-head-line { align-items: center; }
-  .rl-h3 { font-weight: 700; }
-
-  /* PDF 对齐的【】母标题 + 子项层级样式 */
-  .rl-ul { margin-top: 12px; gap: 12px; }
-  .rl-ul > li {
-    font-size: 15px;
-    line-height: 1.92;
-    color: #dedcd5;
-    padding-left: 14px;
-  }
-  .rl-ul > li > strong { color: #f3f2ec; font-size: 15px; }
-  .rl-sub-ul {
-    margin-top: 8px;
-    margin-bottom: 2px;
-    padding-left: 14px;
-    display: grid;
-    gap: 7px;
-    border-left: 1px solid rgba(200, 238, 88, 0.16);
-  }
-  .rl-sub-ul li {
-    font-size: 14.5px;
-    line-height: 1.88;
-    color: #d2d1ca;
-  }
-  .rl-sub-ul li::before { top: 0.8em; background: rgba(200, 238, 88, 0.55); }
-  .rl-p { margin-top: 12px; font-size: 15.5px; line-height: 1.92; color: #e4e3dc; }
-  .rl-section { margin-top: 44px; padding-top: 38px; }
-  .rl-proj {
-    margin-top: 32px;
-    padding-top: 24px;
-    border-top: 1px solid rgba(241, 239, 233, 0.1);
-  }
-  .rl-proj .rl-head-line { margin-top: 0; }
-
-  @media (max-width: 900px) {
-    .rl-head-cta { margin-left: 0; width: 100%; }
-  }
-</style>

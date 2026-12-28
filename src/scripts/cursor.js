@@ -59,6 +59,9 @@ if (finePointer.matches) {
   let downStart = null;
   let movedAway = false;
   let suppressClickUntil = 0;
+  let whiteHoldUntil = 0;
+  let whiteHoldTimer = 0;
+  let whiteHoldRect = null;
 
   let tGeom = null;
   let rafId = 0;
@@ -119,6 +122,22 @@ if (finePointer.matches) {
       }
     }
 
+    // 非按钮/链接的普通文本块与小标签块：允许悬停框选，点击给白色外框反馈，绝不触发跳转
+    const TEXT_TAGS = new Set(['P', 'H1', 'H2', 'H3', 'H4', 'H5', 'LI', 'BLOCKQUOTE', 'FIGCAPTION', 'DT', 'DD', 'STRONG', 'SPAN']);
+    const textNode = under.closest('p, h1, h2, h3, h4, h5, li, blockquote, figcaption, .tag, .kicker, .hp-kind-tag, .hp-pcard-meta, .hp-vcard-meta, [data-buddy-frame]');
+    if (textNode instanceof HTMLElement && !isHiddenOrDisabled(textNode)) {
+      if (!textNode.closest('a, button, summary, [role="button"], [data-pdf-open], [data-video-open], .pdf-dialog-actions, .cur-target, .cur-follow')) {
+        const r = textNode.getBoundingClientRect();
+        if (r.width >= 18 && r.width <= vw * 0.96 && r.height >= 12) {
+          return { el: textNode, kind: 'frame', pad: 5 };
+        }
+      }
+    }
+    if (TEXT_TAGS.has(under.tagName) && under instanceof HTMLElement && !under.closest('a, button, [role="button"], [data-pdf-open], [data-video-open]')) {
+      const r = under.getBoundingClientRect();
+      if (r.width >= 18 && r.height >= 12 && r.width <= vw * 0.96) return { el: under, kind: 'frame', pad: 5 };
+    }
+
     return { el: null, kind: 'inert', pad: 0 };
   }
 
@@ -137,11 +156,20 @@ if (finePointer.matches) {
     follow.classList.toggle('is-down-action', Boolean(down && !movedAway && downMode === 'action'));
     follow.classList.toggle('is-down-inert', Boolean(down && !movedAway && downMode !== 'action'));
     follow.classList.toggle('is-visible', inside);
-    targetBox.classList.toggle('is-visible', Boolean(inside && !down && target && (target.kind === 'action' || target.kind === 'nav') && target.el));
-    targetBox.classList.toggle('is-nav', Boolean(target && target.kind === 'nav'));
+    const whiteActive = Boolean((down && !movedAway && downMode === 'frame') || whiteHoldUntil > performance.now());
+    const showTarget = Boolean(target && target.el && (target.kind === 'action' || target.kind === 'nav' || target.kind === 'frame'));
+    const downOnFrame = down && !movedAway && downMode === 'frame';
+    targetBox.classList.toggle('is-visible', Boolean((inside && (!down || downOnFrame) && (showTarget || whiteActive)) || whiteHoldUntil > performance.now()));
+    targetBox.classList.toggle('is-nav', Boolean(target && target.kind === 'nav' && !whiteActive));
+    targetBox.classList.toggle('is-frame', Boolean((target && target.kind === 'frame') || whiteActive));
+    targetBox.classList.toggle('is-white', whiteActive);
+    targetBox.classList.toggle('is-dragging-off', Boolean(down && movedAway));
   }
 
   function computeTargetGeom() {
+    if (whiteHoldUntil > performance.now() && whiteHoldRect) {
+      return whiteHoldRect;
+    }
     if (!target || !target.el || target.kind === 'inert' || !target.el.isConnected || isHiddenOrDisabled(target.el)) {
       return null;
     }
@@ -176,7 +204,7 @@ if (finePointer.matches) {
       targetBox.style.height = `${tGeom.h.toFixed(2)}px`;
     }
 
-    rafId = window.requestAnimationFrame(paint);
+    if (down || whiteHoldUntil > performance.now()) rafId = window.requestAnimationFrame(paint);
   }
 
   function wake() {
@@ -190,7 +218,8 @@ if (finePointer.matches) {
     target = null;
     tGeom = null;
     follow.classList.remove('is-visible', 'is-hover-action', 'is-down-action', 'is-down-inert');
-    targetBox.classList.remove('is-visible');
+    targetBox.classList.remove('is-visible', 'is-white', 'is-frame');
+    whiteHoldUntil = 0;
     if (rafId) cancelAnimationFrame(rafId);
     rafId = 0;
   }
@@ -354,15 +383,34 @@ if (finePointer.matches) {
     if (e.pointerType === 'touch' || e.button !== 0) return;
     const wasInert = down && !movedAway && downMode === 'inert';
     const wasAction = down && !movedAway && downMode === 'action';
+    const wasFrameClick = downMode === 'frame' && !movedAway && Boolean(downStart);
     down = false;
     if (cursorStolenByBuddy) endBuddySteal();
     if (movedAway) suppressClickUntil = performance.now() + 320;
     movedAway = false;
     downStart = null;
+    const frameElBefore = target && target.el;
     if (inside) {
       px = e.clientX;
       py = e.clientY;
       target = findTarget(document.elementFromPoint(px, py));
+    }
+    if (wasFrameClick) {
+      // 松手时把刚才框住的文本块几何记录下来，白色边框在原位置停留片刻再消散
+      const elUse = (target && target.kind === 'frame' && target.el) ? target.el : frameElBefore;
+      let rectObj = null;
+      if (elUse && elUse.isConnected) {
+        const rr = elUse.getBoundingClientRect();
+        if (rr.width > 6 && rr.height > 6) rectObj = { x: rr.left - 5, y: rr.top - 5, w: rr.width + 10, h: rr.height + 10 };
+      }
+      if (rectObj) {
+        whiteHoldRect = rectObj;
+        whiteHoldUntil = performance.now() + 480;
+        clearTimeout(whiteHoldTimer);
+        whiteHoldTimer = setTimeout(() => { whiteHoldUntil = 0; whiteHoldRect = null; syncClasses(); wake(); }, 500);
+        tGeom = { ...rectObj };
+        if (!rafId) rafId = window.requestAnimationFrame(paint);
+      }
     }
     const releaseMatches = target ? (target.kind === downMode) : wasInert;
     if ((wasAction || wasInert) && releaseMatches) {
@@ -426,6 +474,8 @@ if (finePointer.matches) {
     downActionClass: follow.classList.contains('is-down-action'),
     downInertClass: follow.classList.contains('is-down-inert'),
     targetVisible: targetBox.classList.contains('is-visible'),
+    targetWhite: targetBox.classList.contains('is-white'),
+    targetKind: target ? target.kind : null,
     stolenByBuddy: cursorStolenByBuddy,
     rings: activeRings.length,
   });

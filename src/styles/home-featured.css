@@ -1125,3 +1125,48 @@
   .hp-doc-open { font-size: 12.5px; padding: 0 10px; }
   .hp-doc-dl { padding: 0 11px; }
 }
+
+
+/* ================= 精选卡片底部：四按钮并排横铺（最右为在线预览策划/设计文档） ================= */
+.hp-actions-four {
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+}
+.hp-actions-four .btn {
+  min-width: 0;
+  padding: 0 8px !important;
+  font-size: 13px !important;
+}
+.hp-actions-four .hp-btn-doc,
+.hp-actions-four .hp-btn-doc:link {
+  background: rgba(201, 179, 255, 0.11) !important;
+  border: 1px solid rgba(201, 179, 255, 0.5) !important;
+  color: #d5c3ff !important;
+  cursor: pointer;
+}
+.hp-actions-four .hp-btn-doc:hover {
+  background: #c9b3ff !important;
+  border-color: #c9b3ff !important;
+  color: #191127 !important;
+}
+.hp-pcard-actions.hp-actions-four {
+  gap: 8px !important;
+}
+.hp-pcard-actions.hp-actions-four .btn {
+  padding: 0 6px !important;
+  font-size: 12.5px !important;
+}
+@media (max-width: 1080px) and (min-width: 641px) {
+  .hp-actions-four { gap: 7px !important; }
+  .hp-actions-four .btn { padding: 0 4px !important; font-size: 12px !important; }
+}
+@media (max-width: 640px) {
+  .hp-actions-four {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+  }
+  .hp-actions-four .btn {
+    padding: 0 8px !important;
+    font-size: 13px !important;
+    min-height: 40px;
+  }
+}

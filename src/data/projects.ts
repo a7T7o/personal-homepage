@@ -1,3 +1,4 @@
+import { PROJECT_DOCS } from './project-docs';
 export type ProjectLink = {
   kind: 'repo' | 'release' | 'video' | 'doc';
   label: string;
@@ -66,6 +67,7 @@ export type Project = {
 export const PROJECTS: Project[] = [
   {
     slug: 'xunshengzhe',
+  docPdf: PROJECT_DOCS['xunshengzhe'],
     index: '01',
     name: '循声者',
     typeLine: 'UE5.8 第三人称战斗解谜 Demo',
@@ -166,6 +168,7 @@ export const PROJECTS: Project[] = [
   },
   {
     slug: 'quanyuanneigui',
+  docPdf: PROJECT_DOCS['quanyuanneigui'],
     index: '02',
     name: '全员内鬼',
     typeLine: 'UE5 第三人称办公室潜入解谜 Demo',
@@ -276,6 +279,7 @@ export const PROJECTS: Project[] = [
   },
   {
     slug: 'chalu',
+  docPdf: PROJECT_DOCS['chalu'],
     index: '03',
     name: '最后一帧·岔路',
     typeLine: 'AIGC 互动影游 Demo',
@@ -389,11 +393,7 @@ export const PROJECTS: Project[] = [
       '学习与复刻《星露谷物语》的核心系统与部分玩法构建，主导复杂系统设计、开发整合、完整流程落地。',
     coreGameplay:
       '以采集、耕种与制作为核心，配合剧情教学与任务引导，让玩家在轻松游玩节奏中探索聚落与养成。',
-    docPdf: {
-      title: 'Sunset 系统设计与实现 · 技术策划文档',
-      pages: 18,
-      file: 'files/design/00-sunset/sunset-system-design.pdf',
-    },
+    docPdf: PROJECT_DOCS.sunset,
     groups: [
       {
         title: '生活模拟系统',

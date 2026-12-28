@@ -54,6 +54,18 @@ const canonicalUrl = canonical(pathname);
     <meta property="og:description" content={description} />
     <script is:inline>
       document.documentElement.classList.replace('no-js', 'js');
+      // 主页及内页刷新：回到页面最顶部（浏览器历史后退/前进仍保留原滚动位置）
+      try {
+        if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+        if (!location.hash) {
+          var navEnt = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+          var nt = navEnt ? navEnt.type : 'navigate';
+          if (nt === 'reload' || nt === 'navigate') {
+            window.scrollTo(0, 0);
+            document.addEventListener('DOMContentLoaded', function () { window.scrollTo(0, 0); });
+          }
+        }
+      } catch (e) {}
       if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches && document.documentElement.dataset.motion !== '0') {
         document.documentElement.classList.add('js-motion');
         window.setTimeout(function () {
@@ -80,18 +92,10 @@ const canonicalUrl = canonical(pathname);
     {motion && <script>import '../scripts/motion.js';</script>}
     <script>import '../scripts/loader-queue.js';</script>
     <script>
-      // 小狗跨页跟随接续器：只有在 Lab 里和小狗互动过并带它一起跳过来的标签页才加载；普通访客永不触发
+      // 全站常驻小狗「阿柴」：每个正式页面统一加载（跨页跟随由 buddy.js 内部存储状态矩阵决定）
       (function () {
         try {
-          const raw = sessionStorage.getItem('lab-buddy-state-v2');
-          if (!raw) return;
-          const st = JSON.parse(raw);
-          if (!st || st.disabled || !st.followAcross || st.modeTag !== 'follow') return;
-          if (Date.now() - st.ts > 10 * 60 * 1000) return;
-          if (st.path === location.pathname) return;
-          if (location.pathname.includes('/preview/')) return; // Lab 页已自行加载
           document.body.setAttribute('data-buddy-root', '');
-          document.body.dataset.buddyCrossSite = '1';
           import('../scripts/buddy.js');
         } catch { /* ignore */ }
       })();

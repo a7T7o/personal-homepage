@@ -1,6 +1,6 @@
 ---
 import { href } from '../../../utils/url';
-const target = '/personal-homepage/preview/?tab=cursor';
+const target = '/personal-homepage/preview/?tab=buddy';
 ---
 <!doctype html>
 <html lang="zh-CN">
@@ -8,14 +8,14 @@ const target = '/personal-homepage/preview/?tab=cursor';
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex, nofollow" />
-    <meta http-equiv="refresh" content="0; url=/personal-homepage/preview/?tab=cursor" />
+    <meta http-equiv="refresh" content="0; url=/personal-homepage/preview/?tab=buddy" />
     <title>已并入设计实验室</title>
     <script is:inline>
-      location.replace('/personal-homepage/preview/?tab=cursor');
+      location.replace('/personal-homepage/preview/?tab=buddy');
     </script>
   </head>
   <body style="background:#0a0b0d;color:#f1efe9;font-family:sans-serif;padding:60px 24px;text-align:center;">
     <p>全部实验已合并到唯一的设计实验室页面，正在为你打开对应页签……</p>
-    <p><a style="color:#c8ee58;" href={href('/preview/?tab=cursor')}>立即打开设计实验室 →</a></p>
+    <p><a style="color:#c8ee58;" href={href('/preview/?tab=buddy')}>立即打开设计实验室 →</a></p>
   </body>
 </html>

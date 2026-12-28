@@ -6758,3 +6758,40 @@ html.buddy-carrying-cursor .cur-follow .cf-c { border-color: #ffc46b !important;
 @media (prefers-reduced-motion: reduce) {
   .buddy-dog .b-tail, .buddy-dog .b-ear-l, .buddy-dog .b-ear-r, .b-laser-dot { animation: none !important; }
 }
+
+/* 光标框选普通文本/小块：绿色细框悬停可框，按下与点击后变为白色外框（不跳转） */
+.cur-target.is-frame::before {
+  border-color: rgba(200, 238, 88, 0.52) !important;
+  border-style: dashed !important;
+}
+.cur-target.is-white::before {
+  border-color: #ffffff !important;
+  border-style: solid !important;
+  opacity: 1 !important;
+}
+.cur-target.is-white .ct-c {
+  border-color: #ffffff !important;
+}
+.cur-target.is-white {
+  transition: transform 90ms ease-out, width 90ms ease-out, height 90ms ease-out, opacity 160ms ease;
+}
+
+/* ================= 小狗 v5 新增 UI 动画与定位 ================= */
+.buddy-context-menu { z-index: 2147483100 !important; }
+.bcm-yes { transition: transform 220ms cubic-bezier(0.3, 1.4, 0.5, 1), background-color 160ms ease; }
+.bcm-no { transition: transform 220ms cubic-bezier(0.3, 1.4, 0.5, 1); }
+@keyframes bcm-dodge-hop {
+  0% { transform: translateY(0); }
+  35% { transform: translateY(-7px) scale(1.03); }
+  100% { transform: translateY(0) scale(1); }
+}
+.bcm-dodge-jump { animation: bcm-dodge-hop 180ms ease-out !important; }
+
+.b-intro-point {
+  display: inline-block;
+  font-size: 30px;
+  font-weight: 800;
+  line-height: 1;
+  color: #c8ee58;
+  text-shadow: 0 0 14px rgba(200, 238, 88, 0.65);
+}
