@@ -47,7 +47,7 @@ const analysisCount = ARCHIVE_GROUPS.find((g) => g.key === 'analysis')?.sections
     <!-- 全站统一的左侧侧边栏（与简历页/详情页同一 .side-nav 语言） -->
     <aside class="archive-aside" aria-label="设计档案排序与跳转">
       <nav class="side-nav archive-side-nav" aria-label="档案侧边栏">
-        <span class="ar-side-label">排序（上下换序）</span>
+        <span class="ar-side-label">排序方式</span>
         <button type="button" class="ar-side-btn is-current" data-order="design" aria-pressed="true">
           策划案
         </button>
@@ -59,7 +59,6 @@ const analysisCount = ARCHIVE_GROUPS.find((g) => g.key === 'analysis')?.sections
         <a class="ar-side-anchor" href="#archive-design">策划案（{designCount} 份）</a>
         <a class="ar-side-anchor" href="#archive-analysis">游戏拆解（{analysisCount} 篇）</a>
 
-        <p class="ar-side-note">点击上方按钮只换上下顺序，两组内容都保留并回到列表开头。</p>
       </nav>
     </aside>
 
@@ -104,14 +103,14 @@ const analysisCount = ARCHIVE_GROUPS.find((g) => g.key === 'analysis')?.sections
                       <span class="archive-actions">
                         <button
                           type="button"
-                          class="archive-open"
+                          class="archive-open ar-btn-preview"
                           tabindex="-1"
                           aria-hidden="true"
                         >
-                          预览 PDF <Icon name="file-text" size={14} />
+                          预览 PDF <Icon name="file-text" size={13} />
                         </button>
-                        <a class="archive-dl" href={href(item.file)} download data-download={item.no} aria-label={`下载 ${item.title} PDF`}>
-                          下载
+                        <a class="archive-dl ar-btn-download" href={href(item.file)} download data-download={item.no} aria-label={`下载 ${item.title} PDF`}>
+                          下载 <Icon name="download" size={13} />
                         </a>
                       </span>
                     </li>
@@ -223,7 +222,7 @@ const analysisCount = ARCHIVE_GROUPS.find((g) => g.key === 'analysis')?.sections
   }
   .archive-aside {
     position: sticky;
-    top: 96px;
+    top: 180px !important;
     align-self: start;
   }
   .archive-side-nav {
@@ -238,11 +237,12 @@ const analysisCount = ARCHIVE_GROUPS.find((g) => g.key === 'analysis')?.sections
   .ar-side-label {
     display: block;
     font-family: var(--font-sans);
-    font-size: 12px;
-    letter-spacing: 0.04em;
-    color: var(--ink-3);
-    margin-top: 14px;
-    margin-bottom: 4px;
+    font-size: 15.5px !important;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    color: var(--ink-2) !important;
+    margin-top: 18px;
+    margin-bottom: 6px;
   }
   .ar-side-label:first-child { margin-top: 0; }
   .archive-side-nav .ar-side-btn,
@@ -302,6 +302,55 @@ const analysisCount = ARCHIVE_GROUPS.find((g) => g.key === 'analysis')?.sections
   }
   .archive-item:hover {
     background: rgba(200, 238, 88, 0.045) !important;
+  }
+
+  /* 行内按钮统一：两个都是真按钮样式、同高并排、颜色区分 */
+  .archive-item .archive-actions {
+    display: inline-flex !important;
+    align-items: center;
+    gap: 10px !important;
+  }
+  .archive-item .archive-open.ar-btn-preview {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    min-height: 34px !important;
+    padding: 0 13px !important;
+    border-radius: 8px !important;
+    border: 1px solid rgba(200, 238, 88, 0.42) !important;
+    background: rgba(200, 238, 88, 0.1) !important;
+    color: var(--accent) !important;
+    font-size: 13px !important;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .archive-item:hover .archive-open.ar-btn-preview {
+    background: #c8ee58 !important;
+    border-color: #c8ee58 !important;
+    color: #0c0e08 !important;
+  }
+  .archive-item .archive-dl.ar-btn-download {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    min-height: 34px !important;
+    padding: 0 12px !important;
+    border-radius: 8px !important;
+    border: 1px solid rgba(255, 196, 107, 0.45) !important;
+    background: rgba(255, 196, 107, 0.08) !important;
+    color: #ffc46b !important;
+    font-size: 13px !important;
+    font-weight: 500;
+    text-decoration: none !important;
+    white-space: nowrap;
+    transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+  }
+  .archive-item .archive-dl.ar-btn-download:hover {
+    background: #ffc46b !important;
+    border-color: #ffc46b !important;
+    color: #1c1404 !important;
   }
 
   @media (max-width: 900px) {

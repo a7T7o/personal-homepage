@@ -79,6 +79,23 @@ const canonicalUrl = canonical(pathname);
     <script>import '../scripts/cursor.js';</script>
     {motion && <script>import '../scripts/motion.js';</script>}
     <script>import '../scripts/loader-queue.js';</script>
+    <script>
+      // 小狗跨页跟随接续器：只有在 Lab 里和小狗互动过并带它一起跳过来的标签页才加载；普通访客永不触发
+      (function () {
+        try {
+          const raw = sessionStorage.getItem('lab-buddy-state-v2');
+          if (!raw) return;
+          const st = JSON.parse(raw);
+          if (!st || st.disabled || !st.followAcross || st.modeTag !== 'follow') return;
+          if (Date.now() - st.ts > 10 * 60 * 1000) return;
+          if (st.path === location.pathname) return;
+          if (location.pathname.includes('/preview/')) return; // Lab 页已自行加载
+          document.body.setAttribute('data-buddy-root', '');
+          document.body.dataset.buddyCrossSite = '1';
+          import('../scripts/buddy.js');
+        } catch { /* ignore */ }
+      })();
+    </script>
     <script is:inline>
       // 无感访问量记录（纯后台异步，不占首屏加载队列；无任何 DOM 组件、失败静默）
       (function(){try{

@@ -133,9 +133,13 @@
         <circle cx="42" cy="30" r="4.5" fill="#fff" stroke="#c8ee58" stroke-width="2"/>
       </g>
     </g>
-  </svg>
-  <div class="b-bubble" data-buddy-bubble hidden></div>`;
+  </svg>`;
   wrap.appendChild(inner);
+  // 气泡挂在 wrap 下（不参与内层水平翻转），任何朝向文字都正立
+  const bubbleHolder = document.createElement('div');
+  bubbleHolder.className = 'b-bubble-layer';
+  bubbleHolder.innerHTML = '<div class="b-bubble" data-buddy-bubble hidden></div>';
+  wrap.appendChild(bubbleHolder);
 
   const shadow = document.createElement('div');
   shadow.className = 'buddy-shadow';
@@ -167,6 +171,30 @@
   recallPill.hidden = true;
   document.body.appendChild(recallPill);
 
+  // 当小狗跟随你来到非 Lab 的正式页面时，提供一枚极小的「送回实验室」按钮，随时把它送回它的小窝
+  let sendHomeBtn = null;
+  if (!location.pathname.includes('/preview/')) {
+    sendHomeBtn = document.createElement('button');
+    sendHomeBtn.type = 'button';
+    sendHomeBtn.className = 'buddy-send-home';
+    sendHomeBtn.textContent = '把阿柴送回实验室';
+    document.body.appendChild(sendHomeBtn);
+    sendHomeBtn.addEventListener('click', () => {
+      followAcross = true;
+      writeState({
+        path: location.pathname,
+        xRatio: x / vw(),
+        yRatio: y / vh(),
+        ts: Date.now(),
+        stashedPath: null,
+        modeTag: 'follow',
+        followAcross: true,
+        hasInteracted: true,
+      });
+      location.href = '/personal-homepage/preview/?tab=buddy';
+    });
+  }
+
   // 隔壁小屋等跨页埋伏时的悬浮小提示
   const stashChip = document.createElement('div');
   stashChip.className = 'buddy-stash-chip';
@@ -189,7 +217,7 @@
   const elLegF2 = $('.b-leg-f2');
   const elEarL = $('.b-ear-l');
   const elEarR = $('.b-ear-r');
-  const bubbleEl = $('[data-buddy-bubble]');
+  const bubbleEl = wrap.querySelector('[data-buddy-bubble]');
 
   elTail.style.transformOrigin = '50px 36px';
   elHead.style.transformOrigin = '26px 34px';
@@ -222,9 +250,14 @@
   let mood = 'normal';
   let pose = 'sit'; // sit | stand | walk | sleep | sniff | jump
   let hasInteracted = false;
+  let followAcross = false;
+  let isLeavingPage = false;
   let draggingPointerId = null;
   let dragOffsetX = 0;
   let dragOffsetY = 0;
+  let dragTargetX = 0;
+  let dragTargetY = 0;
+  let dragLeanVel = 0;
   const velHistory = [];
   let downPos = null;
   let downTime = 0;
@@ -250,9 +283,12 @@
   const vw = () => window.innerWidth;
   const vh = () => window.innerHeight;
 
-  function say(text, ms = 1700) {
+  // 复刻 Claude 桌宠：不弹长文本气泡，全部用表情、眼神、姿势表达情绪；仅保留 1~2 字符的情绪符号（如 ! ? ♪）在极罕见场景闪现
+  function say(text, ms = 1000, force = false) {
     if (!bubbleEl) return;
-    bubbleEl.textContent = text;
+    const shortGlyph = typeof text === 'string' && text.length <= 2 ? text : '';
+    if (!force && !shortGlyph) return;
+    bubbleEl.textContent = force ? text : shortGlyph;
     bubbleEl.hidden = false;
     clearTimeout(bubbleTimer);
     bubbleTimer = setTimeout(() => { bubbleEl.hidden = true; }, ms);
@@ -283,14 +319,17 @@
   }
 
   function persistNow() {
-    if (mode === 'drag' || mode === 'disabled') return;
+    if (isLeavingPage || mode === 'drag' || mode === 'disabled') return;
+    const isStashHere = mode === 'edge_peek' || mode === 'stashed_remote';
     writeState({
       path: location.pathname,
       xRatio: Math.max(0.05, Math.min(0.95, x / vw())),
       yRatio: Math.max(0.08, Math.min(0.92, y / vh())),
       ts: Date.now(),
       stashedPath: mode === 'stashed_remote' ? (wrap.dataset.stashTargetPath || null) : null,
-      edgeOnly: mode === 'edge_peek' || mode === 'hiding_stash' ? true : false,
+      edgeOnly: false,
+      modeTag: isStashHere ? 'edge_peek' : 'follow',
+      followAcross: isStashHere ? false : followAcross,
       hasInteracted: true,
     });
     if (hasInteracted) {
@@ -321,23 +360,34 @@
     const fresh = st && now - st.ts < 20 * 60 * 1000;
     const force = new URL(location.href).searchParams.get('buddySurprise') === '1';
 
-    if (force || (fresh && st.stashedPath === location.pathname) || (fresh && st.edgeOnly && st.path === location.pathname && location.pathname.includes('ambush-room'))) {
+    if (force || (fresh && st.stashedPath && st.stashedPath === location.pathname) || (fresh && st.modeTag === 'edge_peek' && st.path === location.pathname)) {
       // 埋伏模式：缩在屏幕边缘偷看，不主动扑出来
       startEdgePeek(st && st.xRatio > 0.5 ? 'right' : 'left', false);
       return;
     }
 
     if (fresh && st.path && st.path !== location.pathname) {
-      // 跨页跟随：从上一页相对位置出现，跑一段弧线来找你，但之后就有自己的行为了
-      x = Math.min(vw() - 60, Math.max(60, st.xRatio * vw()));
-      y = Math.min(vh() - 70, Math.max(90, st.yRatio * vh()));
+      // 跨页跟随：从上一页相对位置出现，沿弧线跑到当前页鼠标附近（或中央偏右），落地开心摇尾
       hasInteracted = Boolean(st.hasInteracted);
+      followAcross = Boolean(st.followAcross);
+      const fromX = Math.min(vw() - 60, Math.max(60, (st.xRatio || 0.7) * vw()));
+      const fromY = Math.min(vh() - 70, Math.max(90, (st.yRatio || 0.6) * vh()));
+      x = fromX; y = fromY;
+      const tx = Math.min(vw() - 100, Math.max(100, fromX < vw() / 2 ? fromX + 170 : fromX - 170));
+      const ty = Math.min(vh() - 90, Math.max(110, fromY + 24));
       mode = 'return_arc';
       flight = {
-        fromX: x, fromY: y, toX: Math.min(vw() - 90, x + 70), toY: Math.max(100, y - 12),
-        t0: performance.now(), dur: reduceMotion ? 160 : 660, arc: -85, spin: 0,
-        onDone: () => { setMood('happy', 1200); say('我也过来啦！', 1500); scheduleNextBrain(1200); },
+        fromX, fromY, toX: tx, toY: ty,
+        t0: performance.now(), dur: reduceMotion ? 160 : 680, arc: -90, spin: 0,
+        onDone: () => {
+          mode = 'autonomous';
+          setMood('happy', 1500);
+          spawnSparkBurst(x, y - 20, '#c8ee58');
+          say('♪', 1200, true);
+          scheduleNextBrain(1400);
+        },
       };
+      render(performance.now());
       wake();
       return;
     }
@@ -710,8 +760,21 @@
     markInteracted();
 
     if (navigateUrl) {
-      // 文本框本身带跳转（如 <a href>）：正常跳转过去，小狗的跨页跟随状态已落盘，会跟着一起到达新页面
-      persistNow();
+      // 跳转前锁定旧页不再写任何位置状态，避免旧页飞行回调覆盖目标页路径
+      isLeavingPage = true;
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = 0;
+      flight = null;
+      writeState({
+        path: location.pathname,
+        xRatio: Math.max(0.05, Math.min(0.95, x / vw())),
+        yRatio: Math.max(0.08, Math.min(0.92, y / vh())),
+        ts: Date.now(),
+        stashedPath: null,
+        modeTag: 'follow',
+        followAcross: true,
+        hasInteracted: true,
+      });
       if (!navigateUrl.startsWith('#')) {
         location.href = new URL(navigateUrl, location.href).href;
       }
@@ -1068,19 +1131,57 @@
         }
         persistNow();
       }
-    } else if (mode === 'fly') {
-      vy += 1550 * dt;
+    } else if (mode === 'drag') {
+      // 拖拽惯性弹簧：小狗像果冻一样有质量地跟随你的手，不会硬邦邦贴死也不会慢半拍
+      const springK = 140;
+      const damp = 16;
+      vx += ((dragTargetX - x) * springK - vx * damp) * dt;
+      vy += ((dragTargetY - y) * springK - vy * damp) * dt;
       x += vx * dt;
       y += vy * dt;
-      rot += vx * 0.32 * dt;
-      if (y > vh() - 40) {
-        y = vh() - 40;
-        if (Math.abs(vy) > 170) { squashX = 1.3; squashY = 0.7; vy = -Math.abs(vy) * 0.48; vx *= 0.75; }
-        else { vy = 0; vx *= 0.82; }
+      // 速度拉伸果冻形变
+      const spd = Math.hypot(vx, vy);
+      const stretch = Math.min(0.24, spd * 0.00018);
+      squashX = 1 - stretch * 0.55;
+      squashY = 1 + stretch;
+      leanDeg = Math.max(-32, Math.min(32, vx * 0.024));
+      if (spd > 40) facing = vx > 0 ? -1 : 1;
+      const pedal = Math.sin(now * 0.042) * 32;
+      elLegB1.style.transform = `rotate(${pedal.toFixed(1)}deg)`;
+      elLegB2.style.transform = `rotate(${(-pedal).toFixed(1)}deg)`;
+      elLegF1.style.transform = `rotate(${(-pedal).toFixed(1)}deg)`;
+      elLegF2.style.transform = `rotate(${pedal.toFixed(1)}deg)`;
+      render(now);
+      rafId = requestAnimationFrame(tick);
+      return;
+    } else if (mode === 'fly') {
+      // 真实抛掷飞行：初速度大、有重力、四壁弹性碰撞（小狗版适度 2~4 次轻弹后自己跑回来，不让小狗晕头撞十几圈）
+      vy += 1680 * dt;
+      x += vx * dt;
+      y += vy * dt;
+      rot += (vx * 0.22) * dt;
+      rot = ((rot % 360) + 540) % 360 - 180;
+      const wallHits = (flight && flight.wallHits) || 0;
+      let bounced = false;
+      if (y > vh() - 44) {
+        y = vh() - 44;
+        if (Math.abs(vy) > 140) {
+          squashX = 1.32; squashY = 0.68;
+          vy = -Math.abs(vy) * 0.56;
+          vx *= 0.82;
+          bounced = true;
+        } else { vy = 0; vx *= 0.88; }
       }
-      if (x < 34) { x = 34; vx = Math.abs(vx) * 0.6; }
-      if (x > vw() - 34) { x = vw() - 34; vx = -Math.abs(vx) * 0.6; }
-      if ((Math.hypot(vx, vy) < 95 && y >= vh() - 45) || (flight && now - flight.t0 > 2200)) {
+      if (x < 36) { x = 36; vx = Math.abs(vx) * 0.68; bounced = true; }
+      if (x > vw() - 36) { x = vw() - 36; vx = -Math.abs(vx) * 0.68; bounced = true; }
+      if (bounced && flight) {
+        flight.wallHits = wallHits + 1;
+        spawnSparkBurst(x, y + 10, '#c8ee58');
+        setMood('dizzy', 900);
+      }
+      const tFlight = flight ? now - flight.t0 : 0;
+      const spdNow = Math.hypot(vx, vy);
+      if ((wallHits >= 3 && spdNow < 260 && y >= vh() - 50) || tFlight > 3200 || (y > vh() - 50 && spdNow < 110)) {
         rot = 0; vx = 0; vy = 0;
         bounceBackHome();
       }
@@ -1229,12 +1330,16 @@
 
   function disableBuddy() {
     mode = 'disabled';
+    followAcross = false;
+    if (sendHomeBtn) sendHomeBtn.hidden = true;
     wrap.classList.add('is-away');
     wrap.style.opacity = '0';
     shadow.style.opacity = '0';
     recallPill.hidden = false;
+    followAcross = false;
     const st = readState() || {};
     st.disabled = true;
+    st.followAcross = false;
     writeState(st);
   }
 
@@ -1292,6 +1397,8 @@
     draggingPointerId = e.pointerId;
     dragOffsetX = x - e.clientX;
     dragOffsetY = y - e.clientY;
+    dragTargetX = x;
+    dragTargetY = y;
     try { wrap.setPointerCapture(e.pointerId); } catch { /* ignore */ }
     mode = 'drag';
     flight = null;
@@ -1308,16 +1415,10 @@
     lastMouseMoveAt = performance.now();
     const now = performance.now();
     velHistory.push({ x: e.clientX, y: e.clientY, t: now });
-    while (velHistory.length && now - velHistory[0].t > 110) velHistory.shift();
+    while (velHistory.length && now - velHistory[0].t > 90) velHistory.shift();
 
-    const tx = e.clientX + dragOffsetX;
-    const ty = e.clientY + dragOffsetY;
-    const dx = tx - x;
-    x += dx * 0.65;
-    y += (ty - y) * 0.65;
-    leanDeg = Math.max(-26, Math.min(26, dx * 0.7));
-
-    // 检测是否拖到「漩涡文字框」附近：是则框放大、文字抖动、提示松手吸入
+    dragTargetX = e.clientX + dragOffsetX;
+    dragTargetY = e.clientY + dragOffsetY;
     const vb = findVortexAtPoint(e.clientX, e.clientY);
     root.querySelectorAll('.is-vortex-armed').forEach((el) => {
       if (el !== vb) el.classList.remove('is-vortex-armed');
@@ -1326,11 +1427,10 @@
       vb.classList.add('is-vortex-armed');
       prepareBreakable(vb);
       hoverBoxForSteal = vb;
-      say('松手把我卷进文字漩涡里！', 900);
     } else {
       hoverBoxForSteal = null;
     }
-    render(now);
+    wake();
   }, { passive: true });
 
   function finishDrag(e) {
@@ -1372,16 +1472,18 @@
     }
 
     // 拖拽松手 → 弹跳出去再回来
-    mode = 'fly';
-    let vxT = 0, vyT = 0;
+    // 若在拖拽中，小狗惯性还没追上手，先把当前弹簧速度混入手部速度得到真实甩出初速
+    let vxT = vx * 0.55, vyT = vy * 0.55;
     if (velHistory.length >= 2) {
       const f = velHistory[0], l = velHistory[velHistory.length - 1];
       const dtS = Math.max(0.016, (l.t - f.t) / 1000);
-      vxT = (l.x - f.x) / dtS; vyT = (l.y - f.y) / dtS;
+      vxT += ((l.x - f.x) / dtS) * 0.62;
+      vyT += ((l.y - f.y) / dtS) * 0.58;
     }
+    mode = 'fly';
     rot = 0;
-    vx = Math.max(-700, Math.min(700, vxT * 0.5));
-    vy = Math.max(-500, Math.min(200, vyT * 0.4)) - 220;
+    vx = Math.max(-1350, Math.min(1350, vxT));
+    vy = Math.max(-1150, Math.min(350, vyT - 260));
     flight = { t0: performance.now() };
     setMood('dizzy', 1200);
     say('飞起来啦——', 1100);
@@ -1394,7 +1496,7 @@
     setMood('heart', 1700);
     setPose('sit');
     wanderTarget = null;
-    say(['好舒服呀~', '汪！再摸一下', '最喜欢你了！', '贴贴！'][Math.floor(Math.random() * 4)], 1700);
+    say('♥', 1100, true);
     squashX = 1.15; squashY = 0.86;
     spawnSparkBurst(x, y - 24, '#f0a294');
     scheduleNextBrain(2200);
@@ -1477,6 +1579,34 @@
   });
 
   // 漩涡文字框若在其它页签被隐藏：保持休眠；外部按钮也可以直接把小狗吸进指定文字框
+  // 小狗处于活跃跟随状态时，点击站内页面链接 → 小狗跟随你去那个新页面（在新页面里真的会出现）
+  document.addEventListener('click', (e) => {
+    if (mode === 'disabled' || mode === 'stashed_remote' || mode === 'edge_peek' || mode === 'in_vortex') return;
+    const a = e.target instanceof Element ? e.target.closest('a[href]') : null;
+    if (!a || a.target === '_blank' || a.hasAttribute('download') || a.hasAttribute('data-pdf-open') || a.hasAttribute('data-video-open')) return;
+    const hrefStr = a.getAttribute('href') || '';
+    if (!hrefStr || hrefStr.startsWith('#') || hrefStr.startsWith('mailto:') || hrefStr.startsWith('tel:')) return;
+    try {
+      const u = new URL(a.href, location.href);
+      if (u.origin !== location.origin) return;
+      followAcross = true;
+      isLeavingPage = true;
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = 0;
+      flight = null;
+      writeState({
+        path: location.pathname,
+        xRatio: Math.max(0.05, Math.min(0.95, x / vw())),
+        yRatio: Math.max(0.08, Math.min(0.92, y / vh())),
+        ts: Date.now(),
+        stashedPath: null,
+        modeTag: 'follow',
+        followAcross: true,
+        hasInteracted: true,
+      });
+    } catch { /* ignore */ }
+  }, true);
+
   window.addEventListener('pagehide', () => {
     if (mode !== 'in_vortex') persistNow();
   });
@@ -1600,6 +1730,8 @@
   const st0 = readState();
   if (st0 && st0.disabled) {
     mode = 'disabled';
+    followAcross = false;
+    if (sendHomeBtn) sendHomeBtn.hidden = true;
     wrap.classList.add('is-away');
     wrap.style.opacity = '0';
     shadow.style.opacity = '0';

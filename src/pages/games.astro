@@ -710,7 +710,7 @@ const SORTS = [
   @media (min-width: 901px) {
     .games-page .gp-aside-wrap {
       position: sticky;
-      top: 96px;
+      top: 170px;
       align-self: start;
       max-height: none;
       padding-bottom: 0 !important;
@@ -731,11 +731,16 @@ const SORTS = [
   .games-page .gp-side-label {
     display: block;
     font-family: var(--font-sans);
-    font-size: 12px;
-    letter-spacing: 0.04em;
-    color: var(--ink-3);
-    margin-top: 14px;
-    margin-bottom: 4px;
+    font-size: 15.5px;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    color: var(--ink-2);
+    margin-top: 18px;
+    margin-bottom: 6px;
+  }
+  @media (min-width: 901px) {
+    /* 排序只保留左侧栏一处，去掉顶部重复的排序按钮排（手机无侧栏仍保留顶部） */
+    .games-page .gp-sort-top { display: none !important; }
   }
   .games-page .gp-side-label:first-child { margin-top: 0; }
   .games-page .gp-side-sorts {

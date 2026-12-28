@@ -46,17 +46,17 @@ const ambushRoomPath = '/personal-homepage/preview/ambush-room/';
         <p class="kicker"><span class="kicker-num">01</span> Archive Motion</p>
         <h1 class="page-title">拆解案 · 上下换序演示</h1>
         <p class="page-sub">
-          这里直接复用正式「设计档案」的列表样式，演示你认可的换序动效：点左侧「策划案 / 游戏拆解」只换顺序、两组内容都保留，下方条目往上顶、上方往下让，随后平滑回到列表顶部。点任意条目直接在线预览 PDF。
+          与正式「设计档案」同一排版：点左侧「策划案 / 游戏拆解」切换上下顺序并回到列表开头，点击任意条目预览或下载 PDF。
         </p>
       </div>
 
       <div class="container archive-layout" data-lab-archive>
         <aside class="archive-aside" aria-label="换序控制">
           <nav class="side-nav archive-side-nav" aria-label="档案换序">
-            <span class="ar-side-label">排序（上下换序）</span>
+            <span class="ar-side-label">排序方式</span>
             <button type="button" class="ar-side-btn is-current" data-lab-order="design" aria-pressed="true">策划案</button>
             <button type="button" class="ar-side-btn" data-lab-order="analysis" aria-pressed="false">游戏拆解</button>
-            <span class="ar-side-label">快捷入口</span>
+            <span class="ar-side-label">快速定位</span>
             <a class="ar-side-anchor" href={href('/archive/')}>正式设计档案页</a>
           </nav>
         </aside>
@@ -89,7 +89,8 @@ const ambushRoomPath = '/personal-homepage/preview/ambush-room/';
                         <span class="archive-title">{item.title}</span>
                         <span class="archive-pages">{item.pages} 页</span>
                         <span class="archive-actions">
-                          <span class="archive-open">预览 PDF <Icon name="file-text" size={14} /></span>
+                          <span class="archive-open ar-btn-preview">预览 PDF <Icon name="file-text" size={13} /></span>
+                          <a class="archive-dl ar-btn-download" href={href(item.file)} download aria-label={`下载 ${item.title} PDF`} data-no-pdf-dialog>下载 <Icon name="download" size={13} /></a>
                         </span>
                       </li>
                     ))}
@@ -108,7 +109,7 @@ const ambushRoomPath = '/personal-homepage/preview/ambush-room/';
         <p class="kicker"><span class="kicker-num">02</span> Cursor Shutter</p>
         <h1 class="page-title lab-title">光标交互 · 双层快门设计</h1>
         <p class="page-sub lab-sub">
-          上半部分说明线上正式光标规则；下方新增一块「点击成功反馈」试验台（只在本 Lab 生效，不改变正式页）：专门解决你说的「按钮有可交互的感觉，但点下去成功后的反馈不够明显」。
+          上半部分说明线上正式光标规则。你认可的「按钮自身确认反馈」已经落到全站正式页面——下面这个对照台保留给你单独开关体验对比。
         </p>
 
         <div class="lab-rules">
@@ -204,7 +205,7 @@ const ambushRoomPath = '/personal-homepage/preview/ambush-room/';
             </div>
           </div>
           <div class="fx-col is-exp">
-            <h3 class="lc-h">B 组 · 试验三重确认反馈（打开开关后点这里）</h3>
+            <h3 class="lc-h">B 组 · 三重确认反馈（已同步正式页的效果，也可在这里开关对比）</h3>
             <div class="fx-stage is-exp" data-fx-zone="on">
               <button type="button" class="btn btn-primary" data-fx-counter="b">点我 +1（<span data-fx-val="b">0</span>）</button>
               <button type="button" class="btn btn-ghost" data-fx-action-btn="b">原地动作按钮</button>
@@ -482,12 +483,12 @@ const ambushRoomPath = '/personal-homepage/preview/ambush-room/';
     align-items: start;
     padding-bottom: 72px;
   }
-  .archive-aside { position: sticky; top: 144px; align-self: start; }
+  .archive-aside { position: sticky; top: 210px; align-self: start; }
   .archive-side-nav {
     position: static !important; margin-left: -5px; padding-left: 16px !important;
     border-left: 1px solid var(--line) !important; display: flex; flex-direction: column; gap: 0 !important;
   }
-  .ar-side-label { display: block; font-size: 12px; color: var(--ink-3); margin-top: 14px; margin-bottom: 4px; }
+  .ar-side-label { display: block; font-size: 15.5px; font-weight: 600; color: var(--ink-2); margin-top: 18px; margin-bottom: 6px; }
   .ar-side-label:first-child { margin-top: 0; }
   .archive-side-nav .ar-side-btn, .archive-side-nav a.ar-side-anchor {
     position: relative; display: flex; align-items: center; width: 100%;

@@ -195,7 +195,48 @@ if (finePointer.matches) {
     rafId = 0;
   }
 
+  function spawnButtonAck(el, atX, atY) {
+    if (!el || reducedMotion.matches || !el.isConnected) return;
+    // 1) 指尖中心小绿芯一闪
+    const core = document.createElement('i');
+    core.className = 'cur-ack-core';
+    core.style.left = (atX - 4).toFixed(1) + 'px';
+    core.style.top = (atY - 4).toFixed(1) + 'px';
+    document.body.appendChild(core);
+    core.animate([
+      { transform: 'scale(0.7)', opacity: 1 },
+      { transform: 'scale(1.5)', opacity: 0 },
+    ], { duration: 190, easing: 'ease-out' }).onfinish = () => core.remove();
+
+    // 2) 目标自身外轮廓四角确认框向内合拢一下
+    const r = el.getBoundingClientRect();
+    if (r.width < 12 || r.height < 12) return;
+    const pad = 9;
+    const frame = document.createElement('div');
+    frame.className = 'cur-ack-frame';
+    frame.style.left = (r.left - pad).toFixed(1) + 'px';
+    frame.style.top = (r.top - pad).toFixed(1) + 'px';
+    frame.style.width = (r.width + pad * 2).toFixed(1) + 'px';
+    frame.style.height = (r.height + pad * 2).toFixed(1) + 'px';
+    frame.innerHTML = '<i class="ca-0"></i><i class="ca-1"></i><i class="ca-2"></i><i class="ca-3"></i>';
+    document.body.appendChild(frame);
+    frame.animate([
+      { transform: 'scale(1.07)', opacity: 0.95 },
+      { transform: 'scale(1)', opacity: 0.95, offset: 0.55 },
+      { transform: 'scale(1)', opacity: 0 },
+    ], { duration: 330, easing: 'cubic-bezier(0.2, 0.9, 0.3, 1)' }).onfinish = () => frame.remove();
+
+    // 3) 目标本体轻弹确认（class 动画，不会与 motion.js 冲突的 transform 覆盖，只用 filter 和短暂 scale 动画）
+    if (!el.classList.contains('hp-pcard') && !el.classList.contains('hp-vcard') && !el.classList.contains('work-entry') && !el.classList.contains('hp3-card')) {
+      el.classList.remove('cur-btn-ack');
+      void el.offsetWidth;
+      el.classList.add('cur-btn-ack');
+      setTimeout(() => el.classList.remove('cur-btn-ack'), 360);
+    }
+  }
+
   function spawnClickRing(kind) {
+    if (kind === 'action' && target && target.el) spawnButtonAck(target.el, px, py);
     if (reducedMotion.matches || kind === 'nav') return;
     while (activeRings.length >= 2) {
       const oldest = activeRings.shift();
