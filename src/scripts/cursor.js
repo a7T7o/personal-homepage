@@ -46,7 +46,7 @@ if (finePointer.matches) {
   ].join(', ');
 
   const ACTION_CARD_SELECTOR = [
-    '.work-entry', '.hp3-card', '.next-project', '.cl-card-link',
+    '.work-entry', '.hp-vcard', '.hp-pcard', '.next-project', '.cl-card-link',
   ].join(', ');
 
   const DRAG_THRESHOLD = 8;
