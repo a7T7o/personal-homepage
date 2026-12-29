@@ -527,12 +527,7 @@ const SORTS = [
         requestAnimationFrame(step);
       });
 
-    const absDocTop = (el: HTMLElement) => {
-      let y = 0;
-      let cur: HTMLElement | null = el;
-      while (cur) { y += cur.offsetTop || 0; cur = cur.offsetParent as HTMLElement | null; }
-      return y;
-    };
+    const absDocTop = (el: HTMLElement) => el.getBoundingClientRect().top + window.scrollY;
 
     const handleSortClick = async (btn: HTMLButtonElement) => {
       const key = btn.dataset.sort || 'default';
@@ -542,33 +537,36 @@ const SORTS = [
         nextMode = 'time';
         nextDesc = activeSort === 'time' ? !timeDesc : true;
       }
-      // 先切按钮高亮提示状态，再平滑往上滑到列表开头，滑到位后执行重排并播放动效
-      const prevActive = activeSort;
-      if (nextMode === 'time') timeDesc = nextDesc;
-      void prevActive;
-      if (!topBar) { applyMode(nextMode, nextDesc); return; }
+      // 桌面顶部排序栏是 display:none（offsetTop=0），绝不能用隐藏元素定位；
+      // 统一滚到「全部游戏经历」标题区（#catalog-title 上方给固定顶栏留位），重排时锁定滚动位置不再乱跳。
+      const anchorEl = (document.getElementById('catalog-title') as HTMLElement | null)
+        || (document.getElementById('catalog') as HTMLElement | null)
+        || (topBar && topBar.getClientRects().length ? topBar : null);
+      if (!anchorEl) { applyMode(nextMode, nextDesc); return; }
 
-      const targetY = Math.max(0, Math.round(absDocTop(topBar) - 92));
-      if (Math.abs(window.scrollY - targetY) < 24) {
-        window.scrollTo({ top: Math.max(0, targetY - 36), behavior: 'auto' });
-      }
-      const ok = await smoothScrollTo(targetY, 480);
-      if (!ok) return;
-
+      const headerOffset = 84;
+      const targetY = Math.max(0, Math.round(absDocTop(anchorEl) - headerOffset));
       const rootStyle = document.documentElement.style;
       const prevAnchor = rootStyle.overflowAnchor;
       const prevBehavior = rootStyle.scrollBehavior;
+
+      if (Math.abs(window.scrollY - targetY) >= 16) {
+        const ok = await smoothScrollTo(targetY, 380);
+        if (!ok) return;
+      }
+
       rootStyle.overflowAnchor = 'none';
       rootStyle.scrollBehavior = 'auto';
       window.scrollTo(0, targetY);
       applyMode(nextMode, nextDesc);
+      window.scrollTo(0, targetY);
       requestAnimationFrame(() => {
         window.scrollTo(0, targetY);
         window.setTimeout(() => {
           rootStyle.overflowAnchor = prevAnchor;
           rootStyle.scrollBehavior = prevBehavior;
           window.scrollTo(0, targetY);
-        }, 80);
+        }, 90);
       });
     };
 

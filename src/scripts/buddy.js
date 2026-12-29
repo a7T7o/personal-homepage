@@ -661,6 +661,14 @@
     scheduleNextBrain(2000);
     persistNow();
     wake();
+    // 若松手点正好压住「回到顶部 / 主页」等浮动按钮，轻跳到按钮旁让开（空地则原地不动）
+    const rects = floatingObstacleRects();
+    if (rects.some((r) => overlapsRect(x, y, r))) {
+      const safe = avoidFloatingUi(x, y);
+      if (Math.hypot(safe.x - x, safe.y - y) > 10) {
+        startHopMove(safe.x, safe.y, 'jump');
+      }
+    }
   }
 
   function startThrow(tvX, tvY, opts = {}) {
@@ -2892,10 +2900,57 @@
     brainTimer = performance.now() + (ms || (1800 + Math.random() * 2400));
   }
 
+  // 浮动 UI 避让区：「回到顶部 / 主页」胶囊、召回胶囊、「去找它」提示等固定在屏幕角落的按钮
+  // 小狗绝不压着这些按钮挂机或停在它们身上；若页面滚动把按钮送到小狗身下，也会主动跳开让位。
+  let lastUiAvoidCheck = 0;
+  function floatingObstacleRects() {
+    const out = [];
+    const sels = ['.float-nav.is-visible', '.buddy-recall-pill', '.buddy-stash-chip'];
+    for (const sel of sels) {
+      const els = document.querySelectorAll(sel);
+      els.forEach((el) => {
+        if (el.hidden) return;
+        const cs = getComputedStyle(el);
+        if (cs.display === 'none' || cs.visibility === 'hidden' || Number(cs.opacity || '1') < 0.2) return;
+        const r = el.getBoundingClientRect();
+        if (r.width > 8 && r.height > 8) out.push(r);
+      });
+    }
+    return out;
+  }
+
+  function overlapsRect(px, py, r, halfW = 44, halfH = 34, pad = 16) {
+    return px + halfW > r.left - pad && px - halfW < r.right + pad && py + halfH > r.top - pad && py - halfH < r.bottom + pad;
+  }
+
+  function avoidFloatingUi(px, py) {
+    let ax = clamp(px, 48, vw() - 48);
+    let ay = clamp(py, 86, vh() - 58);
+    const rects = floatingObstacleRects();
+    for (let pass = 0; pass < 4; pass++) {
+      let moved = false;
+      for (const r of rects) {
+        if (!overlapsRect(ax, ay, r)) continue;
+        const candLeft = { x: r.left - 44 - 24, y: ay };
+        const candAbove = { x: ax, y: r.top - 34 - 24 };
+        const candRight = { x: r.right + 44 + 24, y: ay };
+        const cands = [candLeft, candAbove, candRight]
+          .map((c) => ({ x: clamp(c.x, 48, vw() - 48), y: clamp(c.y, 86, vh() - 58) }))
+          .filter((c) => !rects.some((rr) => overlapsRect(c.x, c.y, rr)));
+        if (cands.length) {
+          cands.sort((a, b) => Math.hypot(a.x - ax, a.y - ay) - Math.hypot(b.x - ax, b.y - ay));
+          ax = cands[0].x; ay = cands[0].y;
+          moved = true;
+        }
+      }
+      if (!moved) break;
+    }
+    return { x: ax, y: ay };
+  }
+
   function startHopMove(tx, ty, p = 'walk') {
-    tx = clamp(tx, 48, vw() - 48);
-    ty = clamp(ty, 86, vh() - 58);
-    wanderTarget = { x: tx, y: ty };
+    const safe = avoidFloatingUi(tx, ty);
+    wanderTarget = { x: safe.x, y: safe.y };
     setPose(p);
     wake();
   }
@@ -3061,6 +3116,18 @@
           wanderTarget = null;
           if (pose === 'walk' || pose === 'sniff') setPose('sit');
         } else {
+          // 浮动按钮避让兜底：滚屏或鼠标推挤导致小狗停在回到顶部等按钮上时，主动跳开让位
+          if (now - lastUiAvoidCheck > 320) {
+            lastUiAvoidCheck = now;
+            const rects = floatingObstacleRects();
+            if (rects.some((r) => overlapsRect(x, y, r))) {
+              const safe = avoidFloatingUi(x, y);
+              if (Math.hypot(safe.x - x, safe.y - y) > 12) {
+                startHopMove(safe.x, safe.y, 'jump');
+                return;
+              }
+            }
+          }
           think(now);
         }
 
